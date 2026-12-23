@@ -302,6 +302,8 @@
       position: relative;
       flex: 1;
       min-width: 0;
+      touch-action: none;
+      cursor: ew-resize;
     }
 
     .ruler-canvas {
@@ -1128,21 +1130,50 @@
       border-color: var(--warn);
       box-shadow: inset 0 0 10px rgba(245, 185, 66, 0.18), 0 0 10px rgba(245, 185, 66, 0.25);
     }
+    @keyframes neonPlayheadPulse {
+      0%, 100% {
+        box-shadow:
+          0 0 4px #ffffff,
+          0 0 10px #24d2ff,
+          0 0 20px rgba(255, 94, 58, 0.92),
+          0 0 32px rgba(255, 46, 147, 0.55);
+      }
+      50% {
+        box-shadow:
+          0 0 6px #ffffff,
+          0 0 15px #24d2ff,
+          0 0 28px rgba(255, 94, 58, 1),
+          0 0 42px rgba(255, 46, 147, 0.78);
+      }
+    }
     .playhead {
-      width: 2px;
-      background: #ff6633;
-      box-shadow: 0 0 8px #ff5e3a, 0 0 16px rgba(255, 94, 58, 0.85);
+      width: 2.5px;
+      margin-left: -1px;
+      background: linear-gradient(180deg, #ffffff 0%, #9ef8ff 16%, #ff7b47 55%, #ff2e93 100%);
+      box-shadow:
+        0 0 4px #ffffff,
+        0 0 10px #24d2ff,
+        0 0 20px rgba(255, 94, 58, 0.92),
+        0 0 30px rgba(255, 46, 147, 0.55);
+    }
+    .playhead.playing {
+      animation: neonPlayheadPulse 1.3s ease-in-out infinite;
     }
     .playhead::before {
       content: "";
       position: absolute;
-      top: -6px;
-      left: -5px;
-      width: 12px;
-      height: 12px;
-      border-radius: 999px;
-      background: radial-gradient(circle, #fff3e6 15%, #ff6a3d 65%, #ff3d00 100%);
-      box-shadow: 0 0 10px #ff6a3d;
+      top: -2px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translateX(-50%) rotate(45deg);
+      border-radius: 3px 3px 2px 3px;
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #8bf6ff 42%, #ff5e3a 82%, #ff2e93 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow:
+        0 0 8px #ffffff,
+        0 0 14px #24d2ff,
+        0 0 22px rgba(255, 94, 58, 0.95);
     }
 
 
@@ -1516,7 +1547,7 @@
       </button>
       <div id="gateStatusText" style="font-size:11px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
     </div>
-    <div class="cloud-login-version" id="appVersionBadge">beta 1.8</div>
+    <div class="cloud-login-version" id="appVersionBadge">beta 1.9</div>
   </div>
 
   <div class="modal-backdrop" id="trackModal">
@@ -2572,30 +2603,106 @@
       state.isPlaying = true;
       playStartCtxTime = ctx.currentTime;
       playStartOffset = state.playheadSec;
+      playheadEl.classList.add('playing');
       const playBtnEl = document.getElementById('btnPlay');
       if (playBtnEl) { playBtnEl.textContent = '❚❚'; playBtnEl.title = 'Pause'; playBtnEl.classList.add('is-playing'); }
 
       const tick = () => {
         if (!state.isPlaying) return;
-        const nextSec = playStartOffset + (ctx.currentTime - playStartCtxTime);
-        const endSec = getAudioEndSec();
-        if (endSec > 0 && nextSec >= endSec) {
-          state.playheadSec = endSec;
-          state.isPlaying = false;
-          stopAudioSources();
-          syncPlayBtnUI();
-          persistSnapshot();
+        if (!scrubbing) {
+          const nextSec = playStartOffset + (ctx.currentTime - playStartCtxTime);
+          const endSec = getAudioEndSec();
+          if (endSec > 0 && nextSec >= endSec) {
+            state.playheadSec = endSec;
+            state.isPlaying = false;
+            stopAudioSources();
+            syncPlayBtnUI();
+            persistSnapshot();
+            updatePlayheadUI();
+            return;
+          }
+          state.playheadSec = nextSec;
           updatePlayheadUI();
-          return;
         }
-        state.playheadSec = nextSec;
-        updatePlayheadUI();
         rafId = requestAnimationFrame(tick);
       };
       rafId = requestAnimationFrame(tick);
     }
 
+    function restartLiveAudioSeamless(targetSec) {
+      if (!state.isPlaying || !state.tracks.length) return;
+      const ctx = ensureAudioContext();
+      if (ctx.state === 'suspended') { ctx.resume().catch(() => {}); }
+      const now = ctx.currentTime;
+      const fadeSec = 0.006;
+
+      // Micro-fade out previous sources cleanly (eliminates digital click/pop)
+      const oldSources = activeSources.slice();
+      const oldGains = Array.from(activeGains.values());
+      oldGains.forEach((g) => {
+        try {
+          g.gain.cancelScheduledValues(now);
+          g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+          g.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+        } catch {}
+      });
+      oldSources.forEach((s) => {
+        try {
+          s.onended = () => { try { s.disconnect(); } catch {} };
+          s.stop(now + fadeSec + 0.002);
+        } catch {
+          try { s.stop(); } catch {}
+          try { s.disconnect(); } catch {}
+        }
+      });
+      setTimeout(() => {
+        oldGains.forEach((g) => { try { g.disconnect(); } catch {} });
+      }, 30);
+
+      activeSources = [];
+      activeSourcesById.clear();
+      activeGains.clear();
+
+      for (const t of state.tracks) {
+        if (!t.audioBuffer) continue;
+        const clipEnd = t.startSec + t.durationSec;
+        if (targetSec < clipEnd) {
+          const src = ctx.createBufferSource();
+          src.buffer = t.audioBuffer;
+          const gain = ctx.createGain();
+          const targetGain = getEffectiveGain(t);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(Math.max(0.0001, targetGain), now + fadeSec);
+          if (targetGain === 0) gain.gain.setValueAtTime(0, now + fadeSec + 0.001);
+          src.connect(gain).connect(ctx.destination);
+
+          const when = now + Math.max(0, t.startSec - targetSec);
+          const offset = Math.max(0, targetSec - t.startSec);
+          src.start(when, offset);
+          activeSources.push(src);
+          activeSourcesById.set(t.id, src);
+          activeGains.set(t.id, gain);
+        }
+      }
+
+      playStartCtxTime = now;
+      playStartOffset = targetSec;
+    }
+
+    function seekTo(targetSec, { commitAudio = true, persist = false } = {}) {
+      const clamped = Math.max(0, targetSec);
+      state.playheadSec = clamped;
+      updatePlayheadUI();
+      if (commitAudio && state.isPlaying) {
+        restartLiveAudioSeamless(clamped);
+      }
+      if (persist) {
+        persistSnapshot();
+      }
+    }
+
     function syncPlayBtnUI() {
+      playheadEl.classList.toggle('playing', !!state.isPlaying);
       const playBtnEl = document.getElementById('btnPlay');
       if (!playBtnEl) return;
       playBtnEl.textContent = state.isPlaying ? '❚❚' : '▶';
@@ -2726,9 +2833,7 @@
         chip.textContent = m.name || `M${idx + 1}`;
         chip.addEventListener('click', (e) => {
           e.stopPropagation();
-          state.playheadSec = m.timeSec;
-          updatePlayheadUI();
-          if (state.isPlaying) { pause(); play(); }
+          seekTo(m.timeSec, { commitAudio: true, persist: true });
           showToast(`Jump: ${chip.textContent}`);
         });
         chip.addEventListener('contextmenu', (e) => {
@@ -2910,6 +3015,20 @@
         const lane = document.createElement('div');
         lane.className = 'track-lane';
         lane.style.width = totalWidth + 'px';
+        let laneDownX = 0, laneDownY = 0;
+        lane.addEventListener('pointerdown', (e) => {
+          if (e.target !== lane) return;
+          laneDownX = e.clientX;
+          laneDownY = e.clientY;
+        });
+        lane.addEventListener('pointerup', (e) => {
+          if (e.target !== lane || pinchActive) return;
+          if (Math.abs(e.clientX - laneDownX) <= 7 && Math.abs(e.clientY - laneDownY) <= 7) {
+            const laneRect = lane.getBoundingClientRect();
+            const targetSec = Math.max(0, (e.clientX - laneRect.left) / state.pxPerSec);
+            seekTo(targetSec, { commitAudio: true, persist: true });
+          }
+        });
 
         const clip = document.createElement('div');
         const isLocked = t.locked || state.lockAll;
@@ -2930,15 +3049,19 @@
         let dragUndoSnap = null;
         let dragging = false;
         let panning = false;
+        let panStartX = 0;
+        let panStartY = 0;
         let panLastX = 0;
         let panLastY = 0;
+        let panMoved = false;
 
         clip.addEventListener('pointerdown', (e) => {
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           if (isLocked) {
             panning = true;
-            panLastX = e.clientX;
-            panLastY = e.clientY;
+            panMoved = false;
+            panStartX = panLastX = e.clientX;
+            panStartY = panLastY = e.clientY;
             return;
           }
           dragging = true;
@@ -2951,12 +3074,17 @@
         clip.addEventListener('pointermove', (e) => {
           if (pinchActive) { panning = false; dragging = false; return; }
           if (panning) {
+            if (!panMoved && (Math.abs(e.clientX - panStartX) > 7 || Math.abs(e.clientY - panStartY) > 7)) {
+              panMoved = true;
+            }
             const dx = e.clientX - panLastX;
             const dy = e.clientY - panLastY;
             panLastX = e.clientX;
             panLastY = e.clientY;
-            scrollRoot.scrollLeft -= dx;
-            scrollRoot.scrollTop -= dy;
+            if (panMoved) {
+              scrollRoot.scrollLeft -= dx;
+              scrollRoot.scrollTop -= dy;
+            }
             return;
           }
           if (!dragging) return;
@@ -2964,9 +3092,15 @@
           t.startSec = Math.max(0, dragStartSec + dx / state.pxPerSec);
           clip.style.left = (t.startSec * state.pxPerSec) + 'px';
         });
-        const finishClipPointer = () => {
+        const finishClipPointer = (e) => {
           if (panning) {
+            const wasQuickTap = !panMoved && !pinchActive && e && e.type === 'pointerup';
             panning = false;
+            if (wasQuickTap) {
+              const laneRect = lane.getBoundingClientRect();
+              const targetSec = Math.max(0, (e.clientX - laneRect.left) / state.pxPerSec);
+              seekTo(targetSec, { commitAudio: true, persist: true });
+            }
             return;
           }
           if (!dragging) return;
@@ -3209,25 +3343,39 @@
     scrollRoot.addEventListener('scroll', syncSplitterPosition, { passive: true });
 
     let scrubbing = false;
-    rulerCanvas.addEventListener('pointerdown', (e) => {
+    let lastLiveScrubAt = 0;
+    const timelineHeadEl = document.getElementById('timelineHead');
+    function getTimelineSecFromClientX(clientX) {
+      const rect = timelineHeadEl.getBoundingClientRect();
+      return Math.max(0, (clientX - rect.left) / state.pxPerSec);
+    }
+    timelineHeadEl.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.closest && e.target.closest('.marker-chip')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
       scrubbing = true;
-      rulerCanvas.setPointerCapture(e.pointerId);
-      const rect = rulerCanvas.getBoundingClientRect();
-      state.playheadSec = Math.max(0, (e.clientX - rect.left) / state.pxPerSec);
-      updatePlayheadUI();
+      try { timelineHeadEl.setPointerCapture(e.pointerId); } catch {}
+      const targetSec = getTimelineSecFromClientX(e.clientX);
+      lastLiveScrubAt = performance.now();
+      seekTo(targetSec, { commitAudio: true, persist: false });
     });
-    rulerCanvas.addEventListener('pointermove', (e) => {
+    timelineHeadEl.addEventListener('pointermove', (e) => {
       if (!scrubbing) return;
-      const rect = rulerCanvas.getBoundingClientRect();
-      state.playheadSec = Math.max(0, (e.clientX - rect.left) / state.pxPerSec);
-      updatePlayheadUI();
+      e.preventDefault();
+      const targetSec = getTimelineSecFromClientX(e.clientX);
+      const nowMs = performance.now();
+      const shouldCommit = state.isPlaying && (nowMs - lastLiveScrubAt >= 120);
+      if (shouldCommit) lastLiveScrubAt = nowMs;
+      seekTo(targetSec, { commitAudio: shouldCommit, persist: false });
     });
-    rulerCanvas.addEventListener('pointerup', () => {
+    const finishTimelineScrub = (e) => {
       if (!scrubbing) return;
       scrubbing = false;
-      persistSnapshot();
-      if (state.isPlaying) { pause(); play(); }
-    });
+      try { if (e && e.pointerId != null) timelineHeadEl.releasePointerCapture(e.pointerId); } catch {}
+      seekTo(state.playheadSec, { commitAudio: true, persist: true });
+    };
+    timelineHeadEl.addEventListener('pointerup', finishTimelineScrub);
+    timelineHeadEl.addEventListener('pointercancel', finishTimelineScrub);
 
     splitterEl.addEventListener('pointerdown', (e) => {
       splitterEl.setPointerCapture(e.pointerId);

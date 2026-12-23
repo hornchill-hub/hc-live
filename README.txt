@@ -54,3 +54,9 @@ What's new in beta 1.8:
 - Removed redundant truncated TRACKS text in corner box so [▾] + [+ Marker] sit cleanly with generous touch target.
 - Added GPU compositing hints (translateZ(0) + backface-visibility: hidden) on sticky .track-header and .corner-box to eliminate vertical scroll flicker on Android Chrome.
 - Tightened top .transport-bar spacing so ↑ Import fits cleanly on mobile landscape screens without horizontal clipping.
+
+What's new in beta 1.9:
+- Expanded timeline scrub/tap target to full #timelineHead (ruler + marker strip) with touch-action: none and scrubbing lock so playhead tracks finger 1:1 while playing.
+- Added instant quick-tap seek (< 7px movement) anywhere on locked waveform clips or empty track lanes while preserving pan scrolling on drag.
+- Added synchronous zero-click seamless live seeking (restartLiveAudioSeamless with 6ms micro-crossfade) for timeline taps, scrubbing, and marker jumps.
+- Upgraded Playhead to Neon Laser styling with glowing diamond cap and subtle playing pulse.
