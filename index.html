@@ -979,14 +979,23 @@
       background: linear-gradient(180deg, rgba(24, 30, 44, 0.96), rgba(14, 18, 26, 0.98));
       border-bottom: 1px solid rgba(56, 76, 112, 0.45);
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
-      gap: 7px;
-      padding-top: 7px;
-      padding-bottom: 7px;
+      gap: 5px;
+      padding: 6px 8px 6px max(8px, var(--safe-left));
+    }
+    .transport-bar .btn {
+      padding: 0 8.5px;
+    }
+    .transport-bar .readout {
+      padding: 0 7px;
+      gap: 4px;
+    }
+    .transport-bar .readout input {
+      width: 36px;
     }
 
     .btn {
       height: 32px;
-      padding: 0 11px;
+      padding: 0 10px;
       border-radius: 8px;
       border: 1px solid rgba(110, 140, 195, 0.35);
       background: linear-gradient(180deg, rgba(36, 44, 62, 0.85), rgba(20, 25, 36, 0.92));
@@ -1055,14 +1064,19 @@
       border-right: 1px solid rgba(72, 96, 138, 0.42);
       gap: 6px;
       padding: 0 8px !important;
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
     .corner-box #btnMarker {
-      height: 24px;
-      padding: 0 6px;
-      font-size: 10px;
+      height: 26px;
+      padding: 0 9px;
+      font-size: 11px;
       font-weight: 700;
-      border-radius: 6px;
-      flex-shrink: 0;
+      border-radius: 7px;
+      flex: 1;
+      min-width: 0;
       white-space: nowrap;
       line-height: 1;
     }
@@ -1071,6 +1085,11 @@
       background: linear-gradient(90deg, rgba(24, 30, 44, 0.95), rgba(16, 20, 30, 0.98));
       border-right: 1px solid rgba(68, 88, 128, 0.42);
       box-shadow: inset 4px 0 12px -6px var(--accent);
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform;
     }
 
     .mini-btn {
@@ -1430,10 +1449,7 @@
       <div class="scroll-root" id="scrollRoot">
         <div class="top-sticky-row">
           <div class="corner-box" id="cornerBox">
-            <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;">
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">TRACKS</span>
-              <button class="mini-btn" id="btnCompactTracks" title="พับ/ขยายความสูงแทร็ก">▾</button>
-            </span>
+            <button class="mini-btn" id="btnCompactTracks" title="พับ/ขยายความสูงแทร็ก">▾</button>
             <button class="btn" id="btnMarker" title="เพิ่ม Marker ที่หัวบาร์ปัจจุบัน">+ Marker</button>
           </div>
           <div class="timeline-head" id="timelineHead">
@@ -1500,7 +1516,7 @@
       </button>
       <div id="gateStatusText" style="font-size:11px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
     </div>
-    <div class="cloud-login-version" id="appVersionBadge">beta 1.7</div>
+    <div class="cloud-login-version" id="appVersionBadge">beta 1.8</div>
   </div>
 
   <div class="modal-backdrop" id="trackModal">

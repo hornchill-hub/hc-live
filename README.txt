@@ -49,3 +49,8 @@ What's new in beta 1.7:
 - Pre-cache assets with cache: 'reload' on SW install and sync both './' and './index.html' cache entries.
 - Added fallback waveform canvas dimensions when clip.clientWidth/clientHeight is 0 during transitions.
 - Tightened + Marker button inside TRACKS corner box to prevent clipping at narrow header widths.
+
+What's new in beta 1.8:
+- Removed redundant truncated TRACKS text in corner box so [▾] + [+ Marker] sit cleanly with generous touch target.
+- Added GPU compositing hints (translateZ(0) + backface-visibility: hidden) on sticky .track-header and .corner-box to eliminate vertical scroll flicker on Android Chrome.
+- Tightened top .transport-bar spacing so ↑ Import fits cleanly on mobile landscape screens without horizontal clipping.
