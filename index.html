@@ -1,0 +1,3915 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>HC Live</title>
+  <style>
+    :root {
+      --bg-app: #141619;
+      --bg-panel: #1c1f24;
+      --bg-header: #23272e;
+      --bg-track: #181b20;
+      --border: #2f3540;
+      --text: #eef2f6;
+      --muted: #9aa4b2;
+      --accent: #ff764d;
+      --accent-soft: rgba(255, 118, 77, 0.18);
+      --warn: #f5b942;
+      --header-w: 164px;
+      --ruler-h: 28px;
+      --marker-h: 24px;
+      --track-h: 70px;
+      --safe-left: env(safe-area-inset-left, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-app);
+    }
+
+    @media (orientation: landscape) and (max-height: 560px) {
+      .transport-bar { padding-left: max(12px, var(--safe-left)) !important; }
+      .corner-box, .track-header { padding-left: 8px !important; }
+    }
+
+    #portraitBlocker {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 94, 58, 0.16), transparent 48%),
+        #090c12;
+      color: #f3f6fb;
+    }
+    .rotate-icon {
+      font-size: 46px;
+      line-height: 1;
+      animation: tiltPhone 1.8s ease-in-out infinite;
+    }
+    @keyframes tiltPhone {
+      0%, 20% { transform: rotate(0deg); }
+      55%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .portrait-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffd3a3;
+      letter-spacing: 0.02em;
+    }
+    .portrait-sub {
+      font-size: 13px;
+      color: #94a3b8;
+      max-width: 280px;
+      line-height: 1.5;
+    }
+    @media (orientation: portrait) and (max-width: 767px) {
+      #portraitBlocker { display: flex; }
+    }
+
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px 6px max(10px, var(--safe-left));
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+    .transport-bar::-webkit-scrollbar { display: none; }
+
+    .btn {
+      height: 32px;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #2b303a;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #111; }
+    .btn.active { border-color: var(--warn); color: var(--warn); background: rgba(245, 185, 66, 0.14); }
+
+    .readout {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 6px;
+      background: #121519;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .readout strong { color: var(--accent); }
+    .readout input {
+      width: 44px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .workspace {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .scroll-root {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      touch-action: pan-x pan-y;
+    }
+
+    .top-sticky-row {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      width: max-content;
+      min-width: 100%;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .corner-box {
+      position: sticky;
+      left: 0;
+      z-index: 25;
+      width: var(--header-w);
+      min-width: var(--header-w);
+      max-width: var(--header-w);
+      height: calc(var(--ruler-h) + var(--marker-h));
+      background: var(--bg-header);
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px 0 8px;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    #app.headers-hidden .corner-box,
+    #app.headers-hidden .track-header,
+    #app.headers-hidden .splitter {
+      display: none !important;
+    }
+
+    #app.tracks-compact {
+      --track-h: 50px;
+    }
+    #app.tracks-compact .track-header {
+      padding: 4px 8px 4px 7px;
+      justify-content: center;
+      gap: 3px;
+    }
+    #app.tracks-compact .track-top {
+      align-items: center;
+      gap: 4px;
+      min-height: 18px;
+    }
+    #app.tracks-compact .track-name {
+      font-size: 11px;
+      line-height: 1.15;
+      padding: 0 2px;
+    }
+    #app.tracks-compact .track-edit-btn {
+      width: 19px;
+      height: 17px;
+      font-size: 10px;
+      border-radius: 4px;
+    }
+    #app.tracks-compact .track-bottom {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 18px;
+    }
+    #app.tracks-compact .track-bottom .mini-btn {
+      width: 22px;
+      height: 18px;
+      font-size: 9.5px;
+      border-radius: 4px;
+    }
+    #app.tracks-compact .vol-pct-badge {
+      font-size: 9.5px;
+      padding: 1px 6px;
+      min-width: 34px;
+      line-height: 1.2;
+      border-radius: 4px;
+    }
+    #app.tracks-compact .clip {
+      top: 4px;
+      height: calc(var(--track-h) - 8px);
+      display: flex;
+      align-items: center;
+    }
+    #app.tracks-compact .clip-label {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      margin-left: 4px;
+      border-radius: 4px;
+      background: rgba(8, 12, 20, 0.56);
+      line-height: 1.2;
+      max-width: calc(100% - 8px);
+    }
+    #app.tracks-compact .mini-btn#btnCompactTracks {
+      color: var(--warn);
+      border-color: var(--warn);
+    }
+
+    .timeline-head {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ruler-canvas {
+      display: block;
+      height: var(--ruler-h);
+      cursor: ew-resize;
+      touch-action: none;
+    }
+
+    .marker-strip {
+      position: relative;
+      height: var(--marker-h);
+      background: #171a1f;
+      border-top: 1px solid #262b34;
+      overflow: hidden;
+    }
+
+    .marker-chip {
+      position: absolute;
+      top: 2px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #111;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transform: translateX(-2px);
+    }
+
+    .tracks-body {
+      position: relative;
+      min-width: 100%;
+      padding-bottom: 18px;
+    }
+
+    .track-row {
+      display: flex;
+      height: var(--track-h);
+      border-bottom: 1px solid #232830;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    .track-header {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      width: var(--header-w);
+      min-width: var(--header-w);
+      max-width: var(--header-w);
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 5px 8px 5px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 4px solid var(--accent);
+      overflow: hidden;
+    }
+
+    .track-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .track-name {
+      font-size: 12px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .mini-btn {
+      width: 24px;
+      height: 22px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #272c35;
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .mini-btn.on-m { background: #e05252; border-color: #e05252; color: #fff; }
+    .mini-btn.on-s { background: var(--warn); border-color: var(--warn); color: #111; }
+    .mini-btn.on-l { background: #6b4e16; border-color: var(--warn); color: var(--warn); }
+
+    .track-bottom {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .track-bottom input[type="range"] {
+      flex: 1;
+      min-width: 0;
+      accent-color: var(--accent);
+      height: 16px;
+    }
+
+    .track-lane {
+      position: relative;
+      flex: 1;
+      z-index: 1;
+      background: var(--bg-track);
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .clip {
+      position: absolute;
+      top: 6px;
+      height: calc(var(--track-h) - 12px);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.28);
+      cursor: grab;
+      touch-action: none;
+    }
+    .clip.locked {
+      border-color: var(--warn);
+      box-shadow: inset 0 0 0 1px var(--warn);
+      cursor: grab;
+      touch-action: pan-x pan-y;
+    }
+    .clip-label {
+      position: relative;
+      z-index: 2;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .clip canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .splitter {
+      position: fixed;
+      top: calc(45px + var(--ruler-h) + var(--marker-h));
+      bottom: 0;
+      left: var(--header-w);
+      width: 12px;
+      margin-left: -6px;
+      z-index: 28;
+      cursor: ew-resize;
+      touch-action: none;
+      pointer-events: auto;
+    }
+    .splitter::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 5px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 2px;
+      background: var(--accent);
+      z-index: 18;
+      pointer-events: none;
+      will-change: transform;
+      transform: translate3d(0px, 0, 0);
+    }
+
+    .marker-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      border-left: 1px dashed rgba(255,255,255,0.32);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    #btnTracksTop {
+      border-color: rgba(255, 176, 46, 0.65);
+      color: #ffd98a;
+      background: rgba(255, 176, 46, 0.14);
+      font-weight: 700;
+    }
+    #btnTracksTop.active {
+      background: linear-gradient(135deg, rgba(255, 176, 46, 0.34), rgba(52, 34, 12, 0.95));
+      border-color: var(--warn);
+      color: #fff3d1;
+      box-shadow: 0 0 12px rgba(255, 176, 46, 0.45);
+    }
+
+    .empty-state {
+      position: absolute;
+      inset: calc(var(--ruler-h) + var(--marker-h)) 0 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 20px;
+      pointer-events: none;
+    }
+    .empty-state.hidden { display: none; }
+    .empty-state .actions { display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap; justify-content: center; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: rgba(16, 19, 24, 0.95);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-header);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal h3 { margin: 0; font-size: 15px; }
+    .modal input[type="text"] {
+      width: 100%;
+      height: 36px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #121519;
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 13px;
+    }
+    .swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.selected { border-color: #fff; transform: scale(1.1); }
+    .project-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      background: #16191e;
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .modal-footer { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+    /* === NEON LIVE GLOW (CYBER GLOW / LIVE STAGE) THEME === */
+    :root {
+      --bg-app: #0c0e13;
+      --bg-panel: #12161f;
+      --bg-header: #161b26;
+      --bg-track: #0e1118;
+      --border: #283144;
+      --text: #f3f6fb;
+      --muted: #8b98b0;
+      --accent: #ff5e3a;
+      --accent-soft: rgba(255, 94, 58, 0.22);
+      --warn: #ffb02e;
+      --cyan: #24d2ff;
+    }
+
+    .transport-bar {
+      background: linear-gradient(180deg, rgba(24, 30, 44, 0.96), rgba(14, 18, 26, 0.98));
+      border-bottom: 1px solid rgba(56, 76, 112, 0.45);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      gap: 7px;
+      padding-top: 7px;
+      padding-bottom: 7px;
+    }
+
+    .btn {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(110, 140, 195, 0.35);
+      background: linear-gradient(180deg, rgba(36, 44, 62, 0.85), rgba(20, 25, 36, 0.92));
+      color: #eaf1ff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .btn:hover, .btn:active {
+      border-color: rgba(130, 185, 255, 0.7);
+      box-shadow: 0 0 12px rgba(68, 155, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Neon Transport Buttons */
+    #btnPlay {
+      background: linear-gradient(135deg, #ff4136, #ff8533);
+      border: 1px solid rgba(255, 165, 115, 0.85);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(255, 82, 50, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    #btnPlay.is-playing {
+      background: linear-gradient(135deg, #ff9900, #ff6a00);
+      border: 1px solid rgba(255, 224, 140, 0.92);
+      color: #1a1004;
+      box-shadow: 0 0 16px rgba(255, 158, 40, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.48);
+    }
+    #btnStop {
+      background: linear-gradient(135deg, #1b7fff, #1fd1f9);
+      border: 1px solid rgba(130, 232, 255, 0.85);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(31, 186, 255, 0.58), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    #btnMarker {
+      border-color: rgba(255, 125, 80, 0.55);
+      color: #ffd8c7;
+      box-shadow: 0 0 8px rgba(255, 100, 50, 0.2);
+    }
+    #btnImport, #btnEmptyImport {
+      background: linear-gradient(135deg, #ff5e3a, #ff9933);
+      border: 1px solid rgba(255, 185, 120, 0.85);
+      color: #111;
+      font-weight: 800;
+      box-shadow: 0 0 13px rgba(255, 108, 52, 0.5);
+    }
+    #btnLockAll.active {
+      border-color: #ffb02e;
+      color: #ffe0a3;
+      background: linear-gradient(180deg, rgba(255, 176, 46, 0.28), rgba(40, 28, 12, 0.92));
+      box-shadow: 0 0 12px rgba(255, 176, 46, 0.45);
+    }
+
+    .readout {
+      background: rgba(10, 13, 20, 0.9);
+      border: 1px solid rgba(88, 114, 160, 0.35);
+      border-radius: 8px;
+      box-shadow: inset 0 1px 6px rgba(0, 0, 0, 0.5);
+    }
+    #btnAutoBpm {
+      background: rgba(255, 94, 58, 0.16) !important;
+      border-color: rgba(255, 118, 77, 0.55) !important;
+      color: #ff9c78 !important;
+    }
+
+    .corner-box {
+      background: linear-gradient(180deg, #1a2030, #121722);
+      border-right: 1px solid rgba(72, 96, 138, 0.42);
+    }
+
+    .track-header {
+      background: linear-gradient(90deg, rgba(24, 30, 44, 0.95), rgba(16, 20, 30, 0.98));
+      border-right: 1px solid rgba(68, 88, 128, 0.42);
+      box-shadow: inset 4px 0 12px -6px var(--accent);
+    }
+
+    .mini-btn {
+      border-radius: 6px;
+      border: 1px solid rgba(110, 135, 180, 0.38);
+      background: rgba(30, 37, 52, 0.9);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .mini-btn.on-m {
+      background: linear-gradient(135deg, #ff3b4f, #d92638);
+      border-color: #ff8a95;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(255, 59, 79, 0.65);
+    }
+    .mini-btn.on-s {
+      background: linear-gradient(135deg, #ffc107, #ff8f00);
+      border-color: #ffe082;
+      color: #111;
+      box-shadow: 0 0 10px rgba(255, 180, 20, 0.65);
+    }
+    .mini-btn.on-l {
+      background: linear-gradient(135deg, rgba(255, 176, 46, 0.35), rgba(80, 52, 12, 0.92));
+      border-color: #ffb02e;
+      color: #ffd98a;
+      box-shadow: 0 0 9px rgba(255, 176, 46, 0.48);
+    }
+
+    /* Custom Neon Fader Slider */
+    .track-bottom input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 16px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(160, 180, 215, 0.28) 0px,
+          rgba(160, 180, 215, 0.28) 1px,
+          transparent 1px,
+          transparent 8px
+        ) top / 100% 4px no-repeat,
+        linear-gradient(90deg, rgba(255, 94, 58, 0.72), rgba(255, 162, 66, 0.65)) center / 100% 4px no-repeat,
+        rgba(12, 16, 24, 0.85) center / 100% 6px no-repeat;
+      border-radius: 999px;
+      outline: none;
+    }
+    .track-bottom input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe2c8, #ff6a3d);
+      border: 1.5px solid #fff;
+      box-shadow: 0 0 10px rgba(255, 102, 56, 0.9);
+      cursor: pointer;
+    }
+    .track-bottom input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe2c8, #ff6a3d);
+      border: 1.5px solid #fff;
+      box-shadow: 0 0 10px rgba(255, 102, 56, 0.9);
+      cursor: pointer;
+    }
+    #app.tracks-compact .track-bottom input[type="range"]::-webkit-slider-thumb {
+      width: 10px;
+      height: 13px;
+    }
+
+    /* Neon Frosted Audio Clips & Laser Playhead */
+    .clip {
+      border-radius: 7px;
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.08), 0 0 10px rgba(0, 0, 0, 0.42);
+      contain: paint;
+    }
+    .clip.locked {
+      border-color: var(--warn);
+      box-shadow: inset 0 0 10px rgba(245, 185, 66, 0.18), 0 0 10px rgba(245, 185, 66, 0.25);
+    }
+    .playhead {
+      width: 2px;
+      background: #ff6633;
+      box-shadow: 0 0 8px #ff5e3a, 0 0 16px rgba(255, 94, 58, 0.85);
+    }
+    .playhead::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: -5px;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: radial-gradient(circle, #fff3e6 15%, #ff6a3d 65%, #ff3d00 100%);
+      box-shadow: 0 0 10px #ff6a3d;
+    }
+
+
+    .track-header {
+      cursor: ew-resize;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: pan-y;
+    }
+    .track-name {
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      padding: 2px 3px;
+      border-radius: 5px;
+      transition: color 0.14s ease;
+    }
+    .track-header.vol-adjusting {
+      border-right-color: var(--accent) !important;
+      background: linear-gradient(90deg, rgba(255, 107, 0, 0.18), rgba(20, 24, 34, 0.98)) !important;
+      box-shadow: inset 4px 0 14px -4px var(--accent), inset 0 0 0 1.5px rgba(255, 107, 0, 0.78) !important;
+      touch-action: none !important;
+    }
+    .track-header.vol-adjusting .track-name {
+      color: #ffd7bd;
+    }
+    .vol-pct-badge {
+      margin-left: auto;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #ffd3a3;
+      background: rgba(255, 107, 0, 0.14);
+      border: 1px solid rgba(255, 118, 77, 0.35);
+      border-radius: 5px;
+      padding: 1px 6px;
+      min-width: 38px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .track-edit-btn {
+      width: 22px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1px solid rgba(110, 135, 180, 0.28);
+      background: rgba(30, 37, 52, 0.7);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .track-edit-btn:active {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .vol-hud {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.94);
+      min-width: 170px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(12, 16, 24, 0.94);
+      border: 1.5px solid rgba(255, 118, 77, 0.78);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 28px rgba(255, 94, 58, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 120;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    .vol-hud.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .vol-hud-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .vol-hud-pct {
+      font-size: 32px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #ffb074;
+      text-shadow: 0 0 16px rgba(255, 107, 0, 0.6);
+      line-height: 1;
+    }
+    .vol-hud-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #060911;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .vol-hud-fill {
+      height: 100%;
+      width: 80%;
+      background: linear-gradient(90deg, #ff5e3a, #ffb02e);
+      box-shadow: 0 0 10px rgba(255, 107, 0, 0.6);
+      transition: width 0.04s linear;
+    }
+    .vol-hud-hint {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+    #app.tracks-compact .vol-pct-badge {
+      font-size: 9px;
+      padding: 0 4px;
+      min-width: 30px;
+    }
+
+    .marker-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .preset-btn {
+      height: 34px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #1b2029;
+      color: #f3f6fb;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, box-shadow 0.14s ease;
+    }
+    .preset-btn:active { transform: scale(0.95); }
+    .marker-snap-info {
+      font-size: 11.5px;
+      color: #ffd3a3;
+      background: rgba(255, 107, 0, 0.14);
+      border: 1px solid rgba(255, 118, 77, 0.35);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-variant-numeric: tabular-nums;
+    }
+  
+    /* === Google Drive Sync v7 Polish === */
+    #gdriveFilesList {
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(120, 155, 220, 0.45) rgba(10, 14, 22, 0.55);
+    }
+    #gdriveFilesList::-webkit-scrollbar {
+      width: 6px;
+    }
+    #gdriveFilesList::-webkit-scrollbar-track {
+      background: rgba(10, 14, 22, 0.55);
+      border-radius: 999px;
+    }
+    #gdriveFilesList::-webkit-scrollbar-thumb {
+      background: rgba(120, 155, 220, 0.42);
+      border-radius: 999px;
+    }
+    #gdriveFilesList::-webkit-scrollbar-thumb:hover {
+      background: rgba(138, 180, 248, 0.65);
+    }
+    .gdrive-file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+    }
+    .gdrive-file-meta {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .gdrive-load-btn {
+      flex: 0 0 auto;
+      min-width: 56px;
+      height: 28px;
+      padding: 0 10px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    /* === Google Drive v8: DRAGON & THE SUN Browser === */
+    .gdrive-tabs {
+      display: flex;
+      gap: 5px;
+    }
+    .gdrive-tab-btn {
+      flex: 1;
+      height: 26px;
+      padding: 0 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid rgba(110, 140, 195, 0.35);
+      background: rgba(12, 18, 28, 0.72);
+      color: #9ab3da;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gdrive-tab-btn.active {
+      background: rgba(66, 133, 244, 0.25);
+      border-color: rgba(138, 180, 248, 0.8);
+      color: #e6f0ff;
+    }
+    #gdriveDragonSearch {
+      width: 100%;
+      height: 28px;
+      padding: 0 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(110, 140, 195, 0.35);
+      background: #0f131b;
+      color: #eef2f6;
+      outline: none;
+    }
+    #gdriveDragonSearch:focus {
+      border-color: rgba(138, 180, 248, 0.75);
+    }
+    #gdriveDragonList {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(120, 155, 220, 0.45) rgba(10, 14, 22, 0.55);
+    }
+    #gdriveDragonList::-webkit-scrollbar { width: 6px; }
+    #gdriveDragonList::-webkit-scrollbar-track { background: rgba(10, 14, 22, 0.55); border-radius: 999px; }
+    #gdriveDragonList::-webkit-scrollbar-thumb { background: rgba(120, 155, 220, 0.42); border-radius: 999px; }
+    #gdriveDragonList::-webkit-scrollbar-thumb:hover { background: rgba(138, 180, 248, 0.65); }
+    .gdrive-bpm-pill {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      background: rgba(255, 118, 77, 0.16);
+      border: 1px solid rgba(255, 118, 77, 0.45);
+      color: #ffb899;
+      vertical-align: middle;
+    }
+    #gdriveProgressWrap {
+      display: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 38, 0.85);
+      border: 1px solid rgba(110, 140, 195, 0.28);
+      overflow: hidden;
+    }
+    #gdriveProgressBar {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff7a45, #ff9d5c);
+      transition: width 0.12s linear;
+    }
+  </style>
+</head>
+<body>
+  <div id="portraitBlocker" role="status" aria-live="polite">
+    <div class="rotate-icon">📱</div>
+    <div class="portrait-title">หมุนหน้าจอเป็นแนวนอน</div>
+    <div class="portrait-sub">HC Live ออกแบบให้ใช้งานในแนวนอนเท่านั้น เพื่อการควบคุมบนเวทีที่ชัดเจนและไม่สะดุด (เสียงที่กำลังเล่นยังทำงานต่อเนื่อง)</div>
+  </div>
+
+  <div id="app" class="headers-hidden">
+    <div class="transport-bar" id="transportBar">
+      <button class="btn" id="btnTracksTop" title="แสดง/ซ่อนหัวแทร็ก">Tracks</button>
+      <button class="btn primary" id="btnPlay" title="Play">▶</button>
+      <button class="btn" id="btnStop" title="Stop">■</button>
+      <button class="btn" id="btnMarker">+ Marker</button>
+
+      <div class="readout"><span id="timeReadout">00:00.00</span></div>
+      <div class="readout">BAR <strong id="barReadout">1.1</strong></div>
+      <div class="readout">BPM <input id="bpmInput" type="number" min="40" max="300" value="120" /><button id="btnAutoBpm" title="Auto Detect BPM จาก Click / Q / Cue" style="margin-left:3px;height:20px;padding:0 5px;border:1px solid var(--border);border-radius:4px;background:#2b303a;color:var(--accent);font-size:10px;font-weight:700;cursor:pointer;">Auto</button></div>
+      <button class="btn" id="btnFit">Fit</button>
+      <button class="btn" id="btnLockAll" title="ล็อกเวฟทั้งหมด">🔓</button>
+      <button class="btn" id="btnFullscreen" title="เต็มจอ">⛶</button>
+      <button class="btn" id="btnSaveProject">Save</button>
+      <button class="btn" id="btnProjects">Projects</button>
+      <button class="btn primary" id="btnImport">↑ Import</button>
+    </div>
+
+    <div class="workspace">
+      <div class="scroll-root" id="scrollRoot">
+        <div class="top-sticky-row">
+          <div class="corner-box" id="cornerBox">
+            <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;">
+              <span>TRACKS</span>
+              <button class="mini-btn" id="btnCompactTracks" title="พับ/ขยายความสูงแทร็ก">▾</button>
+            </span>
+          </div>
+          <div class="timeline-head" id="timelineHead">
+            <canvas class="ruler-canvas" id="rulerCanvas"></canvas>
+            <div class="marker-strip" id="markerStrip"></div>
+          </div>
+        </div>
+
+        <div class="tracks-body" id="tracksBody">
+          <div class="playhead" id="playhead"></div>
+          <div class="empty-state" id="emptyState">
+            <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:var(--accent);">HC LIVE</div>
+            <div style="font-size:18px;font-weight:700;">Ready to Arrange</div>
+            <div style="font-size:12px;color:var(--muted);max-width:420px;">
+              Import one or multiple audio stems (.mp3, .wav, .m4a, .ogg, .flac, .aac) to check your mix, add section markers, and pinch to zoom.
+            </div>
+            <div class="actions">
+              <button class="btn primary" id="btnEmptyImport">Import Audio Files</button>
+              <button class="btn" id="btnDemo">Load Demo Click</button>
+              <button class="btn" id="btnResumeLast" style="display:none;">Resume Last Project</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="splitter" id="splitter"></div>
+  </div>
+
+  <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple style="display:none;" />
+  <input type="file" id="jsonInput" accept="application/json,.json" style="display:none;" />
+  <input type="file" id="bundleInput" accept=".hclive,application/octet-stream" style="display:none;" />
+
+  <div class="toast" id="toast"></div>
+  <div class="vol-hud" id="volHud" aria-hidden="true">
+    <div class="vol-hud-name" id="volHudName">Track</div>
+    <div class="vol-hud-pct" id="volHudPct">100%</div>
+    <div class="vol-hud-bar"><div class="vol-hud-fill" id="volHudFill"></div></div>
+    <div class="vol-hud-hint">เลื่อนซ้าย ← ลด • เลื่อนขวา → เพิ่ม</div>
+  </div>
+
+  <div class="modal-backdrop" id="trackModal">
+    <div class="modal">
+      <h3>Edit Track</h3>
+      <input type="text" id="trackNameInput" placeholder="ชื่อแทร็ก" />
+      <div class="swatches" id="trackSwatches"></div>
+      <div class="modal-footer">
+        <button class="btn" id="btnDeleteTrack">Delete</button>
+        <button class="btn" id="btnCancelTrack">Cancel</button>
+        <button class="btn primary" id="btnSaveTrack">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="markerModal">
+    <div class="modal">
+      <h3>Add Marker</h3>
+      <div class="marker-snap-info" id="markerSnapInfo">Snap หัวบาร์: BAR 1 (00:00.00)</div>
+      <div class="marker-presets" id="markerPresets"></div>
+      <input type="text" id="markerNameInput" placeholder="หรือพิมพ์ชื่อเอง เช่น Interlude" />
+      <div class="swatches" id="markerSwatches"></div>
+      <div class="modal-footer">
+        <button class="btn" id="btnCancelMarker">Cancel</button>
+        <button class="btn primary" id="btnSaveMarker">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="saveProjectModal">
+    <div class="modal">
+      <h3>Save Project</h3>
+      <div class="marker-snap-info" id="currentProjectHint" style="display:none;"></div>
+      <input type="text" id="projectNameInput" placeholder="ตั้งชื่อโปรเจกต์ใหม่" />
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button class="btn" id="btnCancelSaveProj">Cancel</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn active" id="btnOverwriteProj" style="display:none;">เซฟทับไฟล์เดิม</button>
+          <button class="btn primary" id="btnConfirmSaveProj">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="projectsModal">
+    <div class="modal" style="max-width:440px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h3 style="margin:0;">Saved Projects</h3>
+        <button class="btn active" id="btnNewProject" type="button">+ New Project</button>
+      </div>
+      <div id="newProjectConfirm" style="display:none;flex-direction:column;gap:8px;padding:10px;border-radius:8px;background:rgba(255,94,58,0.12);border:1px solid rgba(255,118,77,0.5);font-size:12px;">
+        <div>เริ่มโปรเจกต์ใหม่และล้างหน้าจอปัจจุบัน? <span style="color:var(--muted);">(โปรเจกต์ที่เคย Save ไว้ยังอยู่ครบ)</span></div>
+        <div style="display:flex;gap:6px;justify-content:flex-end;">
+          <button class="btn" id="btnCancelNewProj" type="button">ยกเลิก</button>
+          <button class="btn primary" id="btnConfirmNewProj" type="button">เริ่มโปรเจกต์ใหม่</button>
+        </div>
+      </div>
+      <div class="marker-snap-info" id="storageQuotaInfo" style="display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="storageUsageText">กำลังตรวจสอบพื้นที่จัดเก็บ...</span>
+          <span id="storagePersistBadge" style="font-size:10px;opacity:0.9;"></span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button class="btn" id="btnCleanStorage" type="button" style="flex:1;height:28px;font-size:11px;border-color:rgba(36,210,255,0.55);color:#9ae8ff;">ล้างไฟล์แคช / Temp</button>
+          <button class="btn" id="btnWipeAllData" type="button" style="height:28px;font-size:11px;border-color:rgba(255,59,79,0.55);color:#ff9aa5;">ล้างทั้งหมด</button>
+        </div>
+      </div>
+      <div id="wipeAllConfirm" style="display:none;flex-direction:column;gap:8px;padding:10px;border-radius:8px;background:rgba(255,59,79,0.14);border:1px solid rgba(255,59,79,0.55);font-size:12px;">
+        <div>ยืนยันล้างข้อมูล <b>ทุกโปรเจกต์ + ไฟล์เสียง + แคช</b> ทั้งหมดออกจากเบราว์เซอร์? <span style="color:#ffb3bc;">(ไม่สามารถกู้คืนได้ หากยังไม่ได้ Export .hclive)</span></div>
+        <div style="display:flex;gap:6px;justify-content:flex-end;">
+          <button class="btn" id="btnCancelWipeAll" type="button">ยกเลิก</button>
+          <button class="btn" id="btnConfirmWipeAll" type="button" style="background:#d92638;border-color:#ff8a95;color:#fff;font-weight:700;">ยืนยันล้างทั้งหมด</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn primary" id="btnExportBundle" style="flex:1;">Export .hclive (รวมเสียง)</button>
+        <button class="btn" id="btnImportBundle" style="flex:1;">Load .hclive</button>
+      </div>
+      <div id="gdrivePanel" style="display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:9px;background:rgba(66,133,244,0.09);border:1px solid rgba(66,133,244,0.42);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:12px;color:#a8c8ff;">Google Drive API Sync (HC Live)</strong>
+          <a href="https://drive.google.com/drive/folders/1pST4c127ENdrToCt12IoQVItkKfvwqQQ" target="_blank" rel="noopener noreferrer" style="font-size:10.5px;color:#8ab4f8;text-decoration:underline;">เปิดโฟลเดอร์ ↗</a>
+        </div>
+        <div id="gdriveSetupRow" style="display:flex;gap:6px;flex-wrap:wrap;">
+          <input type="text" id="gdriveClientIdInput" placeholder="วาง OAuth Client ID (...apps.googleusercontent.com)" style="flex:1;min-width:170px;height:30px;font-size:11px;padding:0 8px;border-radius:6px;border:1px solid rgba(110,140,195,0.4);background:#0f131b;color:#eef2f6;" />
+          <button class="btn" id="btnGdriveConnect" type="button" style="height:30px;font-size:11px;border-color:rgba(66,133,244,0.7);color:#cde0ff;">เชื่อมต่อ</button>
+        </div>
+        <div id="gdriveConnectedRow" style="display:none;flex-direction:column;gap:6px;">
+          <div class="gdrive-tabs">
+            <button type="button" class="gdrive-tab-btn active" id="tabGdriveHclive">HC Live (.hclive)</button>
+            <button type="button" class="gdrive-tab-btn" id="tabGdriveDragon">DRAGON &amp; THE SUN</button>
+          </div>
+          <div id="gdriveHcliveView" style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button class="btn primary" id="btnGdriveUpload" type="button" style="flex:1;height:28px;font-size:11px;">อัปโหลดเพลงนี้ขึ้น Drive</button>
+              <button class="btn" id="btnGdriveRefresh" type="button" style="height:28px;font-size:11px;">รีเฟรช</button>
+              <button class="btn" id="btnGdriveDisconnect" type="button" style="height:28px;font-size:11px;">ออก</button>
+            </div>
+            <div id="gdriveFilesList" style="display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;"></div>
+          </div>
+          <div id="gdriveDragonView" style="display:none;flex-direction:column;gap:6px;">
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="gdriveDragonSearch" placeholder="ค้นหาเพลงใน DRAGON & THE SUN..." />
+              <button class="btn" id="btnGdriveDragonRefresh" type="button" style="height:28px;font-size:11px;flex-shrink:0;">รีเฟรช</button>
+            </div>
+            <div id="gdriveDragonList"></div>
+          </div>
+        </div>
+        <div id="gdriveProgressWrap"><div id="gdriveProgressBar"></div></div>
+        <div id="gdriveStatusText" style="font-size:10.5px;color:#94a3b8;">ใส่ Client ID แล้วกดเชื่อมต่อ เพื่อโหลด/อัปไฟล์ .hclive ตรงจาก Drive</div>
+      </div>
+      <div id="projectsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="btnExportJson">Export JSON</button>
+          <button class="btn" id="btnImportJson">Load JSON</button>
+        </div>
+        <button class="btn" id="btnCloseProjects">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PX_PER_SEC = 8.4;
+    const MIN_PX_PER_SEC = 1;
+    const MAX_PX_PER_SEC = 240;
+    const COLORS = ['#ff764d', '#3b9eff', '#2ec47b', '#f5b942', '#b37cff', '#ff5c8a', '#26c6da', '#9ccc65'];
+
+    const STORAGE_KEY_STATE = 'live_arrange_state_v2';
+    const STORAGE_KEY_PROJECTS = 'live_arrange_projects_v2';
+    const WINDOW_BACKUP_KEY = 'LIVE_ARRANGE_BACKUP_V2:';
+    const DB_NAME = 'live_arrange_db_v2';
+    const DB_STORE = 'audio_buffers';
+    const DB_PROJECTS_STORE = 'projects';
+    const DB_VERSION = 2;
+
+    const state = {
+      bpm: 120,
+      pxPerSec: DEFAULT_PX_PER_SEC,
+      playheadSec: 0,
+      isPlaying: false,
+      lockAll: false,
+      headersHidden: true,
+      tracksCompact: false,
+      headerWidth: 164,
+      tracks: [],
+      markers: [],
+      lastSavedProjectId: null
+    };
+
+    let audioCtx = null;
+    let activeSources = [];
+    let activeGains = new Map();
+    let playStartCtxTime = 0;
+    let playStartOffset = 0;
+    let rafId = null;
+    let editingTrackId = null;
+    let selectedTrackColor = COLORS[0];
+    let selectedMarkerColor = COLORS[3];
+    let dbPromise = null;
+
+    const appEl = document.getElementById('app');
+    const scrollRoot = document.getElementById('scrollRoot');
+    const tracksBody = document.getElementById('tracksBody');
+    const rulerCanvas = document.getElementById('rulerCanvas');
+    const markerStrip = document.getElementById('markerStrip');
+    const playheadEl = document.getElementById('playhead');
+    const emptyStateEl = document.getElementById('emptyState');
+    const fileInput = document.getElementById('fileInput');
+    const jsonInput = document.getElementById('jsonInput');
+    const splitterEl = document.getElementById('splitter');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE);
+            }
+            if (!db.objectStoreNames.contains(DB_PROJECTS_STORE)) {
+              db.createObjectStore(DB_PROJECTS_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+      return dbPromise;
+    }
+
+    async function idbDeleteBuffer(key) {
+      const db = await openDB();
+      if (!db || !key) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    async function idbListBufferKeys() {
+      const db = await openDB();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).getAllKeys();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        } catch {
+          resolve([]);
+        }
+      });
+    }
+
+    async function idbPutProject(entry) {
+      const db = await openDB();
+      if (!db || !entry || !entry.id) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(DB_PROJECTS_STORE, 'readwrite');
+          tx.objectStore(DB_PROJECTS_STORE).put(entry);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    async function idbDeleteProject(id) {
+      const db = await openDB();
+      if (!db || !id) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(DB_PROJECTS_STORE, 'readwrite');
+          tx.objectStore(DB_PROJECTS_STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    async function idbGetAllProjects() {
+      const db = await openDB();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(DB_PROJECTS_STORE, 'readonly');
+          const req = tx.objectStore(DB_PROJECTS_STORE).getAll();
+          req.onsuccess = () => {
+            const list = (req.result || []).sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
+            resolve(list);
+          };
+          req.onerror = () => resolve([]);
+        } catch {
+          resolve([]);
+        }
+      });
+    }
+
+    async function cleanupOrphanBuffers() {
+      const existingKeys = new Set(await idbListBufferKeys());
+      const referenced = new Set();
+
+      // Dedupe active tracks: prefer projectBufferKey when it actually exists in IDB
+      state.tracks.forEach(t => {
+        if (t.projectBufferKey && existingKeys.has(t.projectBufferKey)) {
+          t.bufferKey = t.projectBufferKey;
+          referenced.add(t.projectBufferKey);
+        } else if (t.bufferKey && existingKeys.has(t.bufferKey)) {
+          referenced.add(t.bufferKey);
+        }
+      });
+
+      const projects = await idbGetAllProjects();
+      const legacy = readProjectsIndex();
+      const allProjects = projects.length ? projects : legacy;
+      for (const p of allProjects) {
+        let changed = false;
+        (p.snapshot?.tracks || []).forEach(t => {
+          if (t.projectBufferKey && existingKeys.has(t.projectBufferKey)) {
+            if (t.bufferKey !== t.projectBufferKey) {
+              t.bufferKey = t.projectBufferKey;
+              changed = true;
+            }
+            referenced.add(t.projectBufferKey);
+          } else if (t.bufferKey && existingKeys.has(t.bufferKey)) {
+            referenced.add(t.bufferKey);
+          }
+        });
+        if (changed) {
+          await idbPutProject(p);
+        }
+      }
+
+      let removed = 0;
+      for (const k of existingKeys) {
+        if (!referenced.has(k)) {
+          await idbDeleteBuffer(k);
+          removed++;
+        }
+      }
+
+      // Clear stale Service Worker caches (keep active current cache)
+      try {
+        if (window.caches && caches.keys) {
+          const cacheNames = await caches.keys();
+          const sorted = [...cacheNames].sort();
+          const keep = sorted[sorted.length - 1];
+          for (const name of cacheNames) {
+            if (name !== keep) {
+              await caches.delete(name);
+              removed++;
+            }
+          }
+        }
+      } catch {}
+
+      return removed;
+    }
+
+    async function wipeAllAppData() {
+      pause();
+      state.tracks = [];
+      state.markers = [];
+      state.playheadSec = 0;
+      state.bpm = 120;
+      state.pxPerSec = DEFAULT_PX_PER_SEC;
+      state.lockAll = false;
+      state.lastSavedProjectId = null;
+      scrollRoot.scrollLeft = 0;
+
+      // Clear all IndexedDB stores
+      const db = await openDB();
+      if (db) {
+        await new Promise((resolve) => {
+          try {
+            const tx = db.transaction([DB_STORE, DB_PROJECTS_STORE], 'readwrite');
+            tx.objectStore(DB_STORE).clear();
+            tx.objectStore(DB_PROJECTS_STORE).clear();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch {
+            resolve(false);
+          }
+        });
+      }
+
+      try { localStorage.removeItem(STORAGE_KEY_STATE); } catch {}
+      try { localStorage.removeItem(STORAGE_KEY_PROJECTS); } catch {}
+      try { if (window.name && window.name.startsWith(WINDOW_BACKUP_KEY)) window.name = ''; } catch {}
+
+      // Clear old Service Worker caches (optional clean slate)
+      try {
+        if (window.caches && caches.keys) {
+          const names = await caches.keys();
+          for (const n of names) {
+            await caches.delete(n);
+          }
+        }
+      } catch {}
+
+      renderAll();
+      await renderProjectsModalList();
+      await refreshStorageMeterUI();
+      showToast('ล้างข้อมูลและไฟล์แคชทั้งหมดเรียบร้อยแล้ว');
+    }
+
+    async function requestPersistentStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          const already = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+          if (already) return true;
+          return await navigator.storage.persist();
+        }
+      } catch {}
+      return false;
+    }
+
+    async function refreshStorageMeterUI() {
+      const usageEl = document.getElementById('storageUsageText');
+      const badgeEl = document.getElementById('storagePersistBadge');
+      if (!usageEl) return;
+      try {
+        const persisted = (navigator.storage && navigator.storage.persisted) ? await navigator.storage.persisted() : false;
+        if (badgeEl) {
+          badgeEl.textContent = persisted ? '🛡 ป้องกันการลบอัตโนมัติแล้ว' : '⚠ พื้นที่ชั่วคราว (แนะนำ Export .hclive)';
+          badgeEl.style.color = persisted ? '#2ec47b' : '#f5b942';
+        }
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(1);
+          const quotaGB = ((est.quota || 0) / (1024 * 1024 * 1024)).toFixed(1);
+          usageEl.textContent = `ใช้พื้นที่ไป: ${usedMB} MB / ${quotaGB} GB`;
+        } else {
+          usageEl.textContent = 'IndexedDB พร้อมใช้งาน';
+        }
+      } catch {
+        usageEl.textContent = 'IndexedDB พร้อมใช้งาน';
+      }
+    }
+
+    async function idbPutBuffer(key, arrayBuffer) {
+      const db = await openDB();
+      if (!db || !arrayBuffer) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(arrayBuffer, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    async function idbGetBuffer(key) {
+      const db = await openDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    function serializeState() {
+      return {
+        bpm: state.bpm,
+        pxPerSec: state.pxPerSec,
+        playheadSec: state.playheadSec,
+        lockAll: state.lockAll,
+        headersHidden: state.headersHidden,
+        tracksCompact: state.tracksCompact,
+        headerWidth: state.headerWidth,
+        lastSavedProjectId: state.lastSavedProjectId,
+        markers: state.markers,
+        tracks: state.tracks.map(t => ({
+          id: t.id,
+          bufferKey: t.bufferKey,
+          name: t.name,
+          guideRole: t.guideRole ?? classifyGuideRole(t.name),
+          color: t.color,
+          startSec: t.startSec,
+          durationSec: t.durationSec,
+          volume: t.volume,
+          muted: t.muted,
+          solo: t.solo,
+          locked: t.locked,
+          peaks: t.peaks
+        }))
+      };
+    }
+
+    let isRestoring = false;
+    function persistSnapshot() {
+      if (isRestoring) return;
+      const snap = serializeState();
+      try { localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(snap)); } catch {}
+      try { window.name = WINDOW_BACKUP_KEY + JSON.stringify(snap); } catch {}
+    }
+
+    function readProjectsIndex() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PROJECTS);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeProjectsIndex(list) {
+      try { localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(list)); } catch {}
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx({ latencyHint: 'playback' });
+        audioCtx.onstatechange = () => {
+          if (state.isPlaying && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+            audioCtx.resume().catch(() => {});
+          }
+        };
+      }
+      if (audioCtx.state !== 'running') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function computePeaks(audioBuffer, count = 220) {
+      const ch = audioBuffer.getChannelData(0);
+      const step = Math.max(1, Math.floor(ch.length / count));
+      const peaks = [];
+      for (let i = 0; i < count; i++) {
+        let max = 0;
+        const start = i * step;
+        const end = Math.min(ch.length, start + step);
+        for (let j = start; j < end; j++) {
+          const v = Math.abs(ch[j]);
+          if (v > max) max = v;
+        }
+        peaks.push(max);
+      }
+      return peaks;
+    }
+
+    async function decodeAndAddTrack(fileName, arrayBuffer, indexHint = 0) {
+      const ctx = ensureAudioContext();
+      const copyForIdb = arrayBuffer.slice(0);
+      const audioBuffer = await ctx.decodeAudioData(arrayBuffer.slice(0));
+      const bufferKey = 'buf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+      await idbPutBuffer(bufferKey, copyForIdb);
+
+      const guideRole = classifyGuideRole(fileName);
+      const isGuide = isGrayGuideRole(guideRole);
+      const track = {
+        id: 'trk_' + Date.now() + '_' + indexHint,
+        bufferKey,
+        name: fileName.replace(/\.[^/.]+$/, ''),
+        guideRole,
+        color: isGuide ? GUIDE_GRAY_COLOR : COLORS[state.tracks.length % COLORS.length],
+        startSec: 0,
+        durationSec: audioBuffer.duration,
+        volume: 1,
+        muted: false,
+        solo: false,
+        locked: true,
+        peaks: computePeaks(audioBuffer),
+        audioBuffer
+      };
+      state.tracks.push(track);
+      sortAndPinGuideTracks();
+      persistSnapshot();
+      renderAll();
+    }
+
+    const GUIDE_GRAY_COLOR = '#7c8594';
+
+    function isGrayGuideRole(role) {
+      return role === 0 || role === 1 || role === 2;
+    }
+
+    function classifyGuideRole(fileName) {
+      const raw = String(fileName || '').toLowerCase().replace(/\.[^/.]+$/, '');
+      const normalized = raw.replace(/[_\-.]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const tokens = normalized ? normalized.split(' ') : [];
+
+      // 1) Click, cue, metronome/metronorm (always gray)
+      const isClickOrCue =
+        /(?:^|\s)(click|metronome|metronorm|metro|tick|cue)(?:\d*|\s|$)/.test(normalized) ||
+        /(คลิก|เมโทรนอม|คิว)/.test(normalized) ||
+        tokens.includes('q') ||
+        /^q\d*$/.test(normalized);
+      if (isClickOrCue) return 0;
+
+      // 2) Count, count in (always gray)
+      const isCount =
+        /(?:^|\s)(count\s*in|countin|cnt\s*in|cntin|count|cnt)(?:\d*|\s|$)/.test(normalized) ||
+        /(นับจังหวะ|นับนำ)/.test(normalized);
+      if (isCount) return 1;
+
+      // 3) Voc, vox, vocal, vox guide (always gray)
+      const isVox =
+        /(?:^|\s)(vox\s*guide|voc\s*guide|vocal\s*guide|vocal|vocals|vox|voc|guide)(?:\d*|\s|$)/.test(normalized) ||
+        /(ไกด์|ร้องไกด์|เสียงร้อง)/.test(normalized);
+      if (isVox) return 2;
+
+      // 5) AC GT / Acoustic Guitar (check BEFORE electric GT/GUITAR so "AC GT" never drops into rank 3!)
+      const isAcGt =
+        /(?:^|\s)(ac\s*gt|acgt|ac\s*gtr|ac\s*guitar|acoustic\s*guitar|acoustic|agtr|acou)(?:\d*|\s|$)/.test(normalized) ||
+        /(อะคูสติก|กีตาร์โปร่ง|กีต้าร์โปร่ง|โปร่ง)/.test(normalized);
+      if (isAcGt) return 4;
+
+      // 4) GT, GUITAR (supports GT1, GT2, Gtr 1, etc.)
+      const isGt =
+        /(?:^|\s)(e\s*gt|egtr|el\s*gt|electric\s*guitar|guitar|gtr|gt)(?:\d*|\s|$)/.test(normalized) ||
+        /(กีตาร์|กีต้าร์)/.test(normalized);
+      if (isGt) return 3;
+
+      // 6) BASS (supports Bass, Bass1, Bass 2, etc.)
+      const isBass =
+        /(?:^|\s)(bass|bs)(?:\d*|\s|$)/.test(normalized) ||
+        /(เบส)/.test(normalized);
+      if (isBass) return 5;
+
+      // 7) Everything else flows down below in natural order
+      return 6;
+    }
+
+    function detectBpmFromName(fileName) {
+      const raw = String(fileName || '').replace(/\.[^/.]+$/, '');
+      const normalized = raw.replace(/[_\-.]+/g, ' ');
+      const m1 = normalized.match(/(?:^|\s)([4-9]\d|1\d\d|2\d\d|300)\s*bpm(?:\s|$)/i);
+      if (m1) return Math.min(300, Math.max(40, parseInt(m1[1], 10)));
+      const m2 = normalized.match(/(?:^|\s)bpm\s*([4-9]\d|1\d\d|2\d\d|300)(?:\s|$)/i);
+      if (m2) return Math.min(300, Math.max(40, parseInt(m2[1], 10)));
+      const m3 = normalized.match(/(?:click|metronome|metro|count|cue|q)\s+([6-9]\d|1\d\d|2[0-2]\d)(?:\s|$)/i);
+      if (m3) return Math.min(300, Math.max(40, parseInt(m3[1], 10)));
+      return null;
+    }
+
+    function detectBpmFromAudioBuffer(audioBuffer) {
+      if (!audioBuffer) return null;
+      const sr = audioBuffer.sampleRate;
+      const ch0 = audioBuffer.getChannelData(0);
+      const ch1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : null;
+      // Analyze up to first 90 seconds
+      const maxSamples = Math.min(ch0.length, Math.floor(sr * 90));
+      if (maxSamples < sr * 1.5) return null;
+
+      // Downsample peak-energy envelope to ~200 Hz (5ms hop) — much better for sharp click transients
+      const hop = Math.max(1, Math.floor(sr / 200));
+      const envLen = Math.floor(maxSamples / hop);
+      const env = new Float32Array(envLen);
+      for (let i = 0; i < envLen; i++) {
+        let peak = 0;
+        const start = i * hop;
+        const end = Math.min(maxSamples, start + hop);
+        for (let j = start; j < end; j++) {
+          let v = Math.abs(ch0[j]);
+          if (ch1) v = Math.max(v, Math.abs(ch1[j]));
+          if (v > peak) peak = v;
+        }
+        env[i] = peak;
+      }
+
+      // Onset strength (positive first derivative)
+      const onset = new Float32Array(envLen);
+      let maxOnset = 0;
+      for (let i = 1; i < envLen; i++) {
+        const diff = env[i] - env[i - 1];
+        if (diff > 0) {
+          onset[i] = diff;
+          if (diff > maxOnset) maxOnset = diff;
+        }
+      }
+      if (maxOnset <= 0) return null;
+
+      // Peak picking with adaptive threshold & refractory period (0.2s = 300 BPM max)
+      const threshold = maxOnset * 0.22;
+      const minGapFrames = Math.floor(0.2 * (sr / hop));
+      const peaks = [];
+      let lastPeak = -minGapFrames;
+      for (let i = 1; i < envLen - 1; i++) {
+        if (onset[i] >= threshold && onset[i] >= onset[i - 1] && onset[i] >= onset[i + 1]) {
+          if (i - lastPeak >= minGapFrames) {
+            peaks.push(i);
+            lastPeak = i;
+          }
+        }
+      }
+      if (peaks.length < 3) return null;
+
+      // Compute inter-onset intervals -> BPM histogram (60..200 BPM folded)
+      const envRate = sr / hop;
+      const hist = new Float32Array(301);
+      for (let i = 0; i < peaks.length; i++) {
+        for (let j = i + 1; j < Math.min(peaks.length, i + 4); j++) {
+          const dtSec = (peaks[j] - peaks[i]) / envRate;
+          if (dtSec <= 0.25 || dtSec > 2.0) continue;
+          let bpm = 60 / dtSec;
+          while (bpm < 65) bpm *= 2;
+          while (bpm > 195) bpm /= 2;
+          const b = Math.round(bpm);
+          if (b >= 40 && b <= 300) {
+            hist[b] += 1;
+            if (b > 40) hist[b - 1] += 0.4;
+            if (b < 300) hist[b + 1] += 0.4;
+          }
+        }
+      }
+
+      let bestBpm = null;
+      let bestScore = 0;
+      for (let b = 60; b <= 200; b++) {
+        if (hist[b] > bestScore) {
+          bestScore = hist[b];
+          bestBpm = b;
+        }
+      }
+      return bestScore >= 2 ? bestBpm : null;
+    }
+
+    function autoDetectAndApplyBpm(tracksToCheck = null) {
+      const list = tracksToCheck || state.tracks;
+      const guides = list.filter(t => {
+        const r = t.guideRole ?? classifyGuideRole(t.name);
+        return r === 0 || r === 1;
+      }).sort((a, b) => (a.guideRole ?? classifyGuideRole(a.name)) - (b.guideRole ?? classifyGuideRole(b.name)));
+
+      const others = list.filter(t => !guides.includes(t));
+      const candidates = [...guides, ...others];
+
+      for (const t of candidates) {
+        const fromName = detectBpmFromName(t.name);
+        if (fromName) {
+          state.bpm = fromName;
+          return { bpm: fromName, source: t.name, method: 'name' };
+        }
+        const fromAudio = detectBpmFromAudioBuffer(t.audioBuffer);
+        if (fromAudio) {
+          state.bpm = fromAudio;
+          return { bpm: fromAudio, source: t.name, method: 'audio' };
+        }
+      }
+      return null;
+    }
+
+    function sortAndPinGuideTracks() {
+      state.tracks.forEach(t => {
+        t.guideRole = classifyGuideRole(t.name);
+        if (isGrayGuideRole(t.guideRole)) {
+          t.color = GUIDE_GRAY_COLOR;
+        }
+      });
+      state.tracks.sort((a, b) => {
+        const ra = a.guideRole;
+        const rb = b.guideRole;
+        if (ra !== rb) return ra - rb;
+        return String(a.name || '').localeCompare(String(b.name || ''), 'en', { numeric: true, sensitivity: 'base' });
+      });
+    }
+
+    async function handleBatchFiles(fileList) {
+      const files = Array.from(fileList || []).sort((a, b) => {
+        const ra = classifyGuideRole(a.name);
+        const rb = classifyGuideRole(b.name);
+        if (ra !== rb) return ra - rb;
+        return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+      });
+      if (!files.length) return;
+      let ok = 0;
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        showToast(`Importing ${i + 1}/${files.length}: ${f.name}`);
+        try {
+          const buf = await f.arrayBuffer();
+          await decodeAndAddTrack(f.name, buf, i);
+          ok++;
+        } catch {
+          showToast(`Skip invalid audio: ${f.name}`);
+        }
+      }
+      sortAndPinGuideTracks();
+      const bpmHit = autoDetectAndApplyBpm();
+      persistSnapshot();
+      renderAll();
+      fitToFullSong();
+      if (bpmHit) {
+        showToast(`Imported ${ok}/${files.length} • Auto BPM: ${bpmHit.bpm} (${bpmHit.source})`);
+      } else {
+        showToast(`Imported ${ok}/${files.length} tracks`);
+      }
+    }
+
+    async function loadDemoClick() {
+      const ctx = ensureAudioContext();
+      const sr = ctx.sampleRate;
+      const len = sr * 8;
+      const buf = ctx.createBuffer(1, len, sr);
+      const data = buf.getChannelData(0);
+      const beatSec = 60 / state.bpm;
+      for (let b = 0; b < 16; b++) {
+        const start = Math.floor(b * beatSec * sr);
+        const freq = b % 4 === 0 ? 1200 : 800;
+        for (let i = 0; i < Math.floor(sr * 0.03) && start + i < len; i++) {
+          data[start + i] = Math.sin(2 * Math.PI * freq * (i / sr)) * (1 - i / (sr * 0.03)) * 0.4;
+        }
+      }
+      state.tracks.push({
+        id: 'demo_' + Date.now(),
+        bufferKey: null,
+        name: 'Demo Click 120',
+        color: COLORS[0],
+        startSec: 0,
+        durationSec: buf.duration,
+        volume: 1,
+        muted: false,
+        solo: false,
+        locked: true,
+        peaks: computePeaks(buf),
+        audioBuffer: buf
+      });
+      persistSnapshot();
+      renderAll();
+      fitToFullSong();
+      showToast('Demo click loaded');
+    }
+
+    function getEffectiveGain(track) {
+      const hasSolo = state.tracks.some(t => t.solo);
+      if (track.muted || (hasSolo && !track.solo)) return 0;
+      return Math.max(0, Number(track.volume ?? 1));
+    }
+
+    function syncLiveGains() {
+      if (!audioCtx || !state.isPlaying) return;
+      const now = audioCtx.currentTime;
+      for (const t of state.tracks) {
+        const gainNode = activeGains.get(t.id);
+        if (gainNode) {
+          gainNode.gain.setTargetAtTime(getEffectiveGain(t), now, 0.015);
+        }
+      }
+    }
+
+    function stopAudioSources() {
+      activeSources.forEach(s => { try { s.stop(); } catch {} });
+      activeSources = [];
+      activeGains.clear();
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    function getAudioEndSec() {
+      let maxEnd = 0;
+      for (const t of state.tracks) {
+        const end = (t.startSec || 0) + (t.durationSec || 0);
+        if (end > maxEnd) maxEnd = end;
+      }
+      return maxEnd;
+    }
+
+    async function play() {
+      if (state.isPlaying) return;
+      if (!state.tracks.length) return;
+      const maxEndBeforeStart = getAudioEndSec();
+      if (maxEndBeforeStart > 0 && state.playheadSec >= maxEndBeforeStart - 0.02) {
+        state.playheadSec = 0;
+        updatePlayheadUI();
+      }
+      const ctx = ensureAudioContext();
+      stopAudioSources();
+
+      for (const t of state.tracks) {
+        if (!t.audioBuffer && t.bufferKey) {
+          const raw = await idbGetBuffer(t.bufferKey);
+          if (raw) {
+            try { t.audioBuffer = await ctx.decodeAudioData(raw.slice(0)); } catch {}
+          }
+        }
+        if (!t.audioBuffer) continue;
+
+        const clipEnd = t.startSec + t.durationSec;
+        if (state.playheadSec < clipEnd) {
+          const src = ctx.createBufferSource();
+          src.buffer = t.audioBuffer;
+          const gain = ctx.createGain();
+          gain.gain.value = getEffectiveGain(t);
+          src.connect(gain).connect(ctx.destination);
+
+          const when = ctx.currentTime + Math.max(0, t.startSec - state.playheadSec);
+          const offset = Math.max(0, state.playheadSec - t.startSec);
+          src.start(when, offset);
+          activeSources.push(src);
+          activeGains.set(t.id, gain);
+        }
+      }
+
+      state.isPlaying = true;
+      playStartCtxTime = ctx.currentTime;
+      playStartOffset = state.playheadSec;
+      const playBtnEl = document.getElementById('btnPlay');
+      if (playBtnEl) { playBtnEl.textContent = '❚❚'; playBtnEl.title = 'Pause'; playBtnEl.classList.add('is-playing'); }
+
+      const tick = () => {
+        if (!state.isPlaying) return;
+        const nextSec = playStartOffset + (ctx.currentTime - playStartCtxTime);
+        const endSec = getAudioEndSec();
+        if (endSec > 0 && nextSec >= endSec) {
+          state.playheadSec = endSec;
+          state.isPlaying = false;
+          stopAudioSources();
+          syncPlayBtnUI();
+          persistSnapshot();
+          updatePlayheadUI();
+          return;
+        }
+        state.playheadSec = nextSec;
+        updatePlayheadUI();
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function syncPlayBtnUI() {
+      const playBtnEl = document.getElementById('btnPlay');
+      if (!playBtnEl) return;
+      playBtnEl.textContent = state.isPlaying ? '❚❚' : '▶';
+      playBtnEl.title = state.isPlaying ? 'Pause' : 'Play';
+      playBtnEl.classList.toggle('is-playing', state.isPlaying);
+    }
+
+    function pause() {
+      state.isPlaying = false;
+      stopAudioSources();
+      syncPlayBtnUI();
+      persistSnapshot();
+      updatePlayheadUI();
+    }
+
+    function stop() {
+      if (state.isPlaying) {
+        // First press: stop in place
+        pause();
+      } else {
+        // Second press (already stopped/paused): return to start (00:00.00)
+        state.playheadSec = 0;
+        scrollRoot.scrollLeft = 0;
+        persistSnapshot();
+        updatePlayheadUI();
+        syncPlayBtnUI();
+      }
+    }
+
+    function getTotalDurationSec() {
+      let maxEnd = 32;
+      state.tracks.forEach(t => { maxEnd = Math.max(maxEnd, (t.startSec || 0) + (t.durationSec || 0)); });
+      state.markers.forEach(m => { maxEnd = Math.max(maxEnd, (m.timeSec || 0) + 4); });
+      return maxEnd + 8;
+    }
+
+    function getBarLabelStep() {
+      const pxPerBar = (60 / state.bpm) * 4 * state.pxPerSec;
+      for (const step of [1, 2, 4, 8, 16, 32, 64]) {
+        if (pxPerBar * step >= 56) return step;
+      }
+      return 64;
+    }
+
+    const timeReadoutEl = document.getElementById('timeReadout');
+    const barReadoutEl = document.getElementById('barReadout');
+    let lastTimeStr = '';
+    let lastBarStr = '';
+
+    function updatePlayheadUI() {
+      const headerOffset = state.headersHidden ? 0 : getEffectiveHeaderWidth();
+      const x = headerOffset + state.playheadSec * state.pxPerSec;
+      playheadEl.style.transform = `translate3d(${x}px, 0, 0)`;
+      const sec = Math.max(0, state.playheadSec);
+      const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+      const ss = String(Math.floor(sec % 60)).padStart(2, '0');
+      const cs = String(Math.floor((sec % 1) * 100)).padStart(2, '0');
+      const tStr = `${mm}:${ss}.${cs}`;
+      if (tStr !== lastTimeStr) {
+        lastTimeStr = tStr;
+        timeReadoutEl.textContent = tStr;
+      }
+
+      const secPerBeat = 60 / state.bpm;
+      const totalBeats = sec / secPerBeat;
+      const bar = Math.floor(totalBeats / 4) + 1;
+      const beat = Math.floor(totalBeats % 4) + 1;
+      const bStr = `${bar}.${beat}`;
+      if (bStr !== lastBarStr) {
+        lastBarStr = bStr;
+        barReadoutEl.textContent = bStr;
+      }
+    }
+
+    let lastRulerKey = '';
+    function renderRuler(totalWidth) {
+      const dpr = window.devicePixelRatio || 1;
+      const h = 28;
+      const key = `${Math.floor(totalWidth)}_${dpr}_${state.bpm}_${state.pxPerSec.toFixed(3)}`;
+      if (key === lastRulerKey) return;
+      lastRulerKey = key;
+      rulerCanvas.width = Math.max(1, Math.floor(totalWidth * dpr));
+      rulerCanvas.height = h * dpr;
+      rulerCanvas.style.width = totalWidth + 'px';
+      rulerCanvas.style.height = h + 'px';
+
+      const ctx = rulerCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, totalWidth, h);
+
+      const secPerBar = (60 / state.bpm) * 4;
+      const pxPerBar = secPerBar * state.pxPerSec;
+      const step = getBarLabelStep();
+      const totalBars = Math.ceil(totalWidth / Math.max(1, pxPerBar)) + 1;
+
+      ctx.font = '11px system-ui';
+      ctx.fillStyle = '#c5cdd8';
+      ctx.strokeStyle = '#38404d';
+
+      for (let b = 0; b < totalBars; b++) {
+        const x = b * pxPerBar;
+        ctx.beginPath();
+        ctx.moveTo(x, 12);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+        if (b % step === 0) {
+          ctx.fillText(String(b + 1), x + 4, 11);
+        }
+      }
+    }
+
+    function renderMarkers(totalWidth) {
+      markerStrip.style.width = totalWidth + 'px';
+      markerStrip.innerHTML = '';
+      tracksBody.querySelectorAll('.marker-line').forEach(el => el.remove());
+
+      state.markers.forEach((m, idx) => {
+        const x = m.timeSec * state.pxPerSec;
+        const chip = document.createElement('button');
+        chip.className = 'marker-chip';
+        chip.style.left = x + 'px';
+        chip.style.background = m.color || COLORS[3];
+        chip.textContent = m.name || `M${idx + 1}`;
+        chip.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.playheadSec = m.timeSec;
+          updatePlayheadUI();
+          if (state.isPlaying) { pause(); play(); }
+          showToast(`Jump: ${chip.textContent}`);
+        });
+        chip.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          state.markers.splice(idx, 1);
+          persistSnapshot();
+          renderAll();
+          showToast('Marker deleted');
+        });
+        markerStrip.appendChild(chip);
+
+      });
+    }
+
+    function openTrackModal(track) {
+      editingTrackId = track.id;
+      selectedTrackColor = track.color || COLORS[0];
+      document.getElementById('trackNameInput').value = track.name;
+      const box = document.getElementById('trackSwatches');
+      box.innerHTML = '';
+      COLORS.forEach(c => {
+        const s = document.createElement('button');
+        s.className = 'swatch' + (c === selectedTrackColor ? ' selected' : '');
+        s.style.background = c;
+        s.addEventListener('click', () => {
+          selectedTrackColor = c;
+          box.querySelectorAll('.swatch').forEach(el => el.classList.remove('selected'));
+          s.classList.add('selected');
+        });
+        box.appendChild(s);
+      });
+      document.getElementById('trackModal').classList.add('open');
+    }
+
+    function renderTracks(totalWidth) {
+      tracksBody.querySelectorAll('.track-row').forEach(el => el.remove());
+      emptyStateEl.classList.toggle('hidden', state.tracks.length > 0);
+
+      state.tracks.forEach((t) => {
+        const row = document.createElement('div');
+        row.className = 'track-row';
+
+        const hdr = document.createElement('div');
+        hdr.className = 'track-header';
+        hdr.style.borderLeftColor = t.color;
+
+        const top = document.createElement('div');
+        top.className = 'track-top';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'track-name';
+        nameEl.textContent = t.name;
+        nameEl.title = 'กดค้างแล้วเลื่อนขึ้น/ลงเพื่อปรับความดัง';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'track-edit-btn';
+        editBtn.type = 'button';
+        editBtn.textContent = '⋯';
+        editBtn.title = 'แก้ไขชื่อ / สี / ลบแทร็ก';
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openTrackModal(t);
+        });
+
+        top.append(nameEl, editBtn);
+
+        const bottom = document.createElement('div');
+        bottom.className = 'track-bottom';
+
+        const btnM = document.createElement('button');
+        btnM.className = 'mini-btn' + (t.muted ? ' on-m' : '');
+        btnM.dataset.role = 'mute';
+        btnM.dataset.trackId = t.id;
+        btnM.type = 'button';
+        btnM.textContent = 'M';
+        btnM.addEventListener('click', () => { t.muted = !t.muted; btnM.classList.toggle('on-m', t.muted); syncLiveGains(); persistSnapshot(); });
+
+        const btnS = document.createElement('button');
+        btnS.className = 'mini-btn' + (t.solo ? ' on-s' : '');
+        btnS.dataset.role = 'solo';
+        btnS.dataset.trackId = t.id;
+        btnS.type = 'button';
+        btnS.textContent = 'S';
+        btnS.addEventListener('click', () => { t.solo = !t.solo; btnS.classList.toggle('on-s', t.solo); syncLiveGains(); persistSnapshot(); });
+
+        const safeVol = Number.isFinite(t.volume) ? Math.max(0, Math.min(1.2, t.volume)) : 1;
+        t.volume = safeVol;
+        const pctBadge = document.createElement('span');
+        pctBadge.className = 'vol-pct-badge';
+        pctBadge.textContent = Math.round(safeVol * 100) + '%';
+
+        bottom.append(btnM, btnS, pctBadge);
+        hdr.append(top, bottom);
+
+        // Hold anywhere on the track header box (>=280ms) -> show % HUD -> slide LEFT/RIGHT to change volume
+        let holdTimer = null;
+        let volActive = false;
+        let startX = 0;
+        let startY = 0;
+        let startVol = safeVol;
+        let activePointerId = null;
+
+        const showHud = () => {
+          const pct = Math.round(Math.max(0, Math.min(1.2, t.volume)) * 100);
+          document.getElementById('volHudName').textContent = t.name;
+          document.getElementById('volHudPct').textContent = pct + '%';
+          document.getElementById('volHudFill').style.width = Math.min(100, (pct / 120) * 100) + '%';
+          document.getElementById('volHud').classList.add('show');
+          pctBadge.textContent = pct + '%';
+        };
+
+        const endVolHold = () => {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+          if (volActive) {
+            volActive = false;
+            hdr.classList.remove('vol-adjusting');
+            document.getElementById('volHud').classList.remove('show');
+            if (activePointerId != null) {
+              try { hdr.releasePointerCapture(activePointerId); } catch {}
+              activePointerId = null;
+            }
+            persistSnapshot();
+          }
+        };
+
+        hdr.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (e.target.closest('button, input')) return; // keep M / S / edit buttons snappy
+          startX = e.clientX;
+          startY = e.clientY;
+          startVol = Number.isFinite(t.volume) ? Math.max(0, Math.min(1.2, t.volume)) : 1;
+          activePointerId = e.pointerId;
+          clearTimeout(holdTimer);
+          holdTimer = setTimeout(() => {
+            volActive = true;
+            hdr.classList.add('vol-adjusting');
+            try { hdr.setPointerCapture(e.pointerId); } catch {}
+            if (navigator.vibrate) { try { navigator.vibrate(15); } catch {} }
+            showHud();
+          }, 280);
+        });
+
+        hdr.addEventListener('pointermove', (e) => {
+          if (!volActive) {
+            if (holdTimer && (Math.abs(e.clientX - startX) > 12 || Math.abs(e.clientY - startY) > 12)) {
+              clearTimeout(holdTimer);
+              holdTimer = null;
+            }
+            return;
+          }
+          e.preventDefault();
+          e.stopPropagation();
+          const delta = e.clientX - startX; // right = +, left = -
+          const nextVol = Math.max(0, Math.min(1.2, startVol + delta / 140));
+          t.volume = Math.round(nextVol * 100) / 100;
+          syncLiveGains();
+          showHud();
+        });
+
+        hdr.addEventListener('pointerup', endVolHold);
+        hdr.addEventListener('pointercancel', endVolHold);
+        hdr.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+
+        const lane = document.createElement('div');
+        lane.className = 'track-lane';
+        lane.style.width = totalWidth + 'px';
+
+        const clip = document.createElement('div');
+        const isLocked = t.locked || state.lockAll;
+        clip.className = 'clip' + (isLocked ? ' locked' : '');
+        clip.style.left = (t.startSec * state.pxPerSec) + 'px';
+        clip.style.width = Math.max(24, t.durationSec * state.pxPerSec) + 'px';
+        clip.style.background = t.color + '55';
+
+        const label = document.createElement('div');
+        label.className = 'clip-label';
+        label.textContent = (isLocked ? '🔒 ' : '') + t.name;
+
+        const wave = document.createElement('canvas');
+        clip.append(wave, label);
+
+        let dragStartX = 0;
+        let dragStartSec = 0;
+        let dragging = false;
+        let panning = false;
+        let panLastX = 0;
+        let panLastY = 0;
+
+        clip.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (isLocked) {
+            panning = true;
+            panLastX = e.clientX;
+            panLastY = e.clientY;
+            return;
+          }
+          dragging = true;
+          dragStartX = e.clientX;
+          dragStartSec = t.startSec;
+          clip.setPointerCapture(e.pointerId);
+          e.stopPropagation();
+        });
+        clip.addEventListener('pointermove', (e) => {
+          if (pinchActive) { panning = false; dragging = false; return; }
+          if (panning) {
+            const dx = e.clientX - panLastX;
+            const dy = e.clientY - panLastY;
+            panLastX = e.clientX;
+            panLastY = e.clientY;
+            scrollRoot.scrollLeft -= dx;
+            scrollRoot.scrollTop -= dy;
+            return;
+          }
+          if (!dragging) return;
+          const dx = e.clientX - dragStartX;
+          t.startSec = Math.max(0, dragStartSec + dx / state.pxPerSec);
+          clip.style.left = (t.startSec * state.pxPerSec) + 'px';
+        });
+        const finishClipPointer = () => {
+          if (panning) {
+            panning = false;
+            return;
+          }
+          if (!dragging) return;
+          dragging = false;
+          persistSnapshot();
+          if (state.isPlaying) { pause(); play(); }
+        };
+        clip.addEventListener('pointerup', finishClipPointer);
+        clip.addEventListener('pointercancel', finishClipPointer);
+
+        lane.appendChild(clip);
+        row.append(hdr, lane);
+        tracksBody.appendChild(row);
+
+        requestAnimationFrame(() => {
+          const w = Math.max(1, clip.clientWidth);
+          const h = Math.max(1, clip.clientHeight);
+          wave.width = w;
+          wave.height = h;
+          const c = wave.getContext('2d');
+          c.clearRect(0, 0, w, h);
+          c.fillStyle = t.color;
+          const peaks = t.peaks || [];
+          const barW = w / Math.max(1, peaks.length);
+          for (let i = 0; i < peaks.length; i++) {
+            const amp = Math.max(2, peaks[i] * (h - 8));
+            c.fillRect(i * barW, (h - amp) / 2, Math.max(1, barW - 0.5), amp);
+          }
+        });
+      });
+    }
+
+    function syncSplitterPosition() {
+      if (state.headersHidden) {
+        splitterEl.style.display = 'none';
+        return;
+      }
+      const cornerEl = document.getElementById('cornerBox');
+      const rect = cornerEl ? cornerEl.getBoundingClientRect() : null;
+      splitterEl.style.display = 'block';
+      if (rect) {
+        splitterEl.style.top = rect.top + 'px';
+        splitterEl.style.bottom = '0px';
+        splitterEl.style.left = rect.right + 'px';
+        splitterEl.style.marginLeft = '-6px';
+      } else {
+        const w = getEffectiveHeaderWidth();
+        splitterEl.style.top = '0px';
+        splitterEl.style.bottom = '0px';
+        splitterEl.style.left = w + 'px';
+        splitterEl.style.marginLeft = '-6px';
+      }
+    }
+
+    function getEffectiveHeaderWidth() {
+      const rawBase = Math.max(124, Math.min(240, state.headerWidth || 164));
+      return rawBase;
+    }
+
+    function applyLayoutVars() {
+      const effectiveW = getEffectiveHeaderWidth();
+      document.documentElement.style.setProperty('--header-w', effectiveW + 'px');
+      appEl.classList.toggle('headers-hidden', state.headersHidden);
+      appEl.classList.toggle('tracks-compact', !!state.tracksCompact);
+      const compactBtn = document.getElementById('btnCompactTracks');
+      if (compactBtn) {
+        compactBtn.textContent = state.tracksCompact ? '▸' : '▾';
+        compactBtn.title = state.tracksCompact ? 'ขยายแทร็กกลับปกติ' : 'พับเก็บแทร็กให้เล็กลง';
+      }
+      document.getElementById('btnLockAll').textContent = state.lockAll ? '🔒' : '🔓';
+      document.getElementById('btnLockAll').classList.toggle('active', state.lockAll);
+      const tracksTopBtn = document.getElementById('btnTracksTop');
+      if (tracksTopBtn) tracksTopBtn.classList.toggle('active', !state.headersHidden);
+      document.getElementById('bpmInput').value = String(state.bpm);
+      syncSplitterPosition();
+    }
+
+    function renderAll() {
+      applyLayoutVars();
+      const headerOffset = state.headersHidden ? 0 : getEffectiveHeaderWidth();
+      const viewportLaneW = Math.max(220, (scrollRoot.clientWidth || window.innerWidth || 600) - headerOffset);
+      const totalWidth = Math.max(viewportLaneW, getTotalDurationSec() * state.pxPerSec);
+      const topRow = scrollRoot.querySelector('.top-sticky-row');
+      if (topRow) topRow.style.width = (headerOffset + totalWidth) + 'px';
+      renderRuler(totalWidth);
+      renderMarkers(totalWidth);
+      renderTracks(totalWidth);
+      const maxScrollLeft = Math.max(0, totalWidth - viewportLaneW);
+      if (scrollRoot.scrollLeft > maxScrollLeft) {
+        scrollRoot.scrollLeft = maxScrollLeft;
+      }
+      updatePlayheadUI();
+      syncSplitterPosition();
+    }
+
+    let zoomPersistTimer = null;
+    function schedulePersistZoom() {
+      clearTimeout(zoomPersistTimer);
+      zoomPersistTimer = setTimeout(() => persistSnapshot(), 180);
+    }
+
+    let pinchRafId = null;
+    let pendingPinchZoom = null;
+
+    function applyZoomGeometry(nextPxPerSec, anchorClientX = null, shouldPersist = true) {
+      const clamped = Math.max(MIN_PX_PER_SEC, Math.min(MAX_PX_PER_SEC, nextPxPerSec));
+      const oldPx = state.pxPerSec;
+      if (Math.abs(clamped - oldPx) < 0.001) return;
+
+      const headerOffset = state.headersHidden ? 0 : getEffectiveHeaderWidth();
+      const localX = anchorClientX != null ? Math.max(0, anchorClientX - headerOffset) : scrollRoot.clientWidth * 0.35;
+      const secAtAnchor = (scrollRoot.scrollLeft + localX) / oldPx;
+
+      state.pxPerSec = clamped;
+      const ratio = clamped / oldPx;
+      const totalWidth = Math.max(scrollRoot.clientWidth || 600, getTotalDurationSec() * clamped);
+
+
+      // Fast geometry update (no canvas waveform re-decode per frame)
+      const topRow = scrollRoot.querySelector('.top-sticky-row');
+      if (topRow) topRow.style.width = totalWidth + 'px';
+      markerStrip.style.width = totalWidth + 'px';
+      tracksBody.querySelectorAll('.track-lane').forEach(lane => { lane.style.width = totalWidth + 'px'; });
+      tracksBody.querySelectorAll('.clip').forEach((clip, i) => {
+        const t = state.tracks[i];
+        if (!t) return;
+        clip.style.left = (t.startSec * clamped) + 'px';
+        clip.style.width = Math.max(24, t.durationSec * clamped) + 'px';
+      });
+      tracksBody.querySelectorAll('.marker-line').forEach((line, i) => {
+        const m = state.markers[i];
+        if (m) line.style.left = (m.timeSec * clamped) + 'px';
+      });
+      markerStrip.querySelectorAll('.marker-chip').forEach((chip, i) => {
+        const m = state.markers[i];
+        if (m) chip.style.left = (m.timeSec * clamped) + 'px';
+      });
+
+      renderRuler(totalWidth);
+      updatePlayheadUI();
+      scrollRoot.scrollLeft = Math.max(0, secAtAnchor * clamped - localX);
+
+      if (shouldPersist) {
+        persistSnapshot();
+      } else {
+        schedulePersistZoom();
+      }
+    }
+
+    function setZoom(nextPxPerSec, anchorClientX = null) {
+      applyZoomGeometry(nextPxPerSec, anchorClientX, true);
+    }
+
+    let pinchActive = false;
+    let pinchStartDist = 0;
+    let pinchStartPx = DEFAULT_PX_PER_SEC;
+    let pinchMidX = 0;
+
+    function getPinchAnchorX(touches) {
+      return (touches[0].clientX + touches[1].clientX) / 2;
+    }
+
+    scrollRoot.addEventListener('touchstart', (e) => {
+      if (e.touches.length >= 2) {
+        pinchActive = true;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDist = Math.hypot(dx, dy) || 1;
+        pinchStartPx = state.pxPerSec;
+        pinchMidX = getPinchAnchorX(e.touches);
+      } else {
+        pinchActive = false;
+      }
+    }, { passive: true });
+
+    scrollRoot.addEventListener('touchmove', (e) => {
+      if (e.touches.length >= 2) {
+        e.preventDefault();
+        pinchActive = true;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy) || 1;
+        pinchMidX = getPinchAnchorX(e.touches);
+        pendingPinchZoom = { px: pinchStartPx * (dist / pinchStartDist), anchorX: pinchMidX };
+        if (!pinchRafId) {
+          pinchRafId = requestAnimationFrame(() => {
+            pinchRafId = null;
+            if (pendingPinchZoom) {
+              const { px, anchorX } = pendingPinchZoom;
+              pendingPinchZoom = null;
+              applyZoomGeometry(px, anchorX, false);
+            }
+          });
+        }
+      }
+    }, { passive: false });
+
+    const resetPinch = (e) => {
+      if (!e.touches || e.touches.length < 2) {
+        pinchActive = false;
+        if (pinchRafId) { cancelAnimationFrame(pinchRafId); pinchRafId = null; }
+        pendingPinchZoom = null;
+        persistSnapshot();
+        renderAll();
+      }
+    };
+    scrollRoot.addEventListener('touchend', resetPinch, { passive: true });
+    scrollRoot.addEventListener('touchcancel', resetPinch, { passive: true });
+
+    scrollRoot.addEventListener('scroll', syncSplitterPosition, { passive: true });
+
+    let scrubbing = false;
+    rulerCanvas.addEventListener('pointerdown', (e) => {
+      scrubbing = true;
+      rulerCanvas.setPointerCapture(e.pointerId);
+      const rect = rulerCanvas.getBoundingClientRect();
+      state.playheadSec = Math.max(0, (e.clientX - rect.left) / state.pxPerSec);
+      updatePlayheadUI();
+    });
+    rulerCanvas.addEventListener('pointermove', (e) => {
+      if (!scrubbing) return;
+      const rect = rulerCanvas.getBoundingClientRect();
+      state.playheadSec = Math.max(0, (e.clientX - rect.left) / state.pxPerSec);
+      updatePlayheadUI();
+    });
+    rulerCanvas.addEventListener('pointerup', () => {
+      if (!scrubbing) return;
+      scrubbing = false;
+      persistSnapshot();
+      if (state.isPlaying) { pause(); play(); }
+    });
+
+    splitterEl.addEventListener('pointerdown', (e) => {
+      splitterEl.setPointerCapture(e.pointerId);
+      const onMove = (ev) => {
+        const x = Math.max(0, ev.clientX);
+        if (x < 68) {
+          state.headersHidden = true;
+        } else {
+          state.headersHidden = false;
+          state.headerWidth = Math.max(124, Math.min(240, x));
+        }
+        applyLayoutVars();
+        renderAll();
+      };
+      const onUp = () => {
+        splitterEl.removeEventListener('pointermove', onMove);
+        splitterEl.removeEventListener('pointerup', onUp);
+        persistSnapshot();
+      };
+      splitterEl.addEventListener('pointermove', onMove);
+      splitterEl.addEventListener('pointerup', onUp);
+    });
+
+    document.getElementById('btnPlay').addEventListener('click', () => {
+      if (state.isPlaying) pause();
+      else play();
+    });
+    document.getElementById('btnStop').addEventListener('click', stop);
+    function fitToFullSong() {
+      if (!state.tracks.length) return;
+      const maxEnd = Math.max(1, ...state.tracks.map(t => (t.startSec || 0) + (t.durationSec || 0)));
+      const headerOffset = state.headersHidden ? 0 : getEffectiveHeaderWidth();
+      const viewW = Math.max(180, scrollRoot.clientWidth - headerOffset - 16);
+      const clamped = Math.max(MIN_PX_PER_SEC, Math.min(MAX_PX_PER_SEC, viewW / maxEnd));
+      state.pxPerSec = clamped;
+      persistSnapshot();
+      renderAll();
+      scrollRoot.scrollLeft = 0;
+    }
+
+    document.getElementById('btnFit').addEventListener('click', () => {
+      fitToFullSong();
+      showToast('Fit to full song');
+    });
+
+    document.getElementById('btnAutoBpm').addEventListener('click', () => {
+      const hit = autoDetectAndApplyBpm();
+      if (hit) {
+        persistSnapshot();
+        renderAll();
+        showToast(`Auto BPM: ${hit.bpm} (${hit.source})`);
+      } else {
+        showToast('ไม่พบแทร็ก Click / Count / Cue / Q หรือจังหวะไม่ชัดเจน');
+      }
+    });
+
+    document.getElementById('bpmInput').addEventListener('change', (e) => {
+      state.bpm = Math.max(40, Math.min(300, parseFloat(e.target.value) || 120));
+      persistSnapshot();
+      renderAll();
+    });
+
+    const toggleHeaders = () => {
+      state.headersHidden = !state.headersHidden;
+      persistSnapshot();
+      renderAll();
+    };
+    document.getElementById('cornerBox').addEventListener('click', toggleHeaders);
+    const compactBtnEl = document.getElementById('btnCompactTracks');
+    if (compactBtnEl) {
+      compactBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.tracksCompact = !state.tracksCompact;
+        persistSnapshot();
+        renderAll();
+        showToast(state.tracksCompact ? 'พับเก็บแทร็ก (มุมมองภาพรวม)' : 'ขยายแทร็กปกติ');
+      });
+    }
+    document.getElementById('btnTracksTop').addEventListener('click', toggleHeaders);
+
+    const toggleLockAll = () => {
+      state.lockAll = !state.lockAll;
+      state.tracks.forEach(t => { t.locked = state.lockAll; });
+      persistSnapshot();
+      renderAll();
+      showToast(state.lockAll ? 'All waves locked' : 'All waves unlocked');
+    };
+    document.getElementById('btnLockAll').addEventListener('click', toggleLockAll);
+
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
+    }
+
+    function syncFullscreenBtn() {
+      const btn = document.getElementById('btnFullscreen');
+      if (!btn) return;
+      const active = !!getFullscreenElement();
+      btn.classList.toggle('active', active);
+      btn.title = active ? 'ออกจากเต็มจอ' : 'เต็มจอ';
+    }
+
+    document.addEventListener('fullscreenchange', syncFullscreenBtn);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+
+    document.getElementById('btnFullscreen').addEventListener('click', async () => {
+      try {
+        if (!getFullscreenElement()) {
+          const target = document.documentElement;
+          const req = target.requestFullscreen || target.webkitRequestFullscreen || target.mozRequestFullScreen || target.msRequestFullscreen;
+          if (req) {
+            await req.call(target);
+          } else if (appEl.requestFullscreen || appEl.webkitRequestFullscreen) {
+            await (appEl.requestFullscreen || appEl.webkitRequestFullscreen).call(appEl);
+          } else {
+            showToast('เบราว์เซอร์นี้ไม่รองรับโหมดเต็มจอ');
+            return;
+          }
+          if (screen.orientation && screen.orientation.lock) {
+            // Lock to landscape stage mode when supported by mobile Chrome
+            try { await screen.orientation.lock('landscape'); } catch {}
+          }
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+          if (exit) await exit.call(document);
+        }
+        syncFullscreenBtn();
+      } catch {
+        try {
+          if (!getFullscreenElement() && (appEl.requestFullscreen || appEl.webkitRequestFullscreen)) {
+            await (appEl.requestFullscreen || appEl.webkitRequestFullscreen).call(appEl);
+            syncFullscreenBtn();
+            return;
+          }
+        } catch {}
+        showToast('หน้าพรีวิว/เบราว์เซอร์นี้จำกัดการเปิดเต็มจอ');
+      }
+    });
+
+    const openFilePicker = () => { fileInput.value = ''; fileInput.click(); };
+    document.getElementById('btnImport').addEventListener('click', openFilePicker);
+    document.getElementById('btnEmptyImport').addEventListener('click', openFilePicker);
+    fileInput.addEventListener('change', () => handleBatchFiles(fileInput.files));
+    document.getElementById('btnDemo').addEventListener('click', loadDemoClick);
+
+    document.getElementById('btnCancelTrack').addEventListener('click', () => document.getElementById('trackModal').classList.remove('open'));
+    document.getElementById('btnSaveTrack').addEventListener('click', () => {
+      const trk = state.tracks.find(t => t.id === editingTrackId);
+      if (trk) {
+        trk.name = document.getElementById('trackNameInput').value.trim() || trk.name;
+        trk.color = selectedTrackColor;
+        persistSnapshot();
+        renderAll();
+      }
+      document.getElementById('trackModal').classList.remove('open');
+    });
+    document.getElementById('btnDeleteTrack').addEventListener('click', () => {
+      state.tracks = state.tracks.filter(t => t.id !== editingTrackId);
+      persistSnapshot();
+      renderAll();
+      document.getElementById('trackModal').classList.remove('open');
+    });
+
+    const MARKER_PRESETS = [
+      { name: 'Intro',  color: '#3b9eff' },
+      { name: 'Verse',  color: '#2ec47b' },
+      { name: 'Pre',    color: '#26c6da' },
+      { name: 'Hook',   color: '#ff764d' },
+      { name: 'Bridge', color: '#b37cff' },
+      { name: 'Solo',   color: '#ff5c8a' },
+      { name: 'Ending', color: '#f5b942' },
+      { name: 'Outro',  color: '#9ccc65' }
+    ];
+    let pendingMarkerTimeSec = 0;
+
+    function getBarStartSec(sec) {
+      const secPerBar = (60 / state.bpm) * 4;
+      const barIdx = Math.floor(Math.max(0, sec) / secPerBar + 0.0001);
+      return barIdx * secPerBar;
+    }
+
+    function getAutoMarkerName(rawName) {
+      const trimmed = String(rawName || '').trim();
+      if (!trimmed) return `M${state.markers.length + 1}`;
+
+      const exactTaken = state.markers.some(m => String(m.name || '').trim().toLowerCase() === trimmed.toLowerCase());
+      if (!exactTaken) return trimmed;
+
+      // Strip trailing digits (e.g. "Hook 2", "Hook2" -> "Hook")
+      const baseMatch = trimmed.match(/^(.*?)\s*(\d+)$/);
+      const base = (baseMatch && baseMatch[1].trim() ? baseMatch[1].trim() : trimmed);
+      const baseLower = base.toLowerCase();
+
+      const escaped = baseLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`^${escaped}\\s*(\\d+)?$`, 'i');
+
+      let maxNum = 0;
+      for (const m of state.markers) {
+        const mn = String(m.name || '').trim();
+        const hit = mn.match(re);
+        if (hit) {
+          const n = hit[1] ? parseInt(hit[1], 10) : 1;
+          if (n > maxNum) maxNum = n;
+        }
+      }
+      return maxNum > 0 ? `${base} ${maxNum + 1}` : trimmed;
+    }
+
+    function addMarkerAtBar(name, color, timeSec) {
+      const finalName = getAutoMarkerName(name);
+      const secPerBar = (60 / state.bpm) * 4;
+      const barNum = Math.floor(timeSec / secPerBar + 0.0001) + 1;
+      state.markers.push({
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name: finalName,
+        color,
+        timeSec
+      });
+      state.markers.sort((a, b) => a.timeSec - b.timeSec);
+      persistSnapshot();
+      renderAll();
+      document.getElementById('markerModal').classList.remove('open');
+      showToast(`เพิ่ม Marker "${finalName}" ที่หัว BAR ${barNum}`);
+    }
+
+    document.getElementById('btnMarker').addEventListener('click', () => {
+      pendingMarkerTimeSec = getBarStartSec(state.playheadSec);
+      const secPerBar = (60 / state.bpm) * 4;
+      const barNum = Math.floor(pendingMarkerTimeSec / secPerBar + 0.0001) + 1;
+      const mm = String(Math.floor(pendingMarkerTimeSec / 60)).padStart(2, '0');
+      const ss = String(Math.floor(pendingMarkerTimeSec % 60)).padStart(2, '0');
+      const cs = String(Math.floor((pendingMarkerTimeSec % 1) * 100)).padStart(2, '0');
+      const infoEl = document.getElementById('markerSnapInfo');
+      if (infoEl) infoEl.textContent = `Snap หัวบาร์อัตโนมัติ: BAR ${barNum} (${mm}:${ss}.${cs})`;
+
+      document.getElementById('markerNameInput').value = '';
+
+      const presetsBox = document.getElementById('markerPresets');
+      presetsBox.innerHTML = '';
+      MARKER_PRESETS.forEach((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'preset-btn';
+        const previewName = getAutoMarkerName(p.name);
+        b.textContent = previewName;
+        b.style.borderColor = p.color;
+        b.style.color = p.color;
+        b.style.boxShadow = `inset 0 0 10px ${p.color}22`;
+        b.addEventListener('click', () => addMarkerAtBar(previewName, p.color, pendingMarkerTimeSec));
+        presetsBox.appendChild(b);
+      });
+
+      const box = document.getElementById('markerSwatches');
+      box.innerHTML = '';
+      COLORS.forEach(c => {
+        const s = document.createElement('button');
+        s.className = 'swatch' + (c === selectedMarkerColor ? ' selected' : '');
+        s.style.background = c;
+        s.addEventListener('click', () => {
+          selectedMarkerColor = c;
+          box.querySelectorAll('.swatch').forEach(el => el.classList.remove('selected'));
+          s.classList.add('selected');
+        });
+        box.appendChild(s);
+      });
+      document.getElementById('markerModal').classList.add('open');
+    });
+    document.getElementById('btnCancelMarker').addEventListener('click', () => document.getElementById('markerModal').classList.remove('open'));
+    document.getElementById('btnSaveMarker').addEventListener('click', () => {
+      const name = document.getElementById('markerNameInput').value.trim() || `M${state.markers.length + 1}`;
+      addMarkerAtBar(name, selectedMarkerColor, pendingMarkerTimeSec);
+    });
+
+    async function writeProjectEntry(id, name, overwriteExisting = false) {
+      const snap = serializeState();
+      snap.lastSavedProjectId = id;
+      for (let i = 0; i < snap.tracks.length; i++) {
+        const t = snap.tracks[i];
+        const liveTrack = state.tracks[i];
+        // Reuse existing project buffer key if already stored under this project id (avoids duplicating huge WAVs)
+        const targetPrefix = `${id}_`;
+        if (t.projectBufferKey && t.projectBufferKey.startsWith(targetPrefix)) {
+          t.bufferKey = t.projectBufferKey;
+          if (liveTrack) {
+            liveTrack.projectBufferKey = t.projectBufferKey;
+            liveTrack.bufferKey = t.projectBufferKey;
+          }
+          continue;
+        }
+        const srcKey = t.projectBufferKey || t.bufferKey;
+        if (srcKey) {
+          const raw = await idbGetBuffer(srcKey);
+          if (raw) {
+            const pKey = `${id}_${t.bufferKey || srcKey}`;
+            await idbPutBuffer(pKey, raw);
+            t.projectBufferKey = pKey;
+            t.bufferKey = pKey;
+            if (liveTrack) {
+              liveTrack.projectBufferKey = pKey;
+              liveTrack.bufferKey = pKey;
+            }
+          }
+        }
+      }
+      const entry = { id, name, savedAt: new Date().toISOString(), snapshot: snap };
+      await idbPutProject(entry);
+      const index = readProjectsIndex();
+      const existingIdx = index.findIndex(p => p.id === id);
+      if (overwriteExisting && existingIdx >= 0) {
+        index.splice(existingIdx, 1);
+      }
+      index.unshift(entry);
+      writeProjectsIndex(index.slice(0, 50));
+      state.lastSavedProjectId = id;
+      persistSnapshot();
+      await cleanupOrphanBuffers();
+      requestPersistentStorage();
+      document.getElementById('saveProjectModal').classList.remove('open');
+      showToast(overwriteExisting ? `เซฟทับ "${name}" แล้ว` : `บันทึกใหม่ "${name}" แล้ว`);
+    }
+
+    document.getElementById('btnSaveProject').addEventListener('click', () => {
+      const index = readProjectsIndex();
+      const current = state.lastSavedProjectId ? index.find(p => p.id === state.lastSavedProjectId) : null;
+      const hintEl = document.getElementById('currentProjectHint');
+      const overwriteBtn = document.getElementById('btnOverwriteProj');
+      const saveAsBtn = document.getElementById('btnConfirmSaveProj');
+      const nameInput = document.getElementById('projectNameInput');
+
+      if (current) {
+        hintEl.style.display = 'block';
+        hintEl.textContent = `โปรเจกต์ปัจจุบัน: ${current.name}`;
+        overwriteBtn.style.display = 'inline-flex';
+        saveAsBtn.textContent = 'Save As';
+        nameInput.value = current.name;
+      } else {
+        hintEl.style.display = 'none';
+        overwriteBtn.style.display = 'none';
+        saveAsBtn.textContent = 'Save';
+        nameInput.value = 'HC Live ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      }
+      document.getElementById('saveProjectModal').classList.add('open');
+    });
+
+    document.getElementById('btnCancelSaveProj').addEventListener('click', () => document.getElementById('saveProjectModal').classList.remove('open'));
+
+    document.getElementById('btnOverwriteProj').addEventListener('click', async () => {
+      const index = readProjectsIndex();
+      const current = state.lastSavedProjectId ? index.find(p => p.id === state.lastSavedProjectId) : null;
+      if (!current) return;
+      const typed = document.getElementById('projectNameInput').value.trim() || current.name;
+      await writeProjectEntry(current.id, typed, true);
+    });
+
+    document.getElementById('btnConfirmSaveProj').addEventListener('click', async () => {
+      const name = document.getElementById('projectNameInput').value.trim() || 'Untitled Project';
+      const id = 'proj_' + Date.now();
+      await writeProjectEntry(id, name, false);
+    });
+
+    async function loadSavedProject(entry) {
+      if (!entry || !entry.snapshot) return;
+      pause();
+      const snap = entry.snapshot;
+      state.bpm = snap.bpm || 120;
+      state.pxPerSec = snap.pxPerSec || DEFAULT_PX_PER_SEC;
+      state.playheadSec = snap.playheadSec || 0;
+      state.lockAll = !!snap.lockAll;
+      state.headersHidden = !!snap.headersHidden;
+      state.tracksCompact = !!snap.tracksCompact;
+      state.headerWidth = snap.headerWidth || 164;
+      state.lastSavedProjectId = entry.id || snap.lastSavedProjectId || null;
+      state.markers = Array.isArray(snap.markers) ? snap.markers : [];
+      state.tracks = [];
+
+      const ctx = ensureAudioContext();
+      for (const t of (snap.tracks || [])) {
+        let audioBuffer = null;
+        const key = t.projectBufferKey || t.bufferKey;
+        if (key) {
+          const raw = await idbGetBuffer(key);
+          if (raw) {
+            try { audioBuffer = await ctx.decodeAudioData(raw.slice(0)); } catch {}
+          }
+        }
+        state.tracks.push({ ...t, audioBuffer });
+      }
+      sortAndPinGuideTracks();
+      persistSnapshot();
+      renderAll();
+      document.getElementById('projectsModal').classList.remove('open');
+      showToast(`Opened: ${entry.name}`);
+    }
+
+    async function renderProjectsModalList() {
+      const listEl = document.getElementById('projectsList');
+      let items = await idbGetAllProjects();
+      const legacy = readProjectsIndex();
+      // Auto-migrate legacy localStorage entries into IndexedDB
+      if (!items.length && legacy.length) {
+        for (const p of legacy) await idbPutProject(p);
+        items = legacy;
+      }
+      listEl.innerHTML = '';
+      if (!items.length) {
+        listEl.innerHTML = '<div style="color:var(--muted);font-size:12px;">ยังไม่มีโปรเจกต์ที่บันทึกไว้</div>';
+      } else {
+        items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'project-item';
+          row.innerHTML = `<div><strong>${item.name}</strong><br><span style="color:var(--muted);font-size:10px;">${item.snapshot?.tracks?.length || 0} tracks • ${item.snapshot?.bpm || 120} BPM</span></div>`;
+          const btns = document.createElement('div');
+          btns.style.display = 'flex';
+          btns.style.gap = '4px';
+          const btnOpen = document.createElement('button');
+          btnOpen.className = 'btn primary';
+          btnOpen.textContent = 'Open';
+          btnOpen.addEventListener('click', () => loadSavedProject(item));
+          const btnDel = document.createElement('button');
+          btnDel.className = 'btn';
+          btnDel.textContent = '✕';
+          btnDel.addEventListener('click', async () => {
+            await idbDeleteProject(item.id);
+            const updatedLegacy = readProjectsIndex().filter(p => p.id !== item.id);
+            writeProjectsIndex(updatedLegacy);
+            const cleaned = await cleanupOrphanBuffers();
+            showToast(cleaned > 0 ? `ลบโปรเจกต์และคืนพื้นที่ ${cleaned} ไฟล์เสียงแล้ว` : 'ลบโปรเจกต์แล้ว');
+            await renderProjectsModalList();
+            await refreshStorageMeterUI();
+          });
+          btns.append(btnOpen, btnDel);
+          row.appendChild(btns);
+          listEl.appendChild(row);
+        });
+      }
+    }
+
+    async function startNewProject() {
+      pause();
+      state.tracks = [];
+      state.markers = [];
+      state.playheadSec = 0;
+      state.bpm = 120;
+      state.pxPerSec = DEFAULT_PX_PER_SEC;
+      state.lockAll = false;
+      state.lastSavedProjectId = null;
+      scrollRoot.scrollLeft = 0;
+      persistSnapshot();
+      renderAll();
+      await cleanupOrphanBuffers();
+      const confirmBox = document.getElementById('newProjectConfirm');
+      if (confirmBox) confirmBox.style.display = 'none';
+      document.getElementById('projectsModal').classList.remove('open');
+      showToast('เริ่มโปรเจกต์ใหม่แล้ว พร้อม Import ไฟล์เสียง');
+    }
+
+    document.getElementById('btnNewProject').addEventListener('click', () => {
+      if (!state.tracks.length && !state.markers.length) {
+        startNewProject();
+        return;
+      }
+      const confirmBox = document.getElementById('newProjectConfirm');
+      if (confirmBox) confirmBox.style.display = 'flex';
+    });
+
+    document.getElementById('btnCancelNewProj').addEventListener('click', () => {
+      const confirmBox = document.getElementById('newProjectConfirm');
+      if (confirmBox) confirmBox.style.display = 'none';
+    });
+
+    document.getElementById('btnConfirmNewProj').addEventListener('click', () => {
+      startNewProject();
+    });
+
+    document.getElementById('btnCleanStorage').addEventListener('click', async () => {
+      const btn = document.getElementById('btnCleanStorage');
+      btn.disabled = true;
+      btn.textContent = 'กำลังล้าง...';
+      try {
+        const beforeEst = (navigator.storage && navigator.storage.estimate) ? (await navigator.storage.estimate()).usage || 0 : 0;
+        const removed = await cleanupOrphanBuffers();
+        persistSnapshot();
+        await refreshStorageMeterUI();
+        const afterEst = (navigator.storage && navigator.storage.estimate) ? (await navigator.storage.estimate()).usage || 0 : 0;
+        const freedMB = Math.max(0, (beforeEst - afterEst) / (1024 * 1024)).toFixed(1);
+        if (removed > 0) {
+          showToast(Number(freedMB) > 0 ? `ล้างไฟล์ขยะ ${removed} ไฟล์ (คืนพื้นที่ ~${freedMB} MB)` : `ล้างไฟล์ขยะ ${removed} ไฟล์เรียบร้อย`);
+        } else {
+          showToast('ไม่พบไฟล์ขยะ/แคชค้างอยู่ (พื้นที่สะอาดดีแล้ว)');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ล้างไฟล์แคช / Temp';
+      }
+    });
+
+    document.getElementById('btnWipeAllData').addEventListener('click', () => {
+      const box = document.getElementById('wipeAllConfirm');
+      if (box) box.style.display = 'flex';
+    });
+    document.getElementById('btnCancelWipeAll').addEventListener('click', () => {
+      const box = document.getElementById('wipeAllConfirm');
+      if (box) box.style.display = 'none';
+    });
+    document.getElementById('btnConfirmWipeAll').addEventListener('click', async () => {
+      const box = document.getElementById('wipeAllConfirm');
+      if (box) box.style.display = 'none';
+      await wipeAllAppData();
+    });
+
+    document.getElementById('btnProjects').addEventListener('click', async () => {
+      const confirmBox = document.getElementById('newProjectConfirm');
+      if (confirmBox) confirmBox.style.display = 'none';
+      const wipeBox = document.getElementById('wipeAllConfirm');
+      if (wipeBox) wipeBox.style.display = 'none';
+      document.getElementById('projectsModal').classList.add('open');
+      await renderProjectsModalList();
+      await refreshStorageMeterUI();
+    });
+
+    /* === Single-File .hclive Bundle (Settings + Real Audio Stems) === */
+    const BUNDLE_MAGIC = 'HCLIVE01';
+
+    async function buildHcliveBundleData() {
+      const snap = serializeState();
+      const chunks = [];
+      const audioEntries = [];
+      let offset = 0;
+
+      for (let i = 0; i < snap.tracks.length; i++) {
+        const t = snap.tracks[i];
+        const key = t.projectBufferKey || t.bufferKey;
+        if (!key) continue;
+        const raw = await idbGetBuffer(key);
+        if (!raw) continue;
+        const bytes = new Uint8Array(raw);
+        chunks.push(bytes);
+        audioEntries.push({ trackIndex: i, byteOffset: offset, byteLength: bytes.byteLength });
+        offset += bytes.byteLength;
+      }
+
+      const projName = (() => {
+        const cur = readProjectsIndex().find(p => p.id === state.lastSavedProjectId);
+        return (cur && cur.name) ? cur.name : ('hc-live-' + new Date().toISOString().slice(0, 10));
+      })();
+
+      const headerObj = {
+        version: 1,
+        name: projName,
+        exportedAt: new Date().toISOString(),
+        snapshot: snap,
+        audioEntries
+      };
+      const enc = new TextEncoder();
+      const magicBytes = enc.encode(BUNDLE_MAGIC);
+      const headerBytes = enc.encode(JSON.stringify(headerObj));
+      const lenBuf = new ArrayBuffer(4);
+      new DataView(lenBuf).setUint32(0, headerBytes.byteLength, true);
+
+      const blob = new Blob([magicBytes, new Uint8Array(lenBuf), headerBytes, ...chunks], { type: 'application/octet-stream' });
+      const safeFile = projName.replace(/[^a-zA-Z0-9ก-๙_-]+/g, '-').replace(/^-|-$/g, '') || 'hc-live-project';
+      return { blob, fileName: `${safeFile}.hclive`, projName, trackCount: audioEntries.length };
+    }
+
+    async function exportCurrentHcliveBundle() {
+      if (!state.tracks.length) {
+        showToast('ยังไม่มีแทร็กให้ Export ครับ');
+        return;
+      }
+      showToast('กำลังแพ็กไฟล์ .hclive (รวมเสียง)...');
+      const { blob, fileName, trackCount } = await buildHcliveBundleData();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`Export สำเร็จ: ${fileName} (${trackCount} แทร็กเสียง)`);
+    }
+
+    async function importHcliveBundleFile(file) {
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      await importHcliveBundleArrayBuffer(buf, file.name);
+    }
+
+    async function importHcliveBundleArrayBuffer(buf, sourceName = 'cloud.hclive') {
+      try {
+        showToast('กำลังอ่านไฟล์ .hclive...');
+        const bytes = new Uint8Array(buf);
+        if (bytes.byteLength < 12) throw new Error('File too small');
+        const dec = new TextDecoder();
+        const magic = dec.decode(bytes.subarray(0, 8));
+        if (magic !== BUNDLE_MAGIC) throw new Error('Invalid .hclive header');
+        const headerLen = new DataView(buf, 8, 4).getUint32(0, true);
+        const headerJson = dec.decode(bytes.subarray(12, 12 + headerLen));
+        const header = JSON.parse(headerJson);
+        const payloadStart = 12 + headerLen;
+
+        const snap = header.snapshot;
+        if (!snap || !Array.isArray(snap.tracks)) throw new Error('Invalid snapshot');
+        const newProjId = 'proj_' + Date.now();
+
+        for (const entry of (header.audioEntries || [])) {
+          const t = snap.tracks[entry.trackIndex];
+          if (!t) continue;
+          const rawAudio = buf.slice(payloadStart + entry.byteOffset, payloadStart + entry.byteOffset + entry.byteLength);
+          const newKey = `${newProjId}_trk_${entry.trackIndex}_${Date.now()}`;
+          await idbPutBuffer(newKey, rawAudio);
+          t.bufferKey = newKey;
+          t.projectBufferKey = newKey;
+        }
+
+        const projName = header.name || String(sourceName || 'cloud.hclive').replace(/\.hclive$/i, '');
+        const projectEntry = { id: newProjId, name: projName, savedAt: new Date().toISOString(), snapshot: snap };
+        await idbPutProject(projectEntry);
+        const idxList = readProjectsIndex();
+        idxList.unshift(projectEntry);
+        writeProjectsIndex(idxList.slice(0, 50));
+        await loadSavedProject(projectEntry);
+        showToast(`นำเข้า "${projName}" (${header.audioEntries?.length || 0} แทร็กเสียง) เรียบร้อย`);
+      } catch (err) {
+        showToast('ไฟล์ .hclive ไม่ถูกต้องหรือเสียหาย');
+      }
+    }
+
+    document.getElementById('btnExportBundle').addEventListener('click', exportCurrentHcliveBundle);
+    const bundleInputEl = document.getElementById('bundleInput');
+    document.getElementById('btnImportBundle').addEventListener('click', () => {
+      bundleInputEl.value = '';
+      bundleInputEl.click();
+    });
+    bundleInputEl.addEventListener('change', () => {
+      if (bundleInputEl.files && bundleInputEl.files[0]) {
+        importHcliveBundleFile(bundleInputEl.files[0]);
+      }
+    });
+    document.getElementById('btnCloseProjects').addEventListener('click', () => document.getElementById('projectsModal').classList.remove('open'));
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        projects: readProjectsIndex(),
+        current: serializeState()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hc-live-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup');
+    });
+
+    document.getElementById('btnImportJson').addEventListener('click', () => { jsonInput.value = ''; jsonInput.click(); });
+    jsonInput.addEventListener('change', async () => {
+      const f = jsonInput.files && jsonInput.files[0];
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (Array.isArray(data.projects)) {
+          const merged = [...data.projects, ...readProjectsIndex()];
+          writeProjectsIndex(merged.slice(0, 40));
+        }
+        if (data.current) {
+          await loadSavedProject({ name: 'JSON Backup', snapshot: data.current });
+        }
+        showToast('Backup restored');
+      } catch {
+        showToast('Invalid JSON backup');
+      }
+    });
+
+    const savedProjects = readProjectsIndex();
+    const resumeBtn = document.getElementById('btnResumeLast');
+    if (savedProjects.length > 0) {
+      resumeBtn.style.display = 'inline-flex';
+      resumeBtn.addEventListener('click', () => loadSavedProject(savedProjects[0]));
+    }
+
+    function updateLayoutOnly() {
+      applyLayoutVars();
+      const headerOffset = state.headersHidden ? 0 : getEffectiveHeaderWidth();
+      const viewportLaneW = Math.max(220, (scrollRoot.clientWidth || window.innerWidth || 600) - headerOffset);
+      const totalWidth = Math.max(viewportLaneW, getTotalDurationSec() * state.pxPerSec);
+      const topRow = scrollRoot.querySelector('.top-sticky-row');
+      if (topRow) topRow.style.width = (headerOffset + totalWidth) + 'px';
+      markerStrip.style.width = totalWidth + 'px';
+      tracksBody.querySelectorAll('.track-lane').forEach(lane => {
+        lane.style.width = totalWidth + 'px';
+      });
+      renderRuler(totalWidth);
+      const maxScrollLeft = Math.max(0, totalWidth - viewportLaneW);
+      if (scrollRoot.scrollLeft > maxScrollLeft) {
+        scrollRoot.scrollLeft = maxScrollLeft;
+      }
+      updatePlayheadUI();
+      syncSplitterPosition();
+    }
+
+    let orientSettleTimer = null;
+    function scheduleOrientationRender() {
+      if (state.isPlaying && audioCtx && audioCtx.state !== 'running') {
+        audioCtx.resume().catch(() => {});
+      }
+      // Do not run layout/canvas work while hidden behind portrait blocker overlay
+      if (window.innerWidth < 768 && window.innerHeight > window.innerWidth) {
+        return;
+      }
+      clearTimeout(orientSettleTimer);
+      orientSettleTimer = setTimeout(() => {
+        requestAnimationFrame(() => updateLayoutOnly());
+      }, state.isPlaying ? 220 : 100);
+    }
+
+    window.addEventListener('resize', scheduleOrientationRender);
+    window.addEventListener('orientationchange', scheduleOrientationRender);
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) renderAll();
+    });
+    window.addEventListener('pagehide', persistSnapshot);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        persistSnapshot();
+      } else if (state.isPlaying && audioCtx && audioCtx.state !== 'running') {
+        audioCtx.resume().catch(() => {});
+      }
+    });
+
+    function readLastSnapshot() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_STATE);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      try {
+        if (window.name && window.name.startsWith(WINDOW_BACKUP_KEY)) {
+          return JSON.parse(window.name.slice(WINDOW_BACKUP_KEY.length));
+        }
+      } catch {}
+      return null;
+    }
+
+    async function restoreLastSnapshot() {
+      const snap = readLastSnapshot();
+      if (!snap || !Array.isArray(snap.tracks) || !snap.tracks.length) {
+        renderAll();
+        return;
+      }
+      isRestoring = true;
+      try {
+        state.bpm = snap.bpm || 120;
+        state.pxPerSec = Math.max(MIN_PX_PER_SEC, Math.min(MAX_PX_PER_SEC, snap.pxPerSec || DEFAULT_PX_PER_SEC));
+        state.playheadSec = Math.max(0, snap.playheadSec || 0);
+        state.lockAll = !!snap.lockAll;
+        state.headersHidden = !!snap.headersHidden;
+        state.tracksCompact = !!snap.tracksCompact;
+        state.headerWidth = snap.headerWidth || 164;
+        state.lastSavedProjectId = snap.lastSavedProjectId || null;
+        state.markers = Array.isArray(snap.markers) ? snap.markers : [];
+        state.tracks = snap.tracks.map(t => ({
+          ...t,
+          guideRole: classifyGuideRole(t.name),
+          color: isGrayGuideRole(classifyGuideRole(t.name)) ? GUIDE_GRAY_COLOR : t.color,
+          audioBuffer: null
+        }));
+        sortAndPinGuideTracks();
+        renderAll();
+
+        // Hydrate audio buffers lazily from IndexedDB without blocking UI
+        let restoredAudioCount = 0;
+        const ctx = ensureAudioContext();
+        for (const t of state.tracks) {
+          const key = t.projectBufferKey || t.bufferKey;
+          if (key) {
+            const raw = await idbGetBuffer(key);
+            if (raw && ctx) {
+              try {
+                t.audioBuffer = await ctx.decodeAudioData(raw.slice(0));
+                restoredAudioCount++;
+              } catch {}
+            }
+          }
+        }
+        if (restoredAudioCount > 0) {
+          showToast(`กู้คืน ${state.tracks.length} แทร็กอัตโนมัติ`);
+        }
+      } catch {
+        renderAll();
+      } finally {
+        isRestoring = false;
+      }
+    }
+
+
+    /* === Google Drive API Sync v8 (HC Live .hclive + DRAGON & THE SUN Stem Importer) === */
+    const GDRIVE_FOLDER_ID = '1pST4c127ENdrToCt12IoQVItkKfvwqQQ';
+    const GDRIVE_DRAGON_FOLDER_ID = '1K4Geos4hlIHA7j_0GqIT0ixCiCsESqXl';
+    const GDRIVE_CLIENT_KEY = 'hc_live_gdrive_client_id';
+    const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
+    let gdriveAccessToken = null;
+    let gdriveTokenClient = null;
+    let gdriveScriptLoaded = false;
+    let gdriveBusy = false;
+    let gdriveDragonFolders = [];
+    let gdriveDragonLoaded = false;
+    let gdriveActiveTab = 'hclive';
+
+    const gdriveClientInput = document.getElementById('gdriveClientIdInput');
+    const gdriveStatusEl = document.getElementById('gdriveStatusText');
+    const gdriveSetupRow = document.getElementById('gdriveSetupRow');
+    const gdriveConnectedRow = document.getElementById('gdriveConnectedRow');
+    const gdriveFilesList = document.getElementById('gdriveFilesList');
+    const gdriveDragonList = document.getElementById('gdriveDragonList');
+    const gdriveDragonSearch = document.getElementById('gdriveDragonSearch');
+    const gdriveHcliveView = document.getElementById('gdriveHcliveView');
+    const gdriveDragonView = document.getElementById('gdriveDragonView');
+    const tabGdriveHclive = document.getElementById('tabGdriveHclive');
+    const tabGdriveDragon = document.getElementById('tabGdriveDragon');
+    const gdriveProgressWrap = document.getElementById('gdriveProgressWrap');
+    const gdriveProgressBar = document.getElementById('gdriveProgressBar');
+
+    const GDRIVE_DEFAULT_CLIENT_ID = '892424797380-2fuie9ujlo8h64is6vvfgmvh6qttnhaa.apps.googleusercontent.com';
+    try {
+      const savedCid = localStorage.getItem(GDRIVE_CLIENT_KEY) || GDRIVE_DEFAULT_CLIENT_ID;
+      if (savedCid && gdriveClientInput) gdriveClientInput.value = savedCid;
+    } catch {
+      if (gdriveClientInput) gdriveClientInput.value = GDRIVE_DEFAULT_CLIENT_ID;
+    }
+
+    function setGdriveStatus(msg, isError = false) {
+      if (!gdriveStatusEl) return;
+      gdriveStatusEl.textContent = msg;
+      gdriveStatusEl.style.color = isError ? '#ff9aa5' : '#94a3b8';
+    }
+
+    function setGdriveProgress(loaded, total) {
+      if (!gdriveProgressWrap || !gdriveProgressBar) return;
+      if (loaded === null) {
+        gdriveProgressWrap.style.display = 'none';
+        gdriveProgressBar.style.width = '0%';
+        return;
+      }
+      gdriveProgressWrap.style.display = 'block';
+      const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+      gdriveProgressBar.style.width = `${total > 0 ? pct : 100}%`;
+    }
+
+    function fmtMb(bytes) {
+      return (Number(bytes || 0) / (1024 * 1024)).toFixed(1);
+    }
+
+    function switchGdriveTab(tabName) {
+      gdriveActiveTab = tabName;
+      const isHclive = tabName === 'hclive';
+      if (tabGdriveHclive) tabGdriveHclive.classList.toggle('active', isHclive);
+      if (tabGdriveDragon) tabGdriveDragon.classList.toggle('active', !isHclive);
+      if (gdriveHcliveView) gdriveHcliveView.style.display = isHclive ? 'flex' : 'none';
+      if (gdriveDragonView) gdriveDragonView.style.display = isHclive ? 'none' : 'flex';
+      if (!isHclive && gdriveAccessToken && !gdriveDragonLoaded && !gdriveBusy) {
+        listGdriveDragonFolders();
+      }
+    }
+
+    function setGdriveButtonsDisabled(disabled, activeBtn = null) {
+      const allBtns = gdriveConnectedRow ? gdriveConnectedRow.querySelectorAll('.gdrive-load-btn') : [];
+      allBtns.forEach((b) => {
+        const origLabel = b.dataset.label || 'โหลด';
+        b.disabled = disabled;
+        if (disabled) {
+          if (b === activeBtn) {
+            b.textContent = '...';
+            b.style.opacity = '1';
+          } else {
+            b.textContent = origLabel;
+            b.style.opacity = '0.45';
+          }
+        } else {
+          b.textContent = origLabel;
+          b.style.opacity = '1';
+        }
+      });
+      const btnUp = document.getElementById('btnGdriveUpload');
+      const btnRef = document.getElementById('btnGdriveRefresh');
+      const btnDRef = document.getElementById('btnGdriveDragonRefresh');
+      if (btnUp && activeBtn !== btnUp) btnUp.disabled = disabled;
+      if (btnRef) btnRef.disabled = disabled;
+      if (btnDRef) btnDRef.disabled = disabled;
+      if (tabGdriveHclive) tabGdriveHclive.disabled = disabled;
+      if (tabGdriveDragon) tabGdriveDragon.disabled = disabled;
+    }
+
+    function parseDragonFolderMeta(rawTitle) {
+      const title = String(rawTitle || '').trim();
+      const numMatch = title.match(/^(\d+)(?:\.(\d+))?\.?\s*/);
+      const major = numMatch ? Number(numMatch[1]) : 9999;
+      const minor = (numMatch && numMatch[2]) ? Number(numMatch[2]) : 0;
+      const bpmMatch = title.match(/\(\s*(\d+(?:\.\d+)?)\s*bpm\s*\)/i);
+      const bpm = bpmMatch ? Math.round(Number(bpmMatch[1])) : null;
+      const cleanName = title
+        .replace(/^\d+(?:\.\d+)?\.\s*/, '')
+        .replace(/\s*\(\s*\d+(?:\.\d+)?\s*bpm\s*\)\s*/gi, '')
+        .trim() || title;
+      return { rawTitle: title, cleanName, bpm, major, minor };
+    }
+
+    function isSupportedAudioFile(fileObj) {
+      const name = String(fileObj.name || '').toLowerCase();
+      const mime = String(fileObj.mimeType || '').toLowerCase();
+      if (mime.startsWith('audio/')) return true;
+      return /\.(wav|mp3|m4a|flac|ogg|aac|aif|aiff)$/i.test(name);
+    }
+
+    function loadGisScript() {
+      if (gdriveScriptLoaded && window.google && window.google.accounts && window.google.accounts.oauth2) {
+        return Promise.resolve(true);
+      }
+      return new Promise((resolve) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://accounts.google.com/gsi/client';
+        sc.async = true;
+        sc.onload = () => { gdriveScriptLoaded = true; resolve(true); };
+        sc.onerror = () => resolve(false);
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function downloadGdriveFileWithProgress(fileObj, btnLoad, statusPrefix = '') {
+      const dl = await fetch(`https://www.googleapis.com/drive/v3/files/${fileObj.id}?alt=media`, {
+        headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+      });
+      if (!dl.ok) throw new Error(`HTTP ${dl.status}`);
+      const total = Number(dl.headers.get('content-length') || fileObj.size || 0);
+      const prefix = statusPrefix || `กำลังดาวน์โหลด "${fileObj.name}"`;
+      if (!dl.body || !dl.body.getReader) {
+        setGdriveProgress(0, total);
+        setGdriveStatus(`${prefix}...`);
+        const ab = await dl.arrayBuffer();
+        setGdriveProgress(ab.byteLength, ab.byteLength);
+        return ab;
+      }
+      const reader = dl.body.getReader();
+      const chunks = [];
+      let received = 0;
+      let lastUiAt = 0;
+      setGdriveProgress(0, total);
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.byteLength;
+        const now = performance.now();
+        if (now - lastUiAt >= 80) {
+          lastUiAt = now;
+          if (total > 0) {
+            const pct = Math.min(99, Math.round((received / total) * 100));
+            setGdriveProgress(received, total);
+            setGdriveStatus(`${prefix}... ${pct}% (${fmtMb(received)} / ${fmtMb(total)} MB)`);
+            if (btnLoad) btnLoad.textContent = `${pct}%`;
+          } else {
+            setGdriveProgress(1, 0);
+            setGdriveStatus(`${prefix}... (${fmtMb(received)} MB)`);
+          }
+        }
+      }
+      const out = new Uint8Array(received);
+      let offset = 0;
+      for (const ch of chunks) {
+        out.set(ch, offset);
+        offset += ch.byteLength;
+      }
+      setGdriveProgress(received, received || total || 1);
+      return out.buffer;
+    }
+
+    async function listGdriveHcliveFiles() {
+      if (!gdriveAccessToken || gdriveBusy) return;
+      setGdriveStatus('กำลังดึงรายชื่อเพลงจาก Google Drive...');
+      try {
+        const q = `'${GDRIVE_FOLDER_ID}' in parents and name contains '.hclive' and trashed = false`;
+        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,size,modifiedTime)&orderBy=modifiedTime%20desc`;
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${gdriveAccessToken}` } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const files = data.files || [];
+        gdriveFilesList.innerHTML = '';
+        if (!files.length) {
+          gdriveFilesList.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:4px 0;">ยังไม่มีไฟล์ .hclive ในโฟลเดอร์ HC Live — กด "อัปโหลดเพลงนี้ขึ้น Drive" ได้เลย</div>';
+          setGdriveStatus('เชื่อมต่อ Google Drive แล้ว (0 ไฟล์ .hclive)');
+          return;
+        }
+        files.forEach((f) => {
+          const mb = f.size ? fmtMb(f.size) + ' MB' : '';
+          const row = document.createElement('div');
+          row.className = 'project-item gdrive-file-row';
+          row.innerHTML = `<div class="gdrive-file-meta"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</strong><span style="font-size:10px;color:#94a3b8;">${mb}</span></div>`;
+          const btnLoad = document.createElement('button');
+          btnLoad.type = 'button';
+          btnLoad.className = 'btn primary gdrive-load-btn';
+          btnLoad.dataset.label = 'โหลด';
+          btnLoad.textContent = 'โหลด';
+          btnLoad.addEventListener('click', async () => {
+            if (gdriveBusy) return;
+            gdriveBusy = true;
+            setGdriveButtonsDisabled(true, btnLoad);
+            try {
+              setGdriveStatus(`กำลังดาวน์โหลด "${f.name}"... 0%`);
+              const ab = await downloadGdriveFileWithProgress(f, btnLoad);
+              setGdriveStatus(`กำลังแตกไฟล์เสียง "${f.name}"...`);
+              await importHcliveBundleArrayBuffer(ab, f.name);
+              setGdriveStatus(`โหลด "${f.name}" เรียบร้อย`);
+              setTimeout(() => { if (!gdriveBusy) setGdriveProgress(null, 0); }, 1200);
+            } catch {
+              setGdriveProgress(null, 0);
+              setGdriveStatus(`โหลด "${f.name}" ไม่สำเร็จ`, true);
+              showToast('โหลดไฟล์จาก Drive ไม่สำเร็จ');
+            } finally {
+              gdriveBusy = false;
+              setGdriveButtonsDisabled(false);
+            }
+          });
+          row.appendChild(btnLoad);
+          gdriveFilesList.appendChild(row);
+        });
+        setGdriveStatus(`เชื่อมต่อแล้ว • พบ ${files.length} เพลงในโฟลเดอร์ HC Live`);
+      } catch {
+        setGdriveStatus('ดึงรายชื่อไม่สำเร็จ (เช็กสิทธิ์ Drive API / Origin)', true);
+      }
+    }
+
+    function renderDragonFolderList(filterText = '') {
+      if (!gdriveDragonList) return;
+      const needle = String(filterText || '').trim().toLowerCase();
+      const filtered = needle
+        ? gdriveDragonFolders.filter(item => item.rawTitle.toLowerCase().includes(needle) || item.cleanName.toLowerCase().includes(needle))
+        : gdriveDragonFolders;
+      gdriveDragonList.innerHTML = '';
+      if (!filtered.length) {
+        gdriveDragonList.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:4px 0;">ไม่พบเพลงที่ค้นหา</div>';
+        return;
+      }
+      filtered.forEach((folder) => {
+        const row = document.createElement('div');
+        row.className = 'project-item gdrive-file-row';
+        const bpmBadge = folder.bpm ? `<span class="gdrive-bpm-pill">${folder.bpm} BPM</span>` : '';
+        row.innerHTML = `<div class="gdrive-file-meta"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${folder.rawTitle}</strong><span style="font-size:10px;color:#94a3b8;">ชื่อโปรเจกต์: ${folder.cleanName}${bpmBadge}</span></div>`;
+        const btnImport = document.createElement('button');
+        btnImport.type = 'button';
+        btnImport.className = 'btn primary gdrive-load-btn';
+        btnImport.dataset.label = 'นำเข้า';
+        btnImport.textContent = 'นำเข้า';
+        btnImport.addEventListener('click', () => importSongFolderFromDragon(folder, btnImport));
+        row.appendChild(btnImport);
+        gdriveDragonList.appendChild(row);
+      });
+    }
+
+    async function listGdriveDragonFolders() {
+      if (!gdriveAccessToken || gdriveBusy) return;
+      setGdriveStatus('กำลังดึงรายชื่อเพลงจาก DRAGON & THE SUN...');
+      try {
+        const q = `'${GDRIVE_DRAGON_FOLDER_ID}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+        let allFiles = [];
+        let pageToken = '';
+        do {
+          const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name)&pageSize=100${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+          const res = await fetch(url, { headers: { Authorization: `Bearer ${gdriveAccessToken}` } });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          allFiles = allFiles.concat(data.files || []);
+          pageToken = data.nextPageToken || '';
+        } while (pageToken);
+
+        gdriveDragonFolders = allFiles
+          .map(f => ({ id: f.id, ...parseDragonFolderMeta(f.name) }))
+          .sort((a, b) => (a.major - b.major) || (a.minor - b.minor) || a.rawTitle.localeCompare(b.rawTitle, 'th'));
+        gdriveDragonLoaded = true;
+        renderDragonFolderList(gdriveDragonSearch ? gdriveDragonSearch.value : '');
+        setGdriveStatus(`DRAGON & THE SUN • พบ ${gdriveDragonFolders.length} เพลง`);
+      } catch {
+        setGdriveStatus('ดึงรายชื่อโฟลเดอร์ DRAGON & THE SUN ไม่สำเร็จ', true);
+      }
+    }
+
+    async function importSongFolderFromDragon(folder, btnImport) {
+      if (!gdriveAccessToken || gdriveBusy) return;
+      gdriveBusy = true;
+      setGdriveButtonsDisabled(true, btnImport);
+      try {
+        setGdriveStatus(`กำลังค้นหาไฟล์เสียงใน "${folder.rawTitle}"...`);
+        const q = `'${folder.id}' in parents and trashed = false`;
+        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,size,mimeType)&pageSize=100`;
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${gdriveAccessToken}` } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const audioFiles = (data.files || []).filter(isSupportedAudioFile)
+          .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+
+        if (!audioFiles.length) {
+          setGdriveProgress(null, 0);
+          setGdriveStatus(`ไม่พบไฟล์เสียง (.wav/.mp3) ใน "${folder.rawTitle}"`, true);
+          showToast('ไม่พบไฟล์เสียงในโฟลเดอร์นี้');
+          return;
+        }
+
+        // Reset workspace cleanly for the new song
+        pause();
+        state.tracks = [];
+        state.markers = [];
+        state.playheadSec = 0;
+        state.lastSavedProjectId = null;
+        if (folder.bpm && folder.bpm >= 30 && folder.bpm <= 300) {
+          state.bpm = folder.bpm;
+          const bpmEl = document.getElementById('bpmInput');
+          if (bpmEl) bpmEl.value = String(folder.bpm);
+        }
+        renderAll();
+
+        for (let i = 0; i < audioFiles.length; i++) {
+          const af = audioFiles[i];
+          const prefix = `(${i + 1}/${audioFiles.length}) โหลด "${af.name}"`;
+          setGdriveStatus(`${prefix}... 0%`);
+          const ab = await downloadGdriveFileWithProgress(af, btnImport, prefix);
+          setGdriveStatus(`(${i + 1}/${audioFiles.length}) ถอดรหัสเสียง "${af.name}"...`);
+          await decodeAndAddTrack(af.name, ab, i);
+        }
+
+        const newProjId = 'proj_' + Date.now();
+        await writeProjectEntry(newProjId, folder.cleanName, false);
+        state.lastSavedProjectId = newProjId;
+        persistSnapshot();
+        if (typeof renderProjectsModalList === 'function') await renderProjectsModalList();
+        if (typeof refreshStorageMeterUI === 'function') await refreshStorageMeterUI();
+
+        setGdriveProgress(1, 1);
+        const bpmNote = folder.bpm ? ` • ${folder.bpm} BPM` : '';
+        setGdriveStatus(`นำเข้า "${folder.cleanName}" (${audioFiles.length} แทร็ก${bpmNote}) แล้ว — กด "อัปโหลดเพลงนี้ขึ้น Drive" เพื่อแพ็กเป็น .hclive ได้เลย`);
+        showToast(`นำเข้า "${folder.cleanName}" (${audioFiles.length} แทร็ก) เรียบร้อย!`);
+        gdriveBusy = false;
+        setGdriveButtonsDisabled(false);
+        switchGdriveTab('hclive');
+        setTimeout(() => { if (!gdriveBusy) setGdriveProgress(null, 0); }, 1800);
+      } catch {
+        setGdriveProgress(null, 0);
+        setGdriveStatus(`นำเข้าเพลง "${folder.rawTitle}" ไม่สำเร็จ`, true);
+        showToast('นำเข้าเพลงจาก DRAGON & THE SUN ไม่สำเร็จ');
+      } finally {
+        gdriveBusy = false;
+        setGdriveButtonsDisabled(false);
+      }
+    }
+
+    function uploadFormWithProgress(url, formData, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', url, true);
+        xhr.setRequestHeader('Authorization', `Bearer ${gdriveAccessToken}`);
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && typeof onProgress === 'function') {
+            onProgress(ev.loaded, ev.total);
+          }
+        };
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.responseText);
+          else reject(new Error(`HTTP ${xhr.status}`));
+        };
+        xhr.onerror = () => reject(new Error('Network error'));
+        xhr.send(formData);
+      });
+    }
+
+    async function uploadCurrentToGdrive() {
+      if (!gdriveAccessToken || gdriveBusy) return;
+      if (!state.tracks.length) {
+        showToast('ยังไม่มีแทร็กให้อัปโหลดครับ');
+        return;
+      }
+      const btn = document.getElementById('btnGdriveUpload');
+      gdriveBusy = true;
+      btn.disabled = true;
+      btn.textContent = 'กำลังแพ็กไฟล์...';
+      setGdriveButtonsDisabled(true, btn);
+      try {
+        setGdriveStatus('กำลังแพ็กไฟล์ .hclive...');
+        const { blob, fileName } = await buildHcliveBundleData();
+        const metadata = { name: fileName, parents: [GDRIVE_FOLDER_ID], mimeType: 'application/octet-stream' };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+        form.append('file', blob, fileName);
+        btn.textContent = 'กำลังอัปโหลด 0%';
+        setGdriveProgress(0, blob.size || 1);
+        setGdriveStatus(`กำลังอัปโหลด "${fileName}"... 0% (0.0 / ${fmtMb(blob.size)} MB)`);
+        await uploadFormWithProgress(
+          'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+          form,
+          (loaded, total) => {
+            const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : 0;
+            setGdriveProgress(loaded, total);
+            setGdriveStatus(`กำลังอัปโหลด "${fileName}"... ${pct}% (${fmtMb(loaded)} / ${fmtMb(total)} MB)`);
+            btn.textContent = `กำลังอัปโหลด ${pct}%`;
+          }
+        );
+        setGdriveProgress(1, 1);
+        showToast(`อัปโหลด "${fileName}" ขึ้น Google Drive แล้ว!`);
+        gdriveBusy = false;
+        await listGdriveHcliveFiles();
+        setTimeout(() => { if (!gdriveBusy) setGdriveProgress(null, 0); }, 1200);
+      } catch {
+        setGdriveProgress(null, 0);
+        setGdriveStatus('อัปโหลดขึ้น Drive ไม่สำเร็จ', true);
+        showToast('อัปโหลดขึ้น Google Drive ไม่สำเร็จ');
+      } finally {
+        gdriveBusy = false;
+        btn.disabled = false;
+        btn.textContent = 'อัปโหลดเพลงนี้ขึ้น Drive';
+        setGdriveButtonsDisabled(false);
+      }
+    }
+
+    document.getElementById('btnGdriveConnect').addEventListener('click', async () => {
+      const clientId = (gdriveClientInput.value || '').trim();
+      if (!clientId || !clientId.includes('.apps.googleusercontent.com')) {
+        setGdriveStatus('กรุณาวาง OAuth Client ID ที่ลงท้ายด้วย .apps.googleusercontent.com', true);
+        return;
+      }
+      try { localStorage.setItem(GDRIVE_CLIENT_KEY, clientId); } catch {}
+      setGdriveStatus('กำลังโหลดระบบล็อกอิน Google...');
+      const ok = await loadGisScript();
+      if (!ok) {
+        setGdriveStatus('ไม่สามารถเชื่อมต่อ accounts.google.com ได้ (เช็กอินเทอร์เน็ต)', true);
+        return;
+      }
+      try {
+        gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: GDRIVE_SCOPE,
+          callback: async (resp) => {
+            if (resp.error) {
+              setGdriveStatus(`ล็อกอินไม่สำเร็จ: ${resp.error}`, true);
+              return;
+            }
+            gdriveAccessToken = resp.access_token;
+            gdriveSetupRow.style.display = 'none';
+            gdriveConnectedRow.style.display = 'flex';
+            switchGdriveTab(gdriveActiveTab);
+            await listGdriveHcliveFiles();
+          }
+        });
+        gdriveTokenClient.requestAccessToken({ prompt: '' });
+      } catch {
+        setGdriveStatus('เริ่มต้น Google OAuth ไม่สำเร็จ', true);
+      }
+    });
+
+    if (tabGdriveHclive) tabGdriveHclive.addEventListener('click', () => switchGdriveTab('hclive'));
+    if (tabGdriveDragon) tabGdriveDragon.addEventListener('click', () => switchGdriveTab('dragon'));
+    if (gdriveDragonSearch) {
+      gdriveDragonSearch.addEventListener('input', () => renderDragonFolderList(gdriveDragonSearch.value));
+    }
+    const btnDragonRef = document.getElementById('btnGdriveDragonRefresh');
+    if (btnDragonRef) btnDragonRef.addEventListener('click', listGdriveDragonFolders);
+
+    document.getElementById('btnGdriveRefresh').addEventListener('click', listGdriveHcliveFiles);
+    document.getElementById('btnGdriveUpload').addEventListener('click', uploadCurrentToGdrive);
+    document.getElementById('btnGdriveDisconnect').addEventListener('click', () => {
+      try {
+        if (gdriveAccessToken && window.google?.accounts?.oauth2?.revoke) {
+          google.accounts.oauth2.revoke(gdriveAccessToken);
+        }
+      } catch {}
+      gdriveAccessToken = null;
+      gdriveBusy = false;
+      gdriveDragonLoaded = false;
+      gdriveDragonFolders = [];
+      setGdriveProgress(null, 0);
+      gdriveSetupRow.style.display = 'flex';
+      gdriveConnectedRow.style.display = 'none';
+      gdriveFilesList.innerHTML = '';
+      if (gdriveDragonList) gdriveDragonList.innerHTML = '';
+      setGdriveStatus('ออกจากระบบ Google Drive แล้ว');
+    });
+
+    requestPersistentStorage();
+    restoreLastSnapshot();
+  </script>
+</body>
+</html>

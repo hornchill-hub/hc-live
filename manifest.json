@@ -1,0 +1,18 @@
+{
+  "name": "HC Live — Multitrack Stage Deck",
+  "short_name": "HC Live",
+  "description": "Live stage multitrack player with Neon Live Glow theme, Auto BPM, Markers, and offline .hclive bundles.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0c0e13",
+  "theme_color": "#ff5e3a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
