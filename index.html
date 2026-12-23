@@ -35,6 +35,12 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
       user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    #timeReadout, #barReadout {
+      font-variant-numeric: tabular-nums;
     }
 
     #app {
@@ -403,13 +409,6 @@
       align-items: center;
       gap: 5px;
     }
-    .track-bottom input[type="range"] {
-      flex: 1;
-      min-width: 0;
-      accent-color: var(--accent);
-      height: 16px;
-    }
-
     .track-lane {
       position: relative;
       flex: 1;
@@ -1054,6 +1053,18 @@
     .corner-box {
       background: linear-gradient(180deg, #1a2030, #121722);
       border-right: 1px solid rgba(72, 96, 138, 0.42);
+      gap: 6px;
+      padding: 0 8px !important;
+    }
+    .corner-box #btnMarker {
+      height: 24px;
+      padding: 0 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      line-height: 1;
     }
 
     .track-header {
@@ -1085,49 +1096,6 @@
       border-color: #ffb02e;
       color: #ffd98a;
       box-shadow: 0 0 9px rgba(255, 176, 46, 0.48);
-    }
-
-    /* Custom Neon Fader Slider */
-    .track-bottom input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 16px;
-      background:
-        repeating-linear-gradient(
-          90deg,
-          rgba(160, 180, 215, 0.28) 0px,
-          rgba(160, 180, 215, 0.28) 1px,
-          transparent 1px,
-          transparent 8px
-        ) top / 100% 4px no-repeat,
-        linear-gradient(90deg, rgba(255, 94, 58, 0.72), rgba(255, 162, 66, 0.65)) center / 100% 4px no-repeat,
-        rgba(12, 16, 24, 0.85) center / 100% 6px no-repeat;
-      border-radius: 999px;
-      outline: none;
-    }
-    .track-bottom input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 16px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #ffe2c8, #ff6a3d);
-      border: 1.5px solid #fff;
-      box-shadow: 0 0 10px rgba(255, 102, 56, 0.9);
-      cursor: pointer;
-    }
-    .track-bottom input[type="range"]::-moz-range-thumb {
-      width: 12px;
-      height: 16px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #ffe2c8, #ff6a3d);
-      border: 1.5px solid #fff;
-      box-shadow: 0 0 10px rgba(255, 102, 56, 0.9);
-      cursor: pointer;
-    }
-    #app.tracks-compact .track-bottom input[type="range"]::-webkit-slider-thumb {
-      width: 10px;
-      height: 13px;
     }
 
     /* Neon Frosted Audio Clips & Laser Playhead */
@@ -1445,8 +1413,7 @@
       <button class="btn" id="btnTracksTop" title="แสดง/ซ่อนหัวแทร็ก">Tracks</button>
       <button class="btn primary" id="btnPlay" title="Play">▶</button>
       <button class="btn" id="btnStop" title="Stop">■</button>
-      <button class="btn" id="btnMarker">+ Marker</button>
-      <button class="btn" id="btnUndo" title="ย้อนกลับการแก้ไขล่าสุด (Undo / Ctrl+Z)" disabled>↶ Undo</button>
+      <button class="btn" id="btnUndo" title="ย้อนกลับการแก้ไขล่าสุด (Undo / Ctrl+Z)" disabled>Undo</button>
 
       <div class="readout"><span id="timeReadout">00:00.00</span></div>
       <div class="readout">BAR <strong id="barReadout">1.1</strong></div>
@@ -1463,10 +1430,11 @@
       <div class="scroll-root" id="scrollRoot">
         <div class="top-sticky-row">
           <div class="corner-box" id="cornerBox">
-            <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;">
-              <span>TRACKS</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">TRACKS</span>
               <button class="mini-btn" id="btnCompactTracks" title="พับ/ขยายความสูงแทร็ก">▾</button>
             </span>
+            <button class="btn" id="btnMarker" title="เพิ่ม Marker ที่หัวบาร์ปัจจุบัน">+ Marker</button>
           </div>
           <div class="timeline-head" id="timelineHead">
             <canvas class="ruler-canvas" id="rulerCanvas"></canvas>
@@ -1532,7 +1500,7 @@
       </button>
       <div id="gateStatusText" style="font-size:11px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
     </div>
-    <div class="cloud-login-version" id="appVersionBadge">v1.4</div>
+    <div class="cloud-login-version" id="appVersionBadge">beta 1.6</div>
   </div>
 
   <div class="modal-backdrop" id="trackModal">
@@ -2228,7 +2196,7 @@
       return audioCtx;
     }
 
-    function computePeaks(audioBuffer, count = 220) {
+    function computePeaks(audioBuffer, count = 480) {
       const ch = audioBuffer.getChannelData(0);
       const step = Math.max(1, Math.floor(ch.length / count));
       const peaks = [];
@@ -2688,18 +2656,21 @@
 
     let lastRulerKey = '';
     function renderRuler(totalWidth) {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const h = 28;
-      const key = `${Math.floor(totalWidth)}_${dpr}_${state.bpm}_${state.pxPerSec.toFixed(3)}`;
+      const maxBackingW = 8192;
+      const backingW = Math.max(1, Math.min(maxBackingW, Math.round(totalWidth * dpr)));
+      const scaleX = backingW / Math.max(1, totalWidth);
+      const key = `${Math.floor(totalWidth)}_${backingW}_${dpr}_${state.bpm}_${state.pxPerSec.toFixed(3)}`;
       if (key === lastRulerKey) return;
       lastRulerKey = key;
-      rulerCanvas.width = Math.max(1, Math.floor(totalWidth * dpr));
-      rulerCanvas.height = h * dpr;
+      rulerCanvas.width = backingW;
+      rulerCanvas.height = Math.round(h * dpr);
       rulerCanvas.style.width = totalWidth + 'px';
       rulerCanvas.style.height = h + 'px';
 
       const ctx = rulerCanvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(scaleX, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, totalWidth, h);
 
       const secPerBar = (60 / state.bpm) * 4;
@@ -2707,19 +2678,21 @@
       const step = getBarLabelStep();
       const totalBars = Math.ceil(totalWidth / Math.max(1, pxPerBar)) + 1;
 
-      ctx.font = '11px system-ui';
-      ctx.fillStyle = '#c5cdd8';
-      ctx.strokeStyle = '#38404d';
-
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#3e4859';
+      ctx.beginPath();
       for (let b = 0; b < totalBars; b++) {
-        const x = b * pxPerBar;
-        ctx.beginPath();
-        ctx.moveTo(x, 12);
+        const x = Math.round(b * pxPerBar) + 0.5;
+        ctx.moveTo(x, b % step === 0 ? 11 : 16);
         ctx.lineTo(x, h);
-        ctx.stroke();
-        if (b % step === 0) {
-          ctx.fillText(String(b + 1), x + 4, 11);
-        }
+      }
+      ctx.stroke();
+
+      ctx.font = '600 11px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#d4dce8';
+      for (let b = 0; b < totalBars; b += step) {
+        const x = Math.round(b * pxPerBar);
+        ctx.fillText(String(b + 1), x + 4, 11);
       }
     }
 
@@ -2775,9 +2748,13 @@
       document.getElementById('trackModal').classList.add('open');
     }
 
+    let waveRafId = null;
     function renderTracks(totalWidth) {
+      if (waveRafId) { cancelAnimationFrame(waveRafId); waveRafId = null; }
       tracksBody.querySelectorAll('.track-row').forEach(el => el.remove());
       emptyStateEl.classList.toggle('hidden', state.tracks.length > 0);
+      const frag = document.createDocumentFragment();
+      const waveQueue = [];
 
       state.tracks.forEach((t) => {
         const row = document.createElement('div');
@@ -2990,24 +2967,53 @@
 
         lane.appendChild(clip);
         row.append(hdr, lane);
-        tracksBody.appendChild(row);
+        frag.appendChild(row);
+        waveQueue.push({ clip, wave, track: t });
+      });
 
-        requestAnimationFrame(() => {
-          const w = Math.max(1, clip.clientWidth);
-          const h = Math.max(1, clip.clientHeight);
-          wave.width = w;
-          wave.height = h;
-          const c = wave.getContext('2d');
-          c.clearRect(0, 0, w, h);
-          c.fillStyle = t.color;
-          const peaks = t.peaks || [];
-          const barW = w / Math.max(1, peaks.length);
-          for (let i = 0; i < peaks.length; i++) {
-            const amp = Math.max(2, peaks[i] * (h - 8));
-            c.fillRect(i * barW, (h - amp) / 2, Math.max(1, barW - 0.5), amp);
+      tracksBody.appendChild(frag);
+
+      if (waveQueue.length) {
+        waveRafId = requestAnimationFrame(() => {
+          waveRafId = null;
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          const maxBackingW = 4096;
+          // Batch layout reads first, then canvas draws (zero layout thrashing)
+          const dims = waveQueue.map(item => ({
+            ...item,
+            w: Math.max(1, item.clip.clientWidth),
+            h: Math.max(1, item.clip.clientHeight)
+          }));
+          for (const { wave, track, w, h } of dims) {
+            const backingW = Math.max(1, Math.min(maxBackingW, Math.round(w * dpr)));
+            const backingH = Math.max(1, Math.round(h * dpr));
+            const scaleX = backingW / w;
+            wave.width = backingW;
+            wave.height = backingH;
+            const c = wave.getContext('2d');
+            c.setTransform(scaleX, 0, 0, dpr, 0, 0);
+            c.clearRect(0, 0, w, h);
+            const peaks = track.peaks || [];
+            const n = peaks.length;
+            if (!n) continue;
+            const barW = w / n;
+            const drawW = Math.max(1, barW - (barW > 2.2 ? 0.65 : 0.25));
+            const maxH = Math.max(4, h - 8);
+            const midY = h * 0.5;
+            c.fillStyle = track.color;
+            for (let i = 0; i < n; i++) {
+              const amp = Math.max(2, peaks[i] * maxH);
+              c.fillRect(i * barW, midY - amp * 0.5, drawW, amp);
+            }
+            // Subtle bright core highlight for extra clarity on stage
+            c.fillStyle = 'rgba(255, 255, 255, 0.22)';
+            for (let i = 0; i < n; i++) {
+              const amp = Math.max(1, peaks[i] * maxH * 0.36);
+              c.fillRect(i * barW, midY - amp * 0.5, drawW, amp);
+            }
           }
         });
-      });
+      }
     }
 
     function syncSplitterPosition() {
@@ -3450,7 +3456,8 @@
       showToast(`เพิ่ม Marker "${finalName}" ที่หัว BAR ${barNum}`);
     }
 
-    document.getElementById('btnMarker').addEventListener('click', () => {
+    document.getElementById('btnMarker').addEventListener('click', (e) => {
+      if (e) e.stopPropagation();
       pendingMarkerTimeSec = getBarStartSec(state.playheadSec);
       const secPerBar = (60 / state.bpm) * 4;
       const barNum = Math.floor(pendingMarkerTimeSec / secPerBar + 0.0001) + 1;
@@ -3611,7 +3618,8 @@
             try { audioBuffer = await ctx.decodeAudioData(raw.slice(0)); } catch {}
           }
         }
-        state.tracks.push({ ...t, audioBuffer });
+        const upgradedPeaks = (audioBuffer && (!Array.isArray(t.peaks) || t.peaks.length < 400)) ? computePeaks(audioBuffer) : t.peaks;
+        state.tracks.push({ ...t, peaks: upgradedPeaks, audioBuffer });
       }
       sortAndPinGuideTracks();
       persistSnapshot();

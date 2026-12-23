@@ -37,3 +37,9 @@ What's new in v1.4:
 - Skip no-op Undo snapshots when saving track modal without changes.
 - Added storage quota warning toast and Google Drive OAuth token expiry / HTTP 401 session-expired handling.
 - Removed unused setZoom() and loadGisScript() dead code.
+
+What's new in beta 1.6:
+- Moved + Marker button into the TRACKS corner header (with stopPropagation) to free up top transport bar space.
+- Removed arrow symbol from Undo button for a cleaner label.
+- Upgraded Waveform and Ruler canvases to High-DPI (up to 3x DPR), boosted waveform peak resolution (220 -> 480 bars, auto-upgrading on load), added center highlight, crisp font smoothing, and tabular-nums readouts.
+- Batched track DOM rendering with DocumentFragment + single rAF waveform draw, batched ruler strokes, and removed unused range slider CSS.
