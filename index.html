@@ -540,7 +540,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 390px;
+      max-width: 440px;
       background: var(--bg-header);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -548,8 +548,22 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 85vh;
+      max-height: calc(100dvh - 20px);
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .modal-backdrop {
+        align-items: flex-start;
+        padding: 10px 14px;
+        overflow-y: auto;
+      }
+      .modal {
+        max-height: none;
+        margin: 0 auto 12px;
+        padding: 11px 12px;
+        gap: 8px;
+      }
     }
     .modal h3 { margin: 0; font-size: 15px; }
     .modal input[type="text"] {
@@ -3614,6 +3628,8 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const files = data.files || [];
+        if (gdriveSetupRow) gdriveSetupRow.style.display = 'none';
+        if (gdriveConnectedRow) gdriveConnectedRow.style.display = 'flex';
         gdriveFilesList.innerHTML = '';
         if (!files.length) {
           gdriveFilesList.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:4px 0;">ยังไม่มีไฟล์ .hclive ในโฟลเดอร์ HC Live — กด "อัปโหลดเพลงนี้ขึ้น Drive" ได้เลย</div>';
@@ -4006,6 +4022,14 @@
     requestPersistentStorage();
     restoreLastSnapshot();
     handleGdriveOAuthReturn();
+    window.addEventListener('pageshow', () => {
+      if (gdriveAccessToken) {
+        if (gdriveSetupRow) gdriveSetupRow.style.display = 'none';
+        if (gdriveConnectedRow) gdriveConnectedRow.style.display = 'flex';
+      } else {
+        handleGdriveOAuthReturn();
+      }
+    });
   </script>
 </body>
 </html>
