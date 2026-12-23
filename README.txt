@@ -1,0 +1,21 @@
+HC Live — ชุดไฟล์พร้อมอัปขึ้นเว็บ (Netlify Drop / GitHub Pages)
+================================================================
+
+ไฟล์ในโฟลเดอร์นี้:
+- index.html      ตัวแอป HC Live เวอร์ชันล่าสุด (แนวนอน + .hclive)
+- manifest.json   ตั้งค่าติดตั้งลงหน้าจอมือถือ (Full screen + Landscape)
+- icon.svg        ไอคอนแอป HC Live
+- sw.js           ช่วยให้เปิดแอปใช้งานได้แม้ไม่มีอินเทอร์เน็ต (Offline Cache)
+
+วิธีอัปโหลดขึ้นเว็บฟรี (Netlify Drop — ไม่เกิน 1 นาที):
+1. แตกไฟล์ hc-live-web-deploy.zip ออกมาเป็นโฟลเดอร์
+2. เปิด https://app.netlify.com/drop (ล็อกอินฟรีด้วย Google หรือ GitHub)
+3. ลากโฟลเดอร์ที่มี index.html ทั้งโฟลเดอร์วางลงไปบนหน้าเว็บ
+4. จะได้ลิงก์ https://xxxx.netlify.app ส่งให้เพื่อนเปิดได้ทันที!
+
+วิธีติดตั้งเป็นแอปบนมือถือ:
+- Android (Chrome): เปิดลิงก์ -> กด ⋮ -> Add to Home screen / Install app
+- iPhone (Safari): เปิดลิงก์ -> กด Share -> Add to Home Screen
+
+หมายเหตุ:
+- ส่งชุดเพลงและเสียงให้เพื่อนได้ด้วยไฟล์ .hclive (Projects -> Export .hclive -> Load .hclive)

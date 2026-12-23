@@ -1210,6 +1210,9 @@
           <strong style="font-size:12px;color:#a8c8ff;">Google Drive API Sync (HC Live)</strong>
           <a href="https://drive.google.com/drive/folders/1pST4c127ENdrToCt12IoQVItkKfvwqQQ" target="_blank" rel="noopener noreferrer" style="font-size:10.5px;color:#8ab4f8;text-decoration:underline;">เปิดโฟลเดอร์ ↗</a>
         </div>
+        <div id="gdriveInAppWarn" style="display:none;font-size:10.5px;line-height:1.45;padding:7px 9px;border-radius:7px;background:rgba(245,185,66,0.14);border:1px solid rgba(245,185,66,0.55);color:#ffe29a;">
+          ตรวจพบว่าเปิดจากในแอปแชท (เช่น Messenger / LINE) — แนะนำกดเมนู <strong>⋮</strong> หรือ <strong>⋯</strong> แล้วเลือก <strong>เปิดใน Chrome / Safari</strong> เพื่อไม่ให้หน้าล็อกอิน Google ค้างจอขาวครับ
+        </div>
         <div id="gdriveSetupRow" style="display:flex;gap:6px;flex-wrap:wrap;">
           <input type="text" id="gdriveClientIdInput" placeholder="วาง OAuth Client ID (...apps.googleusercontent.com)" style="flex:1;min-width:170px;height:30px;font-size:11px;padding:0 8px;border-radius:6px;border:1px solid rgba(110,140,195,0.4);background:#0f131b;color:#eef2f6;" />
           <button class="btn" id="btnGdriveConnect" type="button" style="height:30px;font-size:11px;border-color:rgba(66,133,244,0.7);color:#cde0ff;">เชื่อมต่อ</button>
@@ -3845,39 +3848,107 @@
       }
     }
 
-    document.getElementById('btnGdriveConnect').addEventListener('click', async () => {
+    const GDRIVE_TOKEN_KEY = 'hc_live_gdrive_token';
+    const GDRIVE_TOKEN_EXP_KEY = 'hc_live_gdrive_token_exp';
+
+    function isLikelyInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      return /FBAN|FBAV|FB_IAB|Messenger|Line\/|Instagram|Twitter|KAKAOTALK|MicroMessenger|wv\)/i.test(ua);
+    }
+    const gdriveInAppWarn = document.getElementById('gdriveInAppWarn');
+    if (gdriveInAppWarn && isLikelyInAppBrowser()) {
+      gdriveInAppWarn.style.display = 'block';
+    }
+
+    function saveGdriveSessionToken(token, expiresInSec = 3500) {
+      try {
+        sessionStorage.setItem(GDRIVE_TOKEN_KEY, token);
+        sessionStorage.setItem(GDRIVE_TOKEN_EXP_KEY, String(Date.now() + Number(expiresInSec) * 1000));
+      } catch {}
+    }
+
+    function clearGdriveSessionToken() {
+      try {
+        sessionStorage.removeItem(GDRIVE_TOKEN_KEY);
+        sessionStorage.removeItem(GDRIVE_TOKEN_EXP_KEY);
+      } catch {}
+    }
+
+    function getGdriveRedirectUri() {
+      return window.location.origin + window.location.pathname;
+    }
+
+    function startGdriveRedirectOAuth(clientId) {
+      const redirectUri = getGdriveRedirectUri();
+      const params = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: redirectUri,
+        response_type: 'token',
+        scope: GDRIVE_SCOPE,
+        include_granted_scopes: 'true',
+        prompt: 'select_account',
+        state: 'hc_live_gdrive'
+      });
+      window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+    }
+
+    async function handleGdriveOAuthReturn() {
+      const rawHash = window.location.hash || '';
+      let token = null;
+      let expiresIn = 3500;
+
+      if (rawHash.includes('access_token=') || rawHash.includes('error=')) {
+        const hp = new URLSearchParams(rawHash.replace(/^#/, ''));
+        const err = hp.get('error');
+        if (err) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          const pm = document.getElementById('projectsModal');
+          if (pm) pm.classList.add('open');
+          setGdriveStatus(`ล็อกอินไม่สำเร็จ: ${err}`, true);
+          return;
+        }
+        token = hp.get('access_token');
+        expiresIn = Number(hp.get('expires_in') || 3500);
+        if (token) {
+          saveGdriveSessionToken(token, expiresIn);
+        }
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      } else {
+        try {
+          const saved = sessionStorage.getItem(GDRIVE_TOKEN_KEY);
+          const exp = Number(sessionStorage.getItem(GDRIVE_TOKEN_EXP_KEY) || 0);
+          if (saved && exp > Date.now() + 15000) {
+            token = saved;
+          } else if (saved) {
+            clearGdriveSessionToken();
+          }
+        } catch {}
+      }
+
+      if (token) {
+        gdriveAccessToken = token;
+        if (gdriveSetupRow) gdriveSetupRow.style.display = 'none';
+        if (gdriveConnectedRow) gdriveConnectedRow.style.display = 'flex';
+        if (rawHash.includes('access_token=')) {
+          const pm = document.getElementById('projectsModal');
+          if (pm) pm.classList.add('open');
+          if (typeof renderProjectsModalList === 'function') await renderProjectsModalList();
+          if (typeof refreshStorageMeterUI === 'function') await refreshStorageMeterUI();
+        }
+        switchGdriveTab(gdriveActiveTab);
+        await listGdriveHcliveFiles();
+      }
+    }
+
+    document.getElementById('btnGdriveConnect').addEventListener('click', () => {
       const clientId = (gdriveClientInput.value || '').trim();
       if (!clientId || !clientId.includes('.apps.googleusercontent.com')) {
         setGdriveStatus('กรุณาวาง OAuth Client ID ที่ลงท้ายด้วย .apps.googleusercontent.com', true);
         return;
       }
       try { localStorage.setItem(GDRIVE_CLIENT_KEY, clientId); } catch {}
-      setGdriveStatus('กำลังโหลดระบบล็อกอิน Google...');
-      const ok = await loadGisScript();
-      if (!ok) {
-        setGdriveStatus('ไม่สามารถเชื่อมต่อ accounts.google.com ได้ (เช็กอินเทอร์เน็ต)', true);
-        return;
-      }
-      try {
-        gdriveTokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: clientId,
-          scope: GDRIVE_SCOPE,
-          callback: async (resp) => {
-            if (resp.error) {
-              setGdriveStatus(`ล็อกอินไม่สำเร็จ: ${resp.error}`, true);
-              return;
-            }
-            gdriveAccessToken = resp.access_token;
-            gdriveSetupRow.style.display = 'none';
-            gdriveConnectedRow.style.display = 'flex';
-            switchGdriveTab(gdriveActiveTab);
-            await listGdriveHcliveFiles();
-          }
-        });
-        gdriveTokenClient.requestAccessToken({ prompt: '' });
-      } catch {
-        setGdriveStatus('เริ่มต้น Google OAuth ไม่สำเร็จ', true);
-      }
+      setGdriveStatus('กำลังพาไปหน้าล็อกอิน Google...');
+      startGdriveRedirectOAuth(clientId);
     });
 
     if (tabGdriveHclive) tabGdriveHclive.addEventListener('click', () => switchGdriveTab('hclive'));
@@ -3897,6 +3968,7 @@
         }
       } catch {}
       gdriveAccessToken = null;
+      clearGdriveSessionToken();
       gdriveBusy = false;
       gdriveDragonLoaded = false;
       gdriveDragonFolders = [];
@@ -3908,8 +3980,32 @@
       setGdriveStatus('ออกจากระบบ Google Drive แล้ว');
     });
 
+    // First-tap auto-fullscreen (works inside regular mobile browser tabs without blocking inputs/modals)
+    let autoFsAttempted = false;
+    function tryAutoFullscreenOnFirstTap(ev) {
+      if (autoFsAttempted) return;
+      const target = ev && ev.target;
+      if (target && target.closest && target.closest('input, textarea, select, .modal.open, #gdrivePanel')) return;
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        autoFsAttempted = true;
+        return;
+      }
+      autoFsAttempted = true;
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+      if (req) {
+        Promise.resolve(req.call(el)).then(() => {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+        }).catch(() => {});
+      }
+    }
+    document.addEventListener('pointerdown', tryAutoFullscreenOnFirstTap, { passive: true });
+
     requestPersistentStorage();
     restoreLastSnapshot();
+    handleGdriveOAuthReturn();
   </script>
 </body>
 </html>
