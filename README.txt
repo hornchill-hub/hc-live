@@ -25,3 +25,7 @@ What's new in beta 1.2:
 - Added Undo button (↶ Undo / Ctrl+Z / Cmd+Z) with 30-step in-memory history (markers, mute/solo, volume, clip drag, BPM/Auto BPM, lock all, edit/delete track with audioBuffer restore).
 - Removed dead code (loadDemoClick, unused #jsonInput & listener, misplaced login-screen-active toggle in writeProjectEntry).
 - Added safe Service Worker registration (./sw.js) guarded by https/localhost check.
+
+What's new in beta 1.3:
+- Enhanced ↶ Undo button visibility with cyan accent styling and higher disabled contrast.
+- Switched sw.js to Network-First for index.html / navigation requests and added updateViaCache: 'none' + reg.update() so new versions appear immediately online without manual cache clearing.

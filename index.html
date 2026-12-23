@@ -126,7 +126,26 @@
       flex-shrink: 0;
     }
     .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.38; pointer-events: none; }
+    .btn:disabled { opacity: 0.48; pointer-events: none; }
+    #btnUndo {
+      flex-shrink: 0;
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.14);
+      font-weight: 700;
+    }
+    #btnUndo:not(:disabled) {
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      background: rgba(14, 165, 233, 0.28);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.32);
+    }
+    #btnUndo:disabled {
+      border-color: rgba(148, 163, 184, 0.35);
+      color: rgba(226, 232, 240, 0.6);
+      background: rgba(30, 41, 59, 0.55);
+      opacity: 0.58;
+    }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #111; }
     .btn.active { border-color: var(--warn); color: var(--warn); background: rgba(245, 185, 66, 0.14); }
 
@@ -1513,7 +1532,7 @@
       </button>
       <div id="gateStatusText" style="font-size:11px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
     </div>
-    <div class="cloud-login-version" id="appVersionBadge">beta 1.2</div>
+    <div class="cloud-login-version" id="appVersionBadge">beta 1.3</div>
   </div>
 
   <div class="modal-backdrop" id="trackModal">
@@ -4613,7 +4632,7 @@
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => { if (reg && reg.update) reg.update().catch(() => {}); }).catch(() => {});
       });
     }
 
