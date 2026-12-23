@@ -1922,7 +1922,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test3</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test4</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2026,7 +2026,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test3</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test4</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -4700,6 +4700,7 @@
     /* === Google Drive Public API Key Importer (No-Login DRAGON & THE SUN) === */
     const GDRIVE_DRAGON_FOLDER_ID = '1K4Geos4hlIHA7j_0GqIT0ixCiCsESqXl';
     const GDRIVE_API_KEY = 'AIzaSyDqijAziV2uNhIgI17A7R6cibJiIBu3ABc';
+    const GDRIVE_PROXY_URL = 'https://hc-live-drive.hornchill.workers.dev';
     let gdriveBusy = false;
     let gdriveDragonFolders = [];
     let gdriveDragonLoaded = false;
@@ -4863,7 +4864,7 @@
         ? fileObj.shortcutDetails.targetId
         : fileObj.id;
       const abuseParam = opts && opts.acknowledgeAbuse ? '&acknowledgeAbuse=true' : '';
-      const dlUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(targetId)}?alt=media&supportsAllDrives=true${abuseParam}&key=${encodeURIComponent(GDRIVE_API_KEY)}`;
+      const dlUrl = `${GDRIVE_PROXY_URL}/?id=${encodeURIComponent(targetId)}${abuseParam}`;
       const dl = await fetch(dlUrl, { referrerPolicy: 'strict-origin-when-cross-origin' });
       if (!dl.ok) {
         const errDetail = await extractDriveErrorDetail(dl);
