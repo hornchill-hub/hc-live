@@ -67,3 +67,7 @@ What's new in beta 2.0:
 - Eliminated double audio restart on tap and mid-drag audio stuttering (single clean 6ms micro-crossfade seek on release).
 - Kept muted tracks strictly at gain 0 during seamless seek.
 - Added pointer capture + 10px tap tolerance on locked clips for accurate touch seeking.
+
+What's new in beta 2.1:
+- Added full-screen Live Stage Mixer overlay (Mixer button next to Tracks) with vertical touch faders (0%-120%, unity 100% mark, double-tap to reset), large M/S stage buttons, live transport/readouts, Clear M/S, and Reset 100% (all with Undo support).
+- Synced Undo updates into open Mixer view, added Escape-to-close, responsive topbar hint hiding, and spatial double-tap guard.

@@ -1435,6 +1435,237 @@
       background: linear-gradient(90deg, #ff7a45, #ff9d5c);
       transition: width 0.12s linear;
     }
+
+    /* === LIVE STAGE MIXER === */
+    #btnMixerTop {
+      border-color: rgba(168, 85, 247, 0.65);
+      color: #e9d5ff;
+      background: rgba(147, 51, 234, 0.18);
+      font-weight: 700;
+    }
+    #btnMixerTop.active {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.42), rgba(76, 29, 149, 0.92));
+      border-color: #c084fc;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.55);
+    }
+    .mixer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: radial-gradient(circle at 50% 0%, rgba(28, 38, 62, 0.96), rgba(9, 12, 18, 0.98) 72%);
+      display: none;
+      flex-direction: column;
+      padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+    }
+    .mixer-overlay.open {
+      display: flex;
+    }
+    .mixer-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, rgba(22, 28, 42, 0.98), rgba(14, 18, 28, 0.96));
+      border-bottom: 1px solid rgba(86, 112, 160, 0.38);
+      flex-shrink: 0;
+    }
+    .mixer-topbar-left, .mixer-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .mixer-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #e9d5ff;
+      text-shadow: 0 0 10px rgba(168, 85, 247, 0.55);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .mixer-channels {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      padding: 12px 14px 14px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mixer-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+    .mixer-strip {
+      width: 92px;
+      min-width: 92px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 7px 10px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(24, 31, 46, 0.95), rgba(14, 18, 28, 0.98));
+      border: 1px solid rgba(90, 114, 158, 0.34);
+      border-top: 3px solid var(--strip-color, #ff5e3a);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: opacity 0.14s ease, border-color 0.14s ease;
+    }
+    .mixer-strip.is-muted {
+      opacity: 0.55;
+    }
+    .mixer-strip.is-solo {
+      border-color: rgba(255, 193, 7, 0.72);
+      box-shadow: 0 0 14px rgba(255, 180, 20, 0.25), 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .mixer-name {
+      width: 100%;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f1f5f9;
+      line-height: 1.2;
+      height: 26px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+    .mixer-ms-row {
+      display: flex;
+      width: 100%;
+      gap: 6px;
+    }
+    .mixer-ms-row .mini-btn {
+      flex: 1;
+      height: 28px;
+      font-size: 11px;
+      font-weight: 800;
+      border-radius: 7px;
+    }
+    .mixer-fader-wrap {
+      flex: 1;
+      min-height: 110px;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: ns-resize;
+      padding: 6px 0;
+    }
+    .mixer-fader-rail {
+      position: relative;
+      width: 10px;
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(8, 11, 18, 0.92);
+      border: 1px solid rgba(98, 122, 168, 0.35);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75);
+    }
+    .mixer-unity-mark {
+      position: absolute;
+      left: -10px;
+      right: -10px;
+      bottom: 83.33%;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+    }
+    .mixer-unity-mark::after {
+      content: "100";
+      position: absolute;
+      right: -18px;
+      top: -6px;
+      font-size: 8px;
+      font-weight: 700;
+      color: rgba(148, 163, 184, 0.65);
+    }
+    .mixer-fader-fill {
+      position: absolute;
+      left: 1px;
+      right: 1px;
+      bottom: 1px;
+      border-radius: 999px;
+      background: linear-gradient(0deg, var(--strip-color, #ff5e3a), #ffffff);
+      box-shadow: 0 0 10px var(--strip-color, #ff5e3a);
+      pointer-events: none;
+    }
+    .mixer-fader-knob {
+      position: absolute;
+      left: 50%;
+      width: 44px;
+      height: 22px;
+      transform: translate(-50%, 50%);
+      border-radius: 6px;
+      background: linear-gradient(180deg, #3b465e 0%, #1d2433 50%, #2a3347 100%);
+      border: 1.5px solid rgba(226, 232, 240, 0.72);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), 0 0 8px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .mixer-fader-knob::after {
+      content: "";
+      width: 22px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--strip-color, #ff5e3a);
+      box-shadow: 0 0 6px var(--strip-color, #ff5e3a);
+    }
+    .mixer-vol-val {
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+      background: rgba(10, 14, 22, 0.85);
+      border: 1px solid rgba(90, 114, 158, 0.35);
+      border-radius: 6px;
+      padding: 2px 8px;
+      min-width: 52px;
+      text-align: center;
+    }
+    .mixer-hint {
+      font-size: 10px;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+    @media (max-width: 880px) {
+      .mixer-hint { display: none; }
+    }
+    #btnMixerPlay {
+      background: linear-gradient(135deg, #ff4136, #ff8533);
+      border: 1px solid rgba(255, 165, 115, 0.85);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 0 12px rgba(255, 82, 50, 0.55);
+    }
+    #btnMixerPlay.is-playing {
+      background: linear-gradient(135deg, #ff9900, #ff6a00);
+      border: 1px solid rgba(255, 224, 140, 0.92);
+      color: #1a1004;
+    }
+    #btnMixerStop {
+      background: linear-gradient(135deg, #1b7fff, #1fd1f9);
+      border: 1px solid rgba(130, 232, 255, 0.85);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
+    }
   </style>
 </head>
 <body>
@@ -1447,6 +1678,7 @@
   <div id="app" class="headers-hidden">
     <div class="transport-bar" id="transportBar">
       <button class="btn" id="btnTracksTop" title="แสดง/ซ่อนหัวแทร็ก">Tracks</button>
+      <button class="btn" id="btnMixerTop" title="เปิดหน้า Mixer (ปรับเสียงง่ายบนเวที)">Mixer</button>
       <button class="btn primary" id="btnPlay" title="Play">▶</button>
       <button class="btn" id="btnStop" title="Stop">■</button>
       <button class="btn" id="btnUndo" title="ย้อนกลับการแก้ไขล่าสุด (Undo / Ctrl+Z)" disabled>Undo</button>
@@ -1533,7 +1765,7 @@
       </button>
       <div id="gateStatusText" style="font-size:11px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
     </div>
-    <div class="cloud-login-version" id="appVersionBadge">beta 2.0</div>
+    <div class="cloud-login-version" id="appVersionBadge">beta 2.1</div>
   </div>
 
   <div class="modal-backdrop" id="trackModal">
@@ -1694,6 +1926,25 @@
         <button class="btn" id="btnCloseProjects" type="button" style="height:30px;padding:0 14px;font-size:12px;border-radius:8px;">Close</button>
       </div>
     </div>
+  </div>
+
+  <div class="mixer-overlay" id="mixerOverlay" aria-hidden="true">
+    <div class="mixer-topbar">
+      <div class="mixer-topbar-left">
+        <span class="mixer-title">LIVE MIXER</span>
+        <button class="btn primary" id="btnMixerPlay" title="Play / Pause">▶</button>
+        <button class="btn" id="btnMixerStop" title="Stop">■</button>
+        <div class="readout"><span id="mixerTimeReadout">00:00.00</span></div>
+        <div class="readout">BAR <strong id="mixerBarReadout">1.1</strong></div>
+      </div>
+      <div class="mixer-topbar-right">
+        <span class="mixer-hint">แตะ 2 ครั้งที่เฟดเดอร์ = 100%</span>
+        <button class="btn" id="btnMixerUnmuteAll" title="ปลด Mute / Solo ทุกแทร็ก">เคลียร์ M/S</button>
+        <button class="btn" id="btnMixerResetVol" title="รีเซ็ตทุกแทร็กเป็น 100%">รีเซ็ต 100%</button>
+        <button class="btn primary" id="btnMixerClose">✕ ปิด</button>
+      </div>
+    </div>
+    <div class="mixer-channels" id="mixerChannels"></div>
   </div>
 
   <script>
@@ -1865,6 +2116,7 @@
 
       persistSnapshot();
       renderAll();
+      if (typeof mixerOpen !== 'undefined' && mixerOpen) renderMixerChannels();
       updateUndoButton();
       showToast(`Undo: ${prev.label}`);
     }
@@ -2693,10 +2945,16 @@
     function syncPlayBtnUI() {
       playheadEl.classList.toggle('playing', !!state.isPlaying);
       const playBtnEl = document.getElementById('btnPlay');
-      if (!playBtnEl) return;
-      playBtnEl.textContent = state.isPlaying ? '❚❚' : '▶';
-      playBtnEl.title = state.isPlaying ? 'Pause' : 'Play';
-      playBtnEl.classList.toggle('is-playing', state.isPlaying);
+      if (playBtnEl) {
+        playBtnEl.textContent = state.isPlaying ? '❚❚' : '▶';
+        playBtnEl.title = state.isPlaying ? 'Pause' : 'Play';
+        playBtnEl.classList.toggle('is-playing', state.isPlaying);
+      }
+      const mPlayEl = document.getElementById('btnMixerPlay');
+      if (mPlayEl) {
+        mPlayEl.textContent = state.isPlaying ? '❚❚' : '▶';
+        mPlayEl.classList.toggle('is-playing', state.isPlaying);
+      }
     }
 
     function pause() {
@@ -2753,6 +3011,8 @@
       if (tStr !== lastTimeStr) {
         lastTimeStr = tStr;
         timeReadoutEl.textContent = tStr;
+        const mTime = document.getElementById('mixerTimeReadout');
+        if (mTime) mTime.textContent = tStr;
       }
 
       const secPerBeat = 60 / state.bpm;
@@ -2763,6 +3023,8 @@
       if (bStr !== lastBarStr) {
         lastBarStr = bStr;
         barReadoutEl.textContent = bStr;
+        const mBar = document.getElementById('mixerBarReadout');
+        if (mBar) mBar.textContent = bStr;
       }
     }
 
@@ -4841,6 +5103,191 @@
       } else {
         handleGdriveOAuthReturn();
       }
+    });
+
+    // === LIVE STAGE MIXER LOGIC ===
+    const mixerOverlayEl = document.getElementById('mixerOverlay');
+    const mixerChannelsEl = document.getElementById('mixerChannels');
+    const btnMixerTopEl = document.getElementById('btnMixerTop');
+    let mixerOpen = false;
+
+    function setMixerOpen(open) {
+      mixerOpen = !!open;
+      if (mixerOverlayEl) {
+        mixerOverlayEl.classList.toggle('open', mixerOpen);
+        mixerOverlayEl.setAttribute('aria-hidden', mixerOpen ? 'false' : 'true');
+      }
+      if (btnMixerTopEl) btnMixerTopEl.classList.toggle('active', mixerOpen);
+      if (mixerOpen) {
+        renderMixerChannels();
+        syncPlayBtnUI();
+        const mTime = document.getElementById('mixerTimeReadout');
+        const mBar = document.getElementById('mixerBarReadout');
+        if (mTime) mTime.textContent = lastTimeStr || '00:00.00';
+        if (mBar) mBar.textContent = lastBarStr || '1.1';
+      } else {
+        renderTracks(Math.max(scrollRoot.clientWidth, getTotalDurationSec() * state.pxPerSec));
+      }
+    }
+
+    function renderMixerChannels() {
+      if (!mixerChannelsEl) return;
+      mixerChannelsEl.innerHTML = '';
+      if (!state.tracks.length) {
+        mixerChannelsEl.innerHTML = '<div class="mixer-empty"><strong>ยังไม่มีแทร็กเสียงในโปรเจกต์</strong><span>เปิดเพลงจาก Projects หรือ Import ไฟล์เสียงก่อนใช้งาน Mixer</span></div>';
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      state.tracks.forEach((t) => {
+        const strip = document.createElement('div');
+        strip.className = 'mixer-strip' + (t.muted ? ' is-muted' : '') + (t.solo ? ' is-solo' : '');
+        strip.style.setProperty('--strip-color', t.color || '#ff5e3a');
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'mixer-name';
+        nameEl.textContent = t.name;
+
+        const msRow = document.createElement('div');
+        msRow.className = 'mixer-ms-row';
+        const btnM = document.createElement('button');
+        btnM.type = 'button';
+        btnM.className = 'mini-btn' + (t.muted ? ' on-m' : '');
+        btnM.textContent = 'M';
+        btnM.addEventListener('click', () => {
+          pushUndo(`${t.muted ? 'Unmute' : 'Mute'} ${t.name}`);
+          t.muted = !t.muted;
+          btnM.classList.toggle('on-m', t.muted);
+          strip.classList.toggle('is-muted', t.muted);
+          syncLiveGains();
+          persistSnapshot();
+        });
+
+        const btnS = document.createElement('button');
+        btnS.type = 'button';
+        btnS.className = 'mini-btn' + (t.solo ? ' on-s' : '');
+        btnS.textContent = 'S';
+        btnS.addEventListener('click', () => {
+          pushUndo(`${t.solo ? 'Unsolo' : 'Solo'} ${t.name}`);
+          t.solo = !t.solo;
+          btnS.classList.toggle('on-s', t.solo);
+          strip.classList.toggle('is-solo', t.solo);
+          syncLiveGains();
+          persistSnapshot();
+        });
+        msRow.append(btnM, btnS);
+
+        const faderWrap = document.createElement('div');
+        faderWrap.className = 'mixer-fader-wrap';
+        const rail = document.createElement('div');
+        rail.className = 'mixer-fader-rail';
+        const unityMark = document.createElement('div');
+        unityMark.className = 'mixer-unity-mark';
+        const fill = document.createElement('div');
+        fill.className = 'mixer-fader-fill';
+        const knob = document.createElement('div');
+        knob.className = 'mixer-fader-knob';
+        rail.append(unityMark, fill, knob);
+        faderWrap.appendChild(rail);
+
+        const volVal = document.createElement('div');
+        volVal.className = 'mixer-vol-val';
+
+        const updateFaderVisual = () => {
+          const v = Math.max(0, Math.min(1.2, t.volume == null ? 1 : t.volume));
+          const pct = (v / 1.2) * 100;
+          fill.style.height = `calc(${pct.toFixed(2)}% - 2px)`;
+          knob.style.bottom = `${pct.toFixed(2)}%`;
+          volVal.textContent = `${Math.round(v * 100)}%`;
+        };
+        updateFaderVisual();
+
+        let draggingFader = false;
+        let faderUndoSnap = null;
+        let faderStartVol = t.volume == null ? 1 : t.volume;
+        let lastTapAt = 0;
+        let lastTapY = -999;
+
+        const setVolFromClientY = (clientY) => {
+          const rect = rail.getBoundingClientRect();
+          if (!rect.height) return;
+          const ratio = Math.max(0, Math.min(1, (rect.bottom - clientY) / rect.height));
+          t.volume = Math.round(ratio * 120) / 100;
+          updateFaderVisual();
+          syncLiveGains();
+        };
+
+        faderWrap.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          const now = Date.now();
+          if (now - lastTapAt < 300 && Math.abs(e.clientY - lastTapY) <= 16) {
+            lastTapAt = 0;
+            lastTapY = -999;
+            if (Math.abs((t.volume ?? 1) - 1) >= 0.005) {
+              pushUndo(`รีเซ็ตเสียง ${t.name} เป็น 100%`);
+              t.volume = 1;
+              updateFaderVisual();
+              syncLiveGains();
+              persistSnapshot();
+            }
+            return;
+          }
+          lastTapAt = now;
+          lastTapY = e.clientY;
+          draggingFader = true;
+          faderStartVol = t.volume == null ? 1 : t.volume;
+          faderUndoSnap = captureUndoSnapshot(`ปรับเสียง ${t.name}`);
+          try { faderWrap.setPointerCapture(e.pointerId); } catch {}
+          setVolFromClientY(e.clientY);
+        });
+        faderWrap.addEventListener('pointermove', (e) => {
+          if (!draggingFader) return;
+          e.preventDefault();
+          setVolFromClientY(e.clientY);
+        });
+        const endFader = (e) => {
+          if (!draggingFader) return;
+          draggingFader = false;
+          try { if (e && e.pointerId != null) faderWrap.releasePointerCapture(e.pointerId); } catch {}
+          if (faderUndoSnap && Math.abs((t.volume ?? 1) - faderStartVol) >= 0.005) {
+            commitUndoSnapshot(faderUndoSnap);
+          }
+          faderUndoSnap = null;
+          persistSnapshot();
+        };
+        faderWrap.addEventListener('pointerup', endFader);
+        faderWrap.addEventListener('pointercancel', endFader);
+
+        strip.append(nameEl, msRow, faderWrap, volVal);
+        frag.appendChild(strip);
+      });
+      mixerChannelsEl.appendChild(frag);
+    }
+
+    if (btnMixerTopEl) btnMixerTopEl.addEventListener('click', () => setMixerOpen(!mixerOpen));
+    document.getElementById('btnMixerClose').addEventListener('click', () => setMixerOpen(false));
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && mixerOpen) setMixerOpen(false); });
+    document.getElementById('btnMixerPlay').addEventListener('click', () => {
+      if (state.isPlaying) pause(); else play();
+    });
+    document.getElementById('btnMixerStop').addEventListener('click', () => stop());
+    document.getElementById('btnMixerUnmuteAll').addEventListener('click', () => {
+      if (!state.tracks.some(t => t.muted || t.solo)) return;
+      pushUndo('เคลียร์ Mute / Solo ทั้งหมด');
+      state.tracks.forEach(t => { t.muted = false; t.solo = false; });
+      syncLiveGains();
+      persistSnapshot();
+      renderMixerChannels();
+      showToast('ปลด Mute / Solo ทุกแทร็กแล้ว');
+    });
+    document.getElementById('btnMixerResetVol').addEventListener('click', () => {
+      if (!state.tracks.some(t => Math.abs((t.volume ?? 1) - 1) >= 0.005)) return;
+      pushUndo('รีเซ็ตระดับเสียงทุกแทร็ก 100%');
+      state.tracks.forEach(t => { t.volume = 1; });
+      syncLiveGains();
+      persistSnapshot();
+      renderMixerChannels();
+      showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
   </script>
 </body>
