@@ -19,3 +19,9 @@ HC Live — ชุดไฟล์พร้อมอัปขึ้นเว็�
 
 หมายเหตุ:
 - ส่งชุดเพลงและเสียงให้เพื่อนได้ด้วยไฟล์ .hclive (Projects -> Export .hclive -> Load .hclive)
+
+
+What's new in beta 1.2:
+- Added Undo button (↶ Undo / Ctrl+Z / Cmd+Z) with 30-step in-memory history (markers, mute/solo, volume, clip drag, BPM/Auto BPM, lock all, edit/delete track with audioBuffer restore).
+- Removed dead code (loadDemoClick, unused #jsonInput & listener, misplaced login-screen-active toggle in writeProjectEntry).
+- Added safe Service Worker registration (./sw.js) guarded by https/localhost check.

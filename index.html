@@ -126,6 +126,7 @@
       flex-shrink: 0;
     }
     .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.38; pointer-events: none; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #111; }
     .btn.active { border-color: var(--warn); color: var(--warn); background: rgba(245, 185, 66, 0.14); }
 
@@ -1426,6 +1427,7 @@
       <button class="btn primary" id="btnPlay" title="Play">▶</button>
       <button class="btn" id="btnStop" title="Stop">■</button>
       <button class="btn" id="btnMarker">+ Marker</button>
+      <button class="btn" id="btnUndo" title="ย้อนกลับการแก้ไขล่าสุด (Undo / Ctrl+Z)" disabled>↶ Undo</button>
 
       <div class="readout"><span id="timeReadout">00:00.00</span></div>
       <div class="readout">BAR <strong id="barReadout">1.1</strong></div>
@@ -1475,7 +1477,6 @@
   </div>
 
   <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple style="display:none;" />
-  <input type="file" id="jsonInput" accept="application/json,.json" style="display:none;" />
   <input type="file" id="bundleInput" accept=".hclive,application/octet-stream" style="display:none;" />
 
   <div class="toast" id="toast"></div>
@@ -1512,7 +1513,7 @@
       </button>
       <div id="gateStatusText" style="font-size:11px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
     </div>
-    <div class="cloud-login-version" id="appVersionBadge">beta 1.1</div>
+    <div class="cloud-login-version" id="appVersionBadge">beta 1.2</div>
   </div>
 
   <div class="modal-backdrop" id="trackModal">
@@ -1723,7 +1724,7 @@
     const playheadEl = document.getElementById('playhead');
     const emptyStateEl = document.getElementById('emptyState');
     const fileInput = document.getElementById('fileInput');
-    const jsonInput = document.getElementById('jsonInput');
+    const btnUndoEl = document.getElementById('btnUndo');
     const splitterEl = document.getElementById('splitter');
 
     function showToast(msg) {
@@ -1733,6 +1734,114 @@
       clearTimeout(showToast._timer);
       showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
     }
+
+    const UNDO_LIMIT = 30;
+    const undoStack = [];
+
+    function captureUndoSnapshot(label = 'การแก้ไข') {
+      const trackRefs = new Map();
+      const tracksMeta = state.tracks.map(t => {
+        trackRefs.set(t.id, t);
+        return {
+          id: t.id,
+          name: t.name,
+          color: t.color,
+          startSec: t.startSec,
+          durationSec: t.durationSec,
+          volume: t.volume,
+          muted: !!t.muted,
+          solo: !!t.solo,
+          locked: !!t.locked
+        };
+      });
+      return {
+        label,
+        bpm: state.bpm,
+        lockAll: !!state.lockAll,
+        markers: state.markers.map(m => ({ ...m })),
+        tracksMeta,
+        trackRefs
+      };
+    }
+
+    function commitUndoSnapshot(snap) {
+      if (!snap) return;
+      undoStack.push(snap);
+      if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+      updateUndoButton();
+    }
+
+    function pushUndo(label = 'การแก้ไข') {
+      commitUndoSnapshot(captureUndoSnapshot(label));
+    }
+
+    function updateUndoButton() {
+      if (!btnUndoEl) return;
+      const hasUndo = undoStack.length > 0;
+      btnUndoEl.disabled = !hasUndo;
+      btnUndoEl.title = hasUndo
+        ? `ย้อนกลับ: ${undoStack[undoStack.length - 1].label} (Ctrl+Z)`
+        : 'ไม่มีรายการให้ย้อนกลับ (Undo)';
+    }
+
+    function undoLastAction() {
+      if (undoStack.length === 0) {
+        showToast('ไม่มีรายการให้ย้อนกลับ');
+        return;
+      }
+      const prev = undoStack.pop();
+      const liveMap = new Map(state.tracks.map(t => [t.id, t]));
+      const prevIds = new Set(prev.tracksMeta.map(m => m.id));
+      const membershipChanged =
+        state.tracks.length !== prev.tracksMeta.length ||
+        state.tracks.some(t => !prevIds.has(t.id));
+
+      state.bpm = prev.bpm;
+      state.lockAll = prev.lockAll;
+      state.markers = prev.markers.map(m => ({ ...m }));
+      state.tracks = prev.tracksMeta.map(meta => {
+        const base = liveMap.get(meta.id) || prev.trackRefs.get(meta.id);
+        if (!base) return null;
+        return Object.assign(base, {
+          name: meta.name,
+          color: meta.color,
+          startSec: meta.startSec,
+          durationSec: meta.durationSec,
+          volume: meta.volume,
+          muted: meta.muted,
+          solo: meta.solo,
+          locked: meta.locked
+        });
+      }).filter(Boolean);
+
+      if (state.isPlaying) {
+        if (state.tracks.length === 0) {
+          pause();
+        } else if (membershipChanged) {
+          pause();
+          play();
+        } else {
+          syncLiveGains();
+        }
+      }
+
+      persistSnapshot();
+      renderAll();
+      updateUndoButton();
+      showToast(`Undo: ${prev.label}`);
+    }
+
+    if (btnUndoEl) {
+      btnUndoEl.addEventListener('click', undoLastAction);
+    }
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
+        e.preventDefault();
+        undoLastAction();
+      }
+    });
 
     function openDB() {
       if (dbPromise) return dbPromise;
@@ -2339,40 +2448,6 @@
       }
     }
 
-    async function loadDemoClick() {
-      const ctx = ensureAudioContext();
-      const sr = ctx.sampleRate;
-      const len = sr * 8;
-      const buf = ctx.createBuffer(1, len, sr);
-      const data = buf.getChannelData(0);
-      const beatSec = 60 / state.bpm;
-      for (let b = 0; b < 16; b++) {
-        const start = Math.floor(b * beatSec * sr);
-        const freq = b % 4 === 0 ? 1200 : 800;
-        for (let i = 0; i < Math.floor(sr * 0.03) && start + i < len; i++) {
-          data[start + i] = Math.sin(2 * Math.PI * freq * (i / sr)) * (1 - i / (sr * 0.03)) * 0.4;
-        }
-      }
-      state.tracks.push({
-        id: 'demo_' + Date.now(),
-        bufferKey: null,
-        name: 'Demo Click 120',
-        color: COLORS[0],
-        startSec: 0,
-        durationSec: buf.duration,
-        volume: 1,
-        muted: false,
-        solo: false,
-        locked: true,
-        peaks: computePeaks(buf),
-        audioBuffer: buf
-      });
-      persistSnapshot();
-      renderAll();
-      fitToFullSong();
-      showToast('Demo click loaded');
-    }
-
     function getEffectiveGain(track) {
       const hasSolo = state.tracks.some(t => t.solo);
       if (track.muted || (hasSolo && !track.solo)) return 0;
@@ -2623,6 +2698,7 @@
         });
         chip.addEventListener('contextmenu', (e) => {
           e.preventDefault();
+          pushUndo(`ลบ Marker "${m.name || 'M' + (idx + 1)}"`);
           state.markers.splice(idx, 1);
           persistSnapshot();
           renderAll();
@@ -2694,7 +2770,7 @@
         btnM.dataset.trackId = t.id;
         btnM.type = 'button';
         btnM.textContent = 'M';
-        btnM.addEventListener('click', () => { t.muted = !t.muted; btnM.classList.toggle('on-m', t.muted); syncLiveGains(); persistSnapshot(); });
+        btnM.addEventListener('click', () => { pushUndo(`${t.muted ? 'Unmute' : 'Mute'} ${t.name}`); t.muted = !t.muted; btnM.classList.toggle('on-m', t.muted); syncLiveGains(); persistSnapshot(); });
 
         const btnS = document.createElement('button');
         btnS.className = 'mini-btn' + (t.solo ? ' on-s' : '');
@@ -2702,7 +2778,7 @@
         btnS.dataset.trackId = t.id;
         btnS.type = 'button';
         btnS.textContent = 'S';
-        btnS.addEventListener('click', () => { t.solo = !t.solo; btnS.classList.toggle('on-s', t.solo); syncLiveGains(); persistSnapshot(); });
+        btnS.addEventListener('click', () => { pushUndo(`${t.solo ? 'Unsolo' : 'Solo'} ${t.name}`); t.solo = !t.solo; btnS.classList.toggle('on-s', t.solo); syncLiveGains(); persistSnapshot(); });
 
         const safeVol = Number.isFinite(t.volume) ? Math.max(0, Math.min(1.2, t.volume)) : 1;
         t.volume = safeVol;
@@ -2718,6 +2794,7 @@
         let volActive = false;
         let startX = 0;
         let startY = 0;
+        let volUndoSnap = null;
         let startVol = safeVol;
         let activePointerId = null;
 
@@ -2741,6 +2818,10 @@
               try { hdr.releasePointerCapture(activePointerId); } catch {}
               activePointerId = null;
             }
+            if (volUndoSnap && Math.abs(t.volume - startVol) >= 0.005) {
+              commitUndoSnapshot(volUndoSnap);
+            }
+            volUndoSnap = null;
             persistSnapshot();
           }
         };
@@ -2754,6 +2835,7 @@
           activePointerId = e.pointerId;
           clearTimeout(holdTimer);
           holdTimer = setTimeout(() => {
+            volUndoSnap = captureUndoSnapshot(`ปรับเสียง ${t.name}`);
             volActive = true;
             hdr.classList.add('vol-adjusting');
             try { hdr.setPointerCapture(e.pointerId); } catch {}
@@ -2806,6 +2888,7 @@
 
         let dragStartX = 0;
         let dragStartSec = 0;
+        let dragUndoSnap = null;
         let dragging = false;
         let panning = false;
         let panLastX = 0;
@@ -2822,6 +2905,7 @@
           dragging = true;
           dragStartX = e.clientX;
           dragStartSec = t.startSec;
+          dragUndoSnap = captureUndoSnapshot(`เลื่อนแทร็ก ${t.name}`);
           clip.setPointerCapture(e.pointerId);
           e.stopPropagation();
         });
@@ -2847,6 +2931,10 @@
             return;
           }
           if (!dragging) return;
+          if (dragUndoSnap && Math.abs(t.startSec - dragStartSec) >= 0.001) {
+            commitUndoSnapshot(dragUndoSnap);
+          }
+          dragUndoSnap = null;
           dragging = false;
           persistSnapshot();
           if (state.isPlaying) { pause(); play(); }
@@ -3121,7 +3209,10 @@
     });
 
     document.getElementById('btnAutoBpm').addEventListener('click', () => {
+      const bpmSnap = captureUndoSnapshot('Auto BPM');
+      const prevBpm = state.bpm;
       const hit = autoDetectAndApplyBpm();
+      if (hit && state.bpm !== prevBpm) commitUndoSnapshot(bpmSnap);
       if (hit) {
         persistSnapshot();
         renderAll();
@@ -3132,7 +3223,9 @@
     });
 
     document.getElementById('bpmInput').addEventListener('change', (e) => {
-      state.bpm = Math.max(40, Math.min(300, parseFloat(e.target.value) || 120));
+      const nextBpm = Math.max(40, Math.min(300, parseFloat(e.target.value) || 120));
+      if (nextBpm !== state.bpm) pushUndo(`เปลี่ยน BPM (${state.bpm} → ${nextBpm})`);
+      state.bpm = nextBpm;
       persistSnapshot();
       renderAll();
     });
@@ -3156,6 +3249,7 @@
     document.getElementById('btnTracksTop').addEventListener('click', toggleHeaders);
 
     const toggleLockAll = () => {
+      pushUndo(state.lockAll ? 'ปลดล็อกเวฟทั้งหมด' : 'ล็อกเวฟทั้งหมด');
       state.lockAll = !state.lockAll;
       state.tracks.forEach(t => { t.locked = state.lockAll; });
       persistSnapshot();
@@ -3223,6 +3317,7 @@
     document.getElementById('btnSaveTrack').addEventListener('click', () => {
       const trk = state.tracks.find(t => t.id === editingTrackId);
       if (trk) {
+        pushUndo(`แก้ไขแทร็ก ${trk.name}`);
         trk.name = document.getElementById('trackNameInput').value.trim() || trk.name;
         trk.color = selectedTrackColor;
         persistSnapshot();
@@ -3232,6 +3327,8 @@
     });
     document.getElementById('btnDeleteTrack').addEventListener('click', () => {
       const removedId = editingTrackId;
+      const removed = state.tracks.find(t => t.id === removedId);
+      if (removed) pushUndo(`ลบแทร็ก ${removed.name}`);
       stopTrackAudio(removedId);
       state.tracks = state.tracks.filter(t => t.id !== removedId);
       if (!state.tracks.length && state.isPlaying) {
@@ -3291,6 +3388,7 @@
 
     function addMarkerAtBar(name, color, timeSec) {
       const finalName = getAutoMarkerName(name);
+      pushUndo(`เพิ่ม Marker "${finalName}"`);
       const secPerBar = (60 / state.bpm) * 4;
       const barNum = Math.floor(timeSec / secPerBar + 0.0001) + 1;
       state.markers.push({
@@ -3397,8 +3495,7 @@
       state.lastSavedProjectId = id;
       persistSnapshot();
       await cleanupOrphanBuffers();
-      document.body.classList.toggle('login-screen-active', !gdriveAccessToken);
-    requestPersistentStorage();
+      requestPersistentStorage();
       document.getElementById('saveProjectModal').classList.remove('open');
       showToast(overwriteExisting ? `เซฟทับ "${name}" แล้ว` : `บันทึกใหม่ "${name}" แล้ว`);
     }
@@ -3737,24 +3834,6 @@
     });
     document.getElementById('btnCloseProjects').addEventListener('click', () => document.getElementById('projectsModal').classList.remove('open'));
 
-
-    jsonInput.addEventListener('change', async () => {
-      const f = jsonInput.files && jsonInput.files[0];
-      if (!f) return;
-      try {
-        const data = JSON.parse(await f.text());
-        if (Array.isArray(data.projects)) {
-          const merged = [...data.projects, ...readProjectsIndex()];
-          writeProjectsIndex(merged.slice(0, 40));
-        }
-        if (data.current) {
-          await loadSavedProject({ name: 'JSON Backup', snapshot: data.current });
-        }
-        showToast('Backup restored');
-      } catch {
-        showToast('Invalid JSON backup');
-      }
-    });
 
     const savedProjects = readProjectsIndex();
     const resumeBtn = document.getElementById('btnResumeLast');
@@ -4530,6 +4609,14 @@
     requestPersistentStorage();
     restoreLastSnapshot();
     handleGdriveOAuthReturn();
+    updateUndoButton();
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
     window.addEventListener('pageshow', () => {
       if (gdriveAccessToken) {
         if (gdriveSetupRow) gdriveSetupRow.style.display = 'none';
