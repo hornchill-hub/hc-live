@@ -751,6 +751,23 @@
       pointer-events: none;
       z-index: 0;
     }
+    .cloud-login-version {
+      position: absolute;
+      right: max(16px, env(safe-area-inset-right, 0px));
+      bottom: max(14px, env(safe-area-inset-bottom, 0px));
+      z-index: 2;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: rgba(186, 204, 228, 0.72);
+      background: rgba(10, 15, 24, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      padding: 4px 10px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      user-select: none;
+    }
     .cloud-login-gate > .gdrive-game-card {
       position: relative;
       z-index: 1;
@@ -1495,6 +1512,7 @@
       </button>
       <div id="gateStatusText" style="font-size:11px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
     </div>
+    <div class="cloud-login-version" id="appVersionBadge">beta 1.1</div>
   </div>
 
   <div class="modal-backdrop" id="trackModal">
@@ -1621,7 +1639,7 @@
         <div id="gdriveConnectedRow" style="display:none;flex-direction:column;gap:7px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <strong style="font-size:12px;color:#cde0ff;">DRAGON &amp; THE SUN</strong>
-            <div style="display:flex;align-items:center;gap:10px;">
+            <div style="display:none;align-items:center;gap:10px;">
               <a class="gdrive-adv-link" href="https://drive.google.com/drive/folders/1K4Geos4hlIHA7j_0GqIT0ixCiCsESqXl" target="_blank" rel="noopener noreferrer">เปิดโฟลเดอร์ ↗</a>
               <button class="gdrive-adv-link" id="btnGdriveDisconnect" type="button" style="color:#ff9aa5;">ออก</button>
             </div>
@@ -4275,7 +4293,9 @@
         gdriveBusy = false;
         setGdriveButtonsDisabled(false);
         switchGdriveTab('dragon');
-        setTimeout(() => { if (!gdriveBusy) setGdriveProgress(null, 0); }, 1800);
+        const _pmAutoClose = document.getElementById('projectsModal');
+        if (_pmAutoClose) _pmAutoClose.classList.remove('open');
+        setTimeout(() => { if (!gdriveBusy) setGdriveProgress(null, 0); }, 600);
       } catch {
         setGdriveProgress(null, 0);
         setGdriveStatus(`นำเข้าเพลง "${folder.rawTitle}" ไม่สำเร็จ`, true);
