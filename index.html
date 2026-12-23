@@ -1739,35 +1739,6 @@
     <div class="vol-hud-hint">เลื่อนซ้าย ← ลด • เลื่อนขวา → เพิ่ม</div>
   </div>
 
-  <div class="cloud-login-gate" id="cloudLoginGate">
-    <div class="gdrive-game-card">
-      <div class="gdrive-login-hero">
-        <div class="gdrive-login-emblem" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M12 3l7.5 13h-4.6L12 10.9 9.1 16H4.5L12 3z" fill="#60a5fa"/>
-            <path d="M6.2 17.5h11.6L19.6 20H4.4l1.8-2.5z" fill="#38bdf8"/>
-          </svg>
-        </div>
-        <div class="gdrive-login-title">HC Live Cloud</div>
-      </div>
-      <div id="gateInAppWarn" class="gdrive-inapp-pill">
-        <span>⚠</span>
-        <span>เปิดจากแอปแชท — แนะนำกด <strong>⋮</strong> เลือก <strong>เปิดใน Chrome / Safari</strong></span>
-      </div>
-      <button class="gdrive-google-btn" id="btnGateGoogleLogin" type="button">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#4285F4" d="M23.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/>
-          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.76-2.11-6.7-4.94H1.3v3.1A12 12 0 0 0 12 24z"/>
-          <path fill="#FBBC05" d="M5.3 14.31A7.2 7.2 0 0 1 4.92 12c0-.8.14-1.58.38-2.31V6.59H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.41l4-3.1z"/>
-          <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.59l4 3.1C6.24 6.86 8.88 4.75 12 4.75z"/>
-        </svg>
-        <span>เข้าสู่ระบบด้วย Google</span>
-      </button>
-      <div id="gateStatusText" style="font-size:11px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
-    </div>
-    <div class="cloud-login-version" id="appVersionBadge">beta 2.1</div>
-  </div>
-
   <div class="modal-backdrop" id="trackModal">
     <div class="modal">
       <h3>Edit Track</h3>
@@ -1817,7 +1788,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live</div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test1</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -1858,53 +1829,10 @@
         </div>
       </div>
       <div id="gdrivePanel" class="gdrive-game-card">
-        <div id="gdriveSetupRow" style="display:flex;flex-direction:column;gap:10px;">
-          <div class="gdrive-login-hero">
-            <div class="gdrive-login-emblem" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                <path d="M12 3l7.5 13h-4.6L12 10.9 9.1 16H4.5L12 3z" fill="#60a5fa"/>
-                <path d="M6.2 17.5h11.6L19.6 20H4.4l1.8-2.5z" fill="#38bdf8"/>
-              </svg>
-            </div>
-            <div class="gdrive-login-title">HC Live Cloud</div>
-          </div>
-          <div id="gdriveInAppWarn" class="gdrive-inapp-pill">
-            <span>⚠</span>
-            <span>เปิดจากแอปแชท — แนะนำกด <strong>⋮</strong> เลือก <strong>เปิดใน Chrome / Safari</strong></span>
-          </div>
-          <button class="gdrive-google-btn" id="btnGdriveConnect" type="button">
-            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.65z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.76-2.11-6.7-4.94H1.3v3.1A12 12 0 0 0 12 24z"/>
-              <path fill="#FBBC05" d="M5.3 14.31A7.2 7.2 0 0 1 4.92 12c0-.8.14-1.58.38-2.31V6.59H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.41l4-3.1z"/>
-              <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.59l4 3.1C6.24 6.86 8.88 4.75 12 4.75z"/>
-            </svg>
-            <span>เข้าสู่ระบบด้วย Google</span>
-          </button>
-          <div class="gdrive-adv-row" style="display:none;">
-            <button class="gdrive-adv-link" id="btnToggleGdriveClientId" type="button">ตั้งค่า Client ID ▾</button>
-            <a class="gdrive-adv-link" href="https://drive.google.com/drive/folders/1pST4c127ENdrToCt12IoQVItkKfvwqQQ" target="_blank" rel="noopener noreferrer">เปิดโฟลเดอร์ ↗</a>
-          </div>
-          <div id="gdriveClientDrawer" class="gdrive-client-drawer">
-            <input type="text" id="gdriveClientIdInput" placeholder="OAuth Client ID (...apps.googleusercontent.com)" />
-          </div>
-        </div>
-        <div id="gdriveConnectedRow" style="display:none;flex-direction:column;gap:7px;">
+        <div id="gdriveConnectedRow" style="display:flex;flex-direction:column;gap:7px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <strong style="font-size:12px;color:#cde0ff;">DRAGON &amp; THE SUN</strong>
-            <div style="display:none;align-items:center;gap:10px;">
-              <a class="gdrive-adv-link" href="https://drive.google.com/drive/folders/1K4Geos4hlIHA7j_0GqIT0ixCiCsESqXl" target="_blank" rel="noopener noreferrer">เปิดโฟลเดอร์ ↗</a>
-              <button class="gdrive-adv-link" id="btnGdriveDisconnect" type="button" style="color:#ff9aa5;">ออก</button>
-            </div>
-          </div>
-          <div class="gdrive-tabs" style="display:none;">
-            <button type="button" class="gdrive-tab-btn" id="tabGdriveHclive">HC Live (.hclive)</button>
-            <button type="button" class="gdrive-tab-btn active" id="tabGdriveDragon">DRAGON &amp; THE SUN</button>
-          </div>
-          <div id="gdriveHcliveView" style="display:none;flex-direction:column;gap:6px;">
-            <button class="btn primary" id="btnGdriveUpload" type="button" style="height:28px;font-size:11px;">อัปโหลดเพลงนี้ขึ้น Drive</button>
-            <button class="btn" id="btnGdriveRefresh" type="button" style="display:none;">รีเฟรช</button>
-            <div id="gdriveFilesList" style="display:flex;flex-direction:column;gap:5px;max-height:150px;overflow-y:auto;"></div>
+            <span style="font-size:10px;color:#6ee7b7;font-weight:600;">เปิดฟังได้ทันที</span>
           </div>
           <div id="gdriveDragonView" style="display:flex;flex-direction:column;gap:6px;">
             <div style="display:flex;gap:6px;align-items:center;">
@@ -1915,13 +1843,13 @@
           </div>
         </div>
         <div id="gdriveProgressWrap"><div id="gdriveProgressBar"></div></div>
-        <div id="gdriveStatusText" style="font-size:10.5px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
+        <div id="gdriveStatusText" style="font-size:10.5px;color:#8fa3bd;text-align:center;">กำลังโหลดรายชื่อเพลง DRAGON &amp; THE SUN...</div>
       </div>
       <div id="projectsList" class="projects-list-clean"></div>
       <div class="projects-footer-clean">
         <button class="footer-drive-pill" id="btnFooterDriveStatus" type="button" title="เปิดเมนู Google Drive และจัดการไฟล์">
           <span class="footer-drive-dot" id="footerDriveDot"></span>
-          <span class="footer-drive-text" id="footerDriveText">เชื่อมต่อ Google Drive</span>
+          <span class="footer-drive-text" id="footerDriveText">DRAGON &amp; THE SUN</span>
         </button>
         <button class="btn" id="btnCloseProjects" type="button" style="height:30px;padding:0 14px;font-size:12px;border-radius:8px;">Close</button>
       </div>
@@ -4145,16 +4073,6 @@
       }
     }
 
-    const btnToggleGdriveClientIdEl = document.getElementById('btnToggleGdriveClientId');
-    if (btnToggleGdriveClientIdEl) {
-      btnToggleGdriveClientIdEl.addEventListener('click', () => {
-        const d = document.getElementById('gdriveClientDrawer');
-        if (!d) return;
-        const open = d.classList.toggle('open');
-        btnToggleGdriveClientIdEl.textContent = open ? 'ซ่อน Client ID ▴' : 'ตั้งค่า Client ID ▾';
-      });
-    }
-
     const btnToggleProjectsToolsEl = document.getElementById('btnToggleProjectsTools');
     if (btnToggleProjectsToolsEl) {
       btnToggleProjectsToolsEl.addEventListener('click', () => {
@@ -4180,6 +4098,9 @@
       document.getElementById('projectsModal').classList.add('open');
       await renderProjectsModalList();
       await refreshStorageMeterUI();
+      if (!gdriveDragonLoaded && !gdriveBusy) {
+        listGdriveDragonFolders();
+      }
     });
 
     /* === Single-File .hclive Bundle (Settings + Real Audio Stems) === */
@@ -4423,111 +4344,38 @@
     }
 
 
-    /* === Google Drive API Sync v8 (HC Live .hclive + DRAGON & THE SUN Stem Importer) === */
-    const GDRIVE_FOLDER_ID = '1pST4c127ENdrToCt12IoQVItkKfvwqQQ';
+    /* === Google Drive Public API Key Importer (No-Login DRAGON & THE SUN) === */
     const GDRIVE_DRAGON_FOLDER_ID = '1K4Geos4hlIHA7j_0GqIT0ixCiCsESqXl';
-    const GDRIVE_CLIENT_KEY = 'hc_live_gdrive_client_id';
-    const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
-    let gdriveAccessToken = null;
-    let gdriveTokenClient = null;
+    const GDRIVE_API_KEY = 'AIzaSyDqijAziV2uNhIgI17A7R6cibJiIBu3ABc';
     let gdriveBusy = false;
     let gdriveDragonFolders = [];
     let gdriveDragonLoaded = false;
-    let gdriveActiveTab = 'dragon';
 
-    const gdriveClientInput = document.getElementById('gdriveClientIdInput');
     const gdriveStatusEl = document.getElementById('gdriveStatusText');
-    const gdriveSetupRow = document.getElementById('gdriveSetupRow');
     const gdriveConnectedRow = document.getElementById('gdriveConnectedRow');
-    const gdriveFilesList = document.getElementById('gdriveFilesList');
     const gdriveDragonList = document.getElementById('gdriveDragonList');
     const gdriveDragonSearch = document.getElementById('gdriveDragonSearch');
-    const gdriveHcliveView = document.getElementById('gdriveHcliveView');
-    const gdriveDragonView = document.getElementById('gdriveDragonView');
-    const tabGdriveHclive = document.getElementById('tabGdriveHclive');
-    const tabGdriveDragon = document.getElementById('tabGdriveDragon');
     const gdriveProgressWrap = document.getElementById('gdriveProgressWrap');
     const gdriveProgressBar = document.getElementById('gdriveProgressBar');
-
-    const GDRIVE_DEFAULT_CLIENT_ID = '892424797380-2fuie9ujlo8h64is6vvfgmvh6qttnhaa.apps.googleusercontent.com';
-    try {
-      const savedCid = localStorage.getItem(GDRIVE_CLIENT_KEY) || GDRIVE_DEFAULT_CLIENT_ID;
-      if (savedCid && gdriveClientInput) gdriveClientInput.value = savedCid;
-    } catch {
-      if (gdriveClientInput) gdriveClientInput.value = GDRIVE_DEFAULT_CLIENT_ID;
-    }
-
-    const cloudLoginGateEl = document.getElementById('cloudLoginGate');
-    const gateInAppWarnEl = document.getElementById('gateInAppWarn');
-    const gateStatusTextEl = document.getElementById('gateStatusText');
-
-    function trySwitchToLandscape() {
-      const el = document.documentElement;
-      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
-      if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
-        Promise.resolve(req.call(el)).then(() => {
-          if (screen.orientation && screen.orientation.lock) {
-            screen.orientation.lock('landscape').catch(() => {});
-          }
-        }).catch(() => {
-          if (screen.orientation && screen.orientation.lock) {
-            screen.orientation.lock('landscape').catch(() => {});
-          }
-        });
-      } else if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => {});
-      }
-    }
-
-    function syncCloudLoginGate() {
-      if (!cloudLoginGateEl) return;
-      const loggedIn = !!gdriveAccessToken;
-      cloudLoginGateEl.classList.toggle('hidden', loggedIn);
-      document.body.classList.toggle('login-screen-active', !loggedIn);
-      if (gateInAppWarnEl && gdriveInAppWarnEl) {
-        gateInAppWarnEl.style.display = gdriveInAppWarnEl.style.display;
-      }
-      if (!loggedIn) {
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock('portrait').catch(() => {});
-        }
-      } else {
-        autoFsAttempted = false;
-        trySwitchToLandscape();
-      }
-    }
-
-    const btnGateGoogleLoginEl = document.getElementById('btnGateGoogleLogin');
-    if (btnGateGoogleLoginEl) {
-      btnGateGoogleLoginEl.addEventListener('click', () => {
-        const realBtn = document.getElementById('btnGdriveConnect');
-        if (realBtn) realBtn.click();
-      });
-    }
 
     function setGdriveStatus(msg, isError = false) {
       if (gdriveStatusEl) {
         gdriveStatusEl.textContent = msg;
         gdriveStatusEl.style.color = isError ? '#ff9aa5' : '#94a3b8';
       }
-      if (gateStatusTextEl) {
-        gateStatusTextEl.textContent = msg;
-        gateStatusTextEl.style.color = isError ? '#ff9aa5' : '#8fa3bd';
-      }
       const fDot = document.getElementById('footerDriveDot');
       const fText = document.getElementById('footerDriveText');
       if (fDot) {
-        fDot.classList.toggle('connected', !isError && !!gdriveAccessToken);
+        fDot.classList.toggle('connected', !isError && gdriveDragonLoaded);
         fDot.classList.toggle('error', !!isError);
       }
       if (fText) {
         if (isError) {
-          fText.textContent = 'Drive มีปัญหา • แตะเพื่อเช็ก';
-        } else if (gdriveAccessToken) {
-          const m = String(msg || '').match(/พบ\s*(\d+)\s*เพลง/);
-          fText.textContent = m ? `DRAGON & THE SUN (${m[1]} เพลง)` : 'DRAGON & THE SUN';
+          fText.textContent = 'โหลดรายการเพลงไม่สำเร็จ • แตะเพื่อเช็ก';
+        } else if (gdriveDragonLoaded) {
+          fText.textContent = `DRAGON & THE SUN (${gdriveDragonFolders.length} เพลง)`;
         } else {
-          fText.textContent = 'เชื่อมต่อ Google Drive';
+          fText.textContent = 'DRAGON & THE SUN';
         }
       }
     }
@@ -4548,21 +4396,10 @@
       return (Number(bytes || 0) / (1024 * 1024)).toFixed(1);
     }
 
-    function switchGdriveTab() {
-      gdriveActiveTab = 'dragon';
-      if (tabGdriveHclive) tabGdriveHclive.classList.remove('active');
-      if (tabGdriveDragon) tabGdriveDragon.classList.add('active');
-      if (gdriveHcliveView) gdriveHcliveView.style.display = 'none';
-      if (gdriveDragonView) gdriveDragonView.style.display = 'flex';
-      if (gdriveAccessToken && !gdriveDragonLoaded && !gdriveBusy) {
-        listGdriveDragonFolders();
-      }
-    }
-
     function setGdriveButtonsDisabled(disabled, activeBtn = null) {
       const allBtns = gdriveConnectedRow ? gdriveConnectedRow.querySelectorAll('.gdrive-load-btn') : [];
       allBtns.forEach((b) => {
-        const origLabel = b.dataset.label || 'โหลด';
+        const origLabel = b.dataset.label || 'นำเข้า';
         b.disabled = disabled;
         if (disabled) {
           if (b === activeBtn) {
@@ -4577,14 +4414,8 @@
           b.style.opacity = '1';
         }
       });
-      const btnUp = document.getElementById('btnGdriveUpload');
-      const btnRef = document.getElementById('btnGdriveRefresh');
       const btnDRef = document.getElementById('btnGdriveDragonRefresh');
-      if (btnUp && activeBtn !== btnUp) btnUp.disabled = disabled;
-      if (btnRef) btnRef.disabled = disabled;
       if (btnDRef) btnDRef.disabled = disabled;
-      if (tabGdriveHclive) tabGdriveHclive.disabled = disabled;
-      if (tabGdriveDragon) tabGdriveDragon.disabled = disabled;
     }
 
     function parseDragonFolderMeta(rawTitle) {
@@ -4608,35 +4439,9 @@
       return /\.(wav|mp3|m4a|flac|ogg|aac|aif|aiff)$/i.test(name);
     }
 
-    function handleGdriveTokenExpired() {
-      clearGdriveSessionToken();
-      gdriveAccessToken = null;
-      gdriveDragonLoaded = false;
-      if (gdriveSetupRow) gdriveSetupRow.style.display = 'flex';
-      if (gdriveConnectedRow) gdriveConnectedRow.style.display = 'none';
-      syncCloudLoginGate();
-      setGdriveStatus('เซสชัน Google หมดอายุ กรุณาล็อกอินใหม่', true);
-      showToast('เซสชัน Google หมดอายุ กรุณาล็อกอินใหม่');
-    }
-
-    function ensureValidGdriveToken() {
-      if (!gdriveAccessToken) return false;
-      try {
-        const exp = Number(sessionStorage.getItem(GDRIVE_TOKEN_EXP_KEY) || 0);
-        if (exp && Date.now() >= exp - 10000) {
-          handleGdriveTokenExpired();
-          return false;
-        }
-      } catch {}
-      return true;
-    }
-
     async function downloadGdriveFileWithProgress(fileObj, btnLoad, statusPrefix = '') {
-      if (!ensureValidGdriveToken()) throw new Error('เซสชัน Google หมดอายุ');
-      const dl = await fetch(`https://www.googleapis.com/drive/v3/files/${fileObj.id}?alt=media`, {
-        headers: { Authorization: `Bearer ${gdriveAccessToken}` }
-      });
-      if (dl.status === 401) { handleGdriveTokenExpired(); throw new Error('เซสชัน Google หมดอายุ'); }
+      const dlUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileObj.id)}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}`;
+      const dl = await fetch(dlUrl);
       if (!dl.ok) throw new Error(`HTTP ${dl.status}`);
       const total = Number(dl.headers.get('content-length') || fileObj.size || 0);
       const prefix = statusPrefix || `กำลังดาวน์โหลด "${fileObj.name}"`;
@@ -4681,63 +4486,6 @@
       return out.buffer;
     }
 
-    async function listGdriveHcliveFiles() {
-      if (!gdriveAccessToken || gdriveBusy) return;
-      setGdriveStatus('กำลังดึงรายชื่อเพลงจาก Google Drive...');
-      try {
-        const q = `'${GDRIVE_FOLDER_ID}' in parents and name contains '.hclive' and trashed = false`;
-        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,size,modifiedTime)&orderBy=modifiedTime%20desc`;
-        const res = await fetch(url, { headers: { Authorization: `Bearer ${gdriveAccessToken}` } });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const files = data.files || [];
-        if (gdriveSetupRow) gdriveSetupRow.style.display = 'none';
-        if (gdriveConnectedRow) gdriveConnectedRow.style.display = 'flex';
-        gdriveFilesList.innerHTML = '';
-        if (!files.length) {
-          gdriveFilesList.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:4px 0;">ยังไม่มีไฟล์ .hclive ในโฟลเดอร์ HC Live — กด "อัปโหลดเพลงนี้ขึ้น Drive" ได้เลย</div>';
-          setGdriveStatus('เชื่อมต่อ Google Drive แล้ว (0 ไฟล์ .hclive)');
-          return;
-        }
-        files.forEach((f) => {
-          const mb = f.size ? fmtMb(f.size) + ' MB' : '';
-          const row = document.createElement('div');
-          row.className = 'project-item gdrive-file-row';
-          row.innerHTML = `<div class="gdrive-file-meta"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(f.name)}</strong><span style="font-size:10px;color:#94a3b8;">${escapeHtml(mb)}</span></div>`;
-          const btnLoad = document.createElement('button');
-          btnLoad.type = 'button';
-          btnLoad.className = 'btn primary gdrive-load-btn';
-          btnLoad.dataset.label = 'โหลด';
-          btnLoad.textContent = 'โหลด';
-          btnLoad.addEventListener('click', async () => {
-            if (gdriveBusy) return;
-            gdriveBusy = true;
-            setGdriveButtonsDisabled(true, btnLoad);
-            try {
-              setGdriveStatus(`กำลังดาวน์โหลด "${f.name}"... 0%`);
-              const ab = await downloadGdriveFileWithProgress(f, btnLoad);
-              setGdriveStatus(`กำลังแตกไฟล์เสียง "${f.name}"...`);
-              await importHcliveBundleArrayBuffer(ab, f.name);
-              setGdriveStatus(`โหลด "${f.name}" เรียบร้อย`);
-              setTimeout(() => { if (!gdriveBusy) setGdriveProgress(null, 0); }, 1200);
-            } catch {
-              setGdriveProgress(null, 0);
-              setGdriveStatus(`โหลด "${f.name}" ไม่สำเร็จ`, true);
-              showToast('โหลดไฟล์จาก Drive ไม่สำเร็จ');
-            } finally {
-              gdriveBusy = false;
-              setGdriveButtonsDisabled(false);
-            }
-          });
-          row.appendChild(btnLoad);
-          gdriveFilesList.appendChild(row);
-        });
-        setGdriveStatus(`เชื่อมต่อแล้ว • พบ ${files.length} เพลงในโฟลเดอร์ HC Live`);
-      } catch {
-        setGdriveStatus('ดึงรายชื่อไม่สำเร็จ (เช็กสิทธิ์ Drive API / Origin)', true);
-      }
-    }
-
     function renderDragonFolderList(filterText = '') {
       if (!gdriveDragonList) return;
       const needle = String(filterText || '').trim().toLowerCase();
@@ -4766,15 +4514,15 @@
     }
 
     async function listGdriveDragonFolders() {
-      if (!gdriveAccessToken || gdriveBusy) return;
+      if (gdriveBusy) return;
       setGdriveStatus('กำลังดึงรายชื่อเพลงจาก DRAGON & THE SUN...');
       try {
         const q = `'${GDRIVE_DRAGON_FOLDER_ID}' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
         let allFiles = [];
         let pageToken = '';
         do {
-          const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name)&pageSize=100${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
-          const res = await fetch(url, { headers: { Authorization: `Bearer ${gdriveAccessToken}` } });
+          const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+          const res = await fetch(url);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           allFiles = allFiles.concat(data.files || []);
@@ -4787,21 +4535,22 @@
         gdriveDragonLoaded = true;
         renderDragonFolderList(gdriveDragonSearch ? gdriveDragonSearch.value : '');
         setGdriveStatus(`DRAGON & THE SUN • พบ ${gdriveDragonFolders.length} เพลง`);
-      } catch {
-        setGdriveStatus('ดึงรายชื่อโฟลเดอร์ DRAGON & THE SUN ไม่สำเร็จ', true);
+      } catch (err) {
+        gdriveDragonLoaded = false;
+        const detail = err && err.message ? ` (${err.message})` : '';
+        setGdriveStatus(`โหลดรายชื่อเพลงไม่สำเร็จ${detail} — เช็กการแชร์โฟลเดอร์สาธารณะ / รีเฟรชอีกครั้ง`, true);
       }
     }
 
     async function importSongFolderFromDragon(folder, btnImport) {
-      if (!ensureValidGdriveToken() || gdriveBusy) return;
+      if (gdriveBusy) return;
       gdriveBusy = true;
       setGdriveButtonsDisabled(true, btnImport);
       try {
         setGdriveStatus(`กำลังค้นหาไฟล์เสียงใน "${folder.rawTitle}"...`);
         const q = `'${folder.id}' in parents and trashed = false`;
-        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,size,mimeType)&pageSize=100`;
-        const res = await fetch(url, { headers: { Authorization: `Bearer ${gdriveAccessToken}` } });
-        if (res.status === 401) { handleGdriveTokenExpired(); return; }
+        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,size,mimeType)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}`;
+        const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const audioFiles = (data.files || []).filter(isSupportedAudioFile)
@@ -4850,13 +4599,13 @@
         showToast(`นำเข้า "${folder.cleanName}" (${audioFiles.length} แทร็ก) เรียบร้อย!`);
         gdriveBusy = false;
         setGdriveButtonsDisabled(false);
-        switchGdriveTab('dragon');
         const _pmAutoClose = document.getElementById('projectsModal');
         if (_pmAutoClose) _pmAutoClose.classList.remove('open');
         setTimeout(() => { if (!gdriveBusy) setGdriveProgress(null, 0); }, 600);
-      } catch {
+      } catch (err) {
         setGdriveProgress(null, 0);
-        setGdriveStatus(`นำเข้าเพลง "${folder.rawTitle}" ไม่สำเร็จ`, true);
+        const detail = err && err.message ? ` (${err.message})` : '';
+        setGdriveStatus(`นำเข้าเพลง "${folder.rawTitle}" ไม่สำเร็จ${detail}`, true);
         showToast('นำเข้าเพลงจาก DRAGON & THE SUN ไม่สำเร็จ');
       } finally {
         gdriveBusy = false;
@@ -4864,210 +4613,18 @@
       }
     }
 
-    function uploadFormWithProgress(url, formData, onProgress) {
-      return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open('POST', url, true);
-        xhr.setRequestHeader('Authorization', `Bearer ${gdriveAccessToken}`);
-        xhr.upload.onprogress = (ev) => {
-          if (ev.lengthComputable && typeof onProgress === 'function') {
-            onProgress(ev.loaded, ev.total);
-          }
-        };
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.responseText);
-          else reject(new Error(`HTTP ${xhr.status}`));
-        };
-        xhr.onerror = () => reject(new Error('Network error'));
-        xhr.send(formData);
-      });
-    }
-
-    async function uploadCurrentToGdrive() {
-      if (!gdriveAccessToken || gdriveBusy) return;
-      if (!state.tracks.length) {
-        showToast('ยังไม่มีแทร็กให้อัปโหลดครับ');
-        return;
-      }
-      const btn = document.getElementById('btnGdriveUpload');
-      gdriveBusy = true;
-      btn.disabled = true;
-      btn.textContent = 'กำลังแพ็กไฟล์...';
-      setGdriveButtonsDisabled(true, btn);
-      try {
-        setGdriveStatus('กำลังแพ็กไฟล์ .hclive...');
-        const { blob, fileName } = await buildHcliveBundleData();
-        const metadata = { name: fileName, parents: [GDRIVE_FOLDER_ID], mimeType: 'application/octet-stream' };
-        const form = new FormData();
-        form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-        form.append('file', blob, fileName);
-        btn.textContent = 'กำลังอัปโหลด 0%';
-        setGdriveProgress(0, blob.size || 1);
-        setGdriveStatus(`กำลังอัปโหลด "${fileName}"... 0% (0.0 / ${fmtMb(blob.size)} MB)`);
-        await uploadFormWithProgress(
-          'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
-          form,
-          (loaded, total) => {
-            const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : 0;
-            setGdriveProgress(loaded, total);
-            setGdriveStatus(`กำลังอัปโหลด "${fileName}"... ${pct}% (${fmtMb(loaded)} / ${fmtMb(total)} MB)`);
-            btn.textContent = `กำลังอัปโหลด ${pct}%`;
-          }
-        );
-        setGdriveProgress(1, 1);
-        showToast(`อัปโหลด "${fileName}" ขึ้น Google Drive แล้ว!`);
-        gdriveBusy = false;
-        await listGdriveHcliveFiles();
-        setTimeout(() => { if (!gdriveBusy) setGdriveProgress(null, 0); }, 1200);
-      } catch {
-        setGdriveProgress(null, 0);
-        setGdriveStatus('อัปโหลดขึ้น Drive ไม่สำเร็จ', true);
-        showToast('อัปโหลดขึ้น Google Drive ไม่สำเร็จ');
-      } finally {
-        gdriveBusy = false;
-        btn.disabled = false;
-        btn.textContent = 'อัปโหลดเพลงนี้ขึ้น Drive';
-        setGdriveButtonsDisabled(false);
-      }
-    }
-
-    const GDRIVE_TOKEN_KEY = 'hc_live_gdrive_token';
-    const GDRIVE_TOKEN_EXP_KEY = 'hc_live_gdrive_token_exp';
-
-    function isLikelyInAppBrowser() {
-      const ua = navigator.userAgent || '';
-      return /FBAN|FBAV|FB_IAB|Messenger|Line\/|Instagram|Twitter|KAKAOTALK|MicroMessenger|wv\)/i.test(ua);
-    }
-    const gdriveInAppWarn = document.getElementById('gdriveInAppWarn');
-    if (gdriveInAppWarn && isLikelyInAppBrowser()) {
-      gdriveInAppWarn.style.display = 'block';
-    }
-
-    function saveGdriveSessionToken(token, expiresInSec = 3500) {
-      try {
-        sessionStorage.setItem(GDRIVE_TOKEN_KEY, token);
-        sessionStorage.setItem(GDRIVE_TOKEN_EXP_KEY, String(Date.now() + Number(expiresInSec) * 1000));
-      } catch {}
-    }
-
-    function clearGdriveSessionToken() {
-      try {
-        sessionStorage.removeItem(GDRIVE_TOKEN_KEY);
-        sessionStorage.removeItem(GDRIVE_TOKEN_EXP_KEY);
-      } catch {}
-    }
-
-    function getGdriveRedirectUri() {
-      return window.location.origin + window.location.pathname;
-    }
-
-    function startGdriveRedirectOAuth(clientId) {
-      const redirectUri = getGdriveRedirectUri();
-      const params = new URLSearchParams({
-        client_id: clientId,
-        redirect_uri: redirectUri,
-        response_type: 'token',
-        scope: GDRIVE_SCOPE,
-        include_granted_scopes: 'true',
-        prompt: 'select_account',
-        state: 'hc_live_gdrive'
-      });
-      window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
-    }
-
-    async function handleGdriveOAuthReturn() {
-      const rawHash = window.location.hash || '';
-      let token = null;
-      let expiresIn = 3500;
-
-      if (rawHash.includes('access_token=') || rawHash.includes('error=')) {
-        const hp = new URLSearchParams(rawHash.replace(/^#/, ''));
-        const err = hp.get('error');
-        if (err) {
-          history.replaceState(null, '', window.location.pathname + window.location.search);
-          syncCloudLoginGate();
-          setGdriveStatus(`ล็อกอินไม่สำเร็จ: ${err}`, true);
-          return;
-        }
-        token = hp.get('access_token');
-        expiresIn = Number(hp.get('expires_in') || 3500);
-        if (token) {
-          saveGdriveSessionToken(token, expiresIn);
-        }
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-      } else {
-        try {
-          const saved = sessionStorage.getItem(GDRIVE_TOKEN_KEY);
-          const exp = Number(sessionStorage.getItem(GDRIVE_TOKEN_EXP_KEY) || 0);
-          if (saved && exp > Date.now() + 15000) {
-            token = saved;
-          } else if (saved) {
-            clearGdriveSessionToken();
-          }
-        } catch {}
-      }
-
-      if (token) {
-        gdriveAccessToken = token;
-        if (gdriveSetupRow) gdriveSetupRow.style.display = 'none';
-        if (gdriveConnectedRow) gdriveConnectedRow.style.display = 'flex';
-        syncCloudLoginGate();
-        switchGdriveTab('dragon');
-        await listGdriveDragonFolders();
-      } else {
-        syncCloudLoginGate();
-      }
-    }
-
-    document.getElementById('btnGdriveConnect').addEventListener('click', () => {
-      const clientId = (gdriveClientInput.value || '').trim();
-      if (!clientId || !clientId.includes('.apps.googleusercontent.com')) {
-        setGdriveStatus('กรุณาวาง OAuth Client ID ที่ลงท้ายด้วย .apps.googleusercontent.com', true);
-        return;
-      }
-      try { localStorage.setItem(GDRIVE_CLIENT_KEY, clientId); } catch {}
-      setGdriveStatus('กำลังพาไปหน้าล็อกอิน Google...');
-      startGdriveRedirectOAuth(clientId);
-    });
-
-    if (tabGdriveHclive) tabGdriveHclive.addEventListener('click', () => switchGdriveTab('hclive'));
-    if (tabGdriveDragon) tabGdriveDragon.addEventListener('click', () => switchGdriveTab('dragon'));
     if (gdriveDragonSearch) {
       gdriveDragonSearch.addEventListener('input', () => renderDragonFolderList(gdriveDragonSearch.value));
     }
     const btnDragonRef = document.getElementById('btnGdriveDragonRefresh');
     if (btnDragonRef) btnDragonRef.addEventListener('click', listGdriveDragonFolders);
 
-    const _btnGdriveRef = document.getElementById('btnGdriveRefresh'); if (_btnGdriveRef) _btnGdriveRef.addEventListener('click', listGdriveHcliveFiles);
-    document.getElementById('btnGdriveUpload').addEventListener('click', uploadCurrentToGdrive);
-    document.getElementById('btnGdriveDisconnect').addEventListener('click', () => {
-      try {
-        if (gdriveAccessToken && window.google?.accounts?.oauth2?.revoke) {
-          google.accounts.oauth2.revoke(gdriveAccessToken);
-        }
-      } catch {}
-      gdriveAccessToken = null;
-      clearGdriveSessionToken();
-      gdriveBusy = false;
-      gdriveDragonLoaded = false;
-      gdriveDragonFolders = [];
-      setGdriveProgress(null, 0);
-      gdriveSetupRow.style.display = 'flex';
-      gdriveConnectedRow.style.display = 'none';
-      gdriveFilesList.innerHTML = '';
-      if (gdriveDragonList) gdriveDragonList.innerHTML = '';
-      const _pmDisc = document.getElementById('projectsModal');
-      if (_pmDisc) _pmDisc.classList.remove('open');
-      syncCloudLoginGate();
-      setGdriveStatus('ออกจากระบบ Google Drive แล้ว');
-    });
-
     // First-tap auto-fullscreen (works inside regular mobile browser tabs without blocking inputs/modals)
     let autoFsAttempted = false;
     function tryAutoFullscreenOnFirstTap(ev) {
       if (autoFsAttempted) return;
       const target = ev && ev.target;
-      if (target && target.closest && target.closest('input, textarea, select, .modal.open, #gdrivePanel, #cloudLoginGate')) return;
+      if (target && target.closest && target.closest('input, textarea, select, .modal.open, #gdrivePanel')) return;
       if (document.fullscreenElement || document.webkitFullscreenElement) {
         autoFsAttempted = true;
         return;
@@ -5087,7 +4644,7 @@
 
     requestPersistentStorage();
     restoreLastSnapshot();
-    handleGdriveOAuthReturn();
+    listGdriveDragonFolders();
     updateUndoButton();
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -5097,11 +4654,8 @@
     }
 
     window.addEventListener('pageshow', () => {
-      if (gdriveAccessToken) {
-        if (gdriveSetupRow) gdriveSetupRow.style.display = 'none';
-        if (gdriveConnectedRow) gdriveConnectedRow.style.display = 'flex';
-      } else {
-        handleGdriveOAuthReturn();
+      if (!gdriveDragonLoaded && !gdriveBusy) {
+        listGdriveDragonFolders();
       }
     });
 
