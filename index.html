@@ -1532,7 +1532,7 @@
       </button>
       <div id="gateStatusText" style="font-size:11px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
     </div>
-    <div class="cloud-login-version" id="appVersionBadge">beta 1.3</div>
+    <div class="cloud-login-version" id="appVersionBadge">v1.4</div>
   </div>
 
   <div class="modal-backdrop" id="trackModal">
@@ -1790,6 +1790,20 @@
       updateUndoButton();
     }
 
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function clearUndoHistory() {
+      undoStack.length = 0;
+      updateUndoButton();
+    }
+
     function pushUndo(label = 'การแก้ไข') {
       commitUndoSnapshot(captureUndoSnapshot(label));
     }
@@ -1814,6 +1828,10 @@
       const membershipChanged =
         state.tracks.length !== prev.tracksMeta.length ||
         state.tracks.some(t => !prevIds.has(t.id));
+      const timingChanged = prev.tracksMeta.some(meta => {
+        const cur = liveMap.get(meta.id);
+        return !cur || Math.abs((cur.startSec || 0) - (meta.startSec || 0)) > 0.0005 || Math.abs((cur.durationSec || 0) - (meta.durationSec || 0)) > 0.0005;
+      });
 
       state.bpm = prev.bpm;
       state.lockAll = prev.lockAll;
@@ -1836,7 +1854,7 @@
       if (state.isPlaying) {
         if (state.tracks.length === 0) {
           pause();
-        } else if (membershipChanged) {
+        } else if (membershipChanged || timingChanged) {
           pause();
           play();
         } else {
@@ -2026,6 +2044,7 @@
 
     async function wipeAllAppData() {
       pause();
+      clearUndoHistory();
       state.tracks = [];
       state.markers = [];
       state.playheadSec = 0;
@@ -2164,10 +2183,18 @@
     }
 
     let isRestoring = false;
+    let lastStorageWarnAt = 0;
+    function warnStorageIssue() {
+      const now = Date.now();
+      if (now - lastStorageWarnAt > 15000) {
+        lastStorageWarnAt = now;
+        showToast('พื้นที่จัดเก็บเบราว์เซอร์เต็ม บันทึกอัตโนมัติไม่สำเร็จ');
+      }
+    }
     function persistSnapshot() {
       if (isRestoring) return;
       const snap = serializeState();
-      try { localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(snap)); } catch {}
+      try { localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(snap)); } catch { warnStorageIssue(); }
       try { window.name = WINDOW_BACKUP_KEY + JSON.stringify(snap); } catch {}
     }
 
@@ -2182,7 +2209,7 @@
     }
 
     function writeProjectsIndex(list) {
-      try { localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(list)); } catch {}
+      try { localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(list)); } catch { warnStorageIssue(); }
     }
 
     function ensureAudioContext() {
@@ -3100,10 +3127,6 @@
       }
     }
 
-    function setZoom(nextPxPerSec, anchorClientX = null) {
-      applyZoomGeometry(nextPxPerSec, anchorClientX, true);
-    }
-
     let pinchActive = false;
     let pinchStartDist = 0;
     let pinchStartPx = DEFAULT_PX_PER_SEC;
@@ -3336,11 +3359,15 @@
     document.getElementById('btnSaveTrack').addEventListener('click', () => {
       const trk = state.tracks.find(t => t.id === editingTrackId);
       if (trk) {
-        pushUndo(`แก้ไขแทร็ก ${trk.name}`);
-        trk.name = document.getElementById('trackNameInput').value.trim() || trk.name;
-        trk.color = selectedTrackColor;
-        persistSnapshot();
-        renderAll();
+        const nextName = document.getElementById('trackNameInput').value.trim() || trk.name;
+        const nextColor = selectedTrackColor;
+        if (nextName !== trk.name || nextColor !== trk.color) {
+          pushUndo(`แก้ไขแทร็ก ${trk.name}`);
+          trk.name = nextName;
+          trk.color = nextColor;
+          persistSnapshot();
+          renderAll();
+        }
       }
       document.getElementById('trackModal').classList.remove('open');
     });
@@ -3561,6 +3588,7 @@
     async function loadSavedProject(entry) {
       if (!entry || !entry.snapshot) return;
       pause();
+      clearUndoHistory();
       const snap = entry.snapshot;
       state.bpm = snap.bpm || 120;
       state.pxPerSec = snap.pxPerSec || DEFAULT_PX_PER_SEC;
@@ -3608,7 +3636,7 @@
         items.forEach((item) => {
           const row = document.createElement('div');
           row.className = 'project-item';
-          row.innerHTML = `<div><strong>${item.name}</strong><br><span style="color:var(--muted);font-size:10px;">${item.snapshot?.tracks?.length || 0} tracks • ${item.snapshot?.bpm || 120} BPM</span></div>`;
+          row.innerHTML = `<div><strong>${escapeHtml(item.name)}</strong><br><span style="color:var(--muted);font-size:10px;">${item.snapshot?.tracks?.length || 0} tracks • ${item.snapshot?.bpm || 120} BPM</span></div>`;
           const btns = document.createElement('div');
           btns.style.display = 'flex';
           btns.style.gap = '4px';
@@ -3637,6 +3665,7 @@
 
     async function startNewProject() {
       pause();
+      clearUndoHistory();
       state.tracks = [];
       state.markers = [];
       state.playheadSec = 0;
@@ -3982,7 +4011,6 @@
     const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
     let gdriveAccessToken = null;
     let gdriveTokenClient = null;
-    let gdriveScriptLoaded = false;
     let gdriveBusy = false;
     let gdriveDragonFolders = [];
     let gdriveDragonLoaded = false;
@@ -4161,24 +4189,35 @@
       return /\.(wav|mp3|m4a|flac|ogg|aac|aif|aiff)$/i.test(name);
     }
 
-    function loadGisScript() {
-      if (gdriveScriptLoaded && window.google && window.google.accounts && window.google.accounts.oauth2) {
-        return Promise.resolve(true);
-      }
-      return new Promise((resolve) => {
-        const sc = document.createElement('script');
-        sc.src = 'https://accounts.google.com/gsi/client';
-        sc.async = true;
-        sc.onload = () => { gdriveScriptLoaded = true; resolve(true); };
-        sc.onerror = () => resolve(false);
-        document.head.appendChild(sc);
-      });
+    function handleGdriveTokenExpired() {
+      clearGdriveSessionToken();
+      gdriveAccessToken = null;
+      gdriveDragonLoaded = false;
+      if (gdriveSetupRow) gdriveSetupRow.style.display = 'flex';
+      if (gdriveConnectedRow) gdriveConnectedRow.style.display = 'none';
+      syncCloudLoginGate();
+      setGdriveStatus('เซสชัน Google หมดอายุ กรุณาล็อกอินใหม่', true);
+      showToast('เซสชัน Google หมดอายุ กรุณาล็อกอินใหม่');
+    }
+
+    function ensureValidGdriveToken() {
+      if (!gdriveAccessToken) return false;
+      try {
+        const exp = Number(sessionStorage.getItem(GDRIVE_TOKEN_EXP_KEY) || 0);
+        if (exp && Date.now() >= exp - 10000) {
+          handleGdriveTokenExpired();
+          return false;
+        }
+      } catch {}
+      return true;
     }
 
     async function downloadGdriveFileWithProgress(fileObj, btnLoad, statusPrefix = '') {
+      if (!ensureValidGdriveToken()) throw new Error('เซสชัน Google หมดอายุ');
       const dl = await fetch(`https://www.googleapis.com/drive/v3/files/${fileObj.id}?alt=media`, {
         headers: { Authorization: `Bearer ${gdriveAccessToken}` }
       });
+      if (dl.status === 401) { handleGdriveTokenExpired(); throw new Error('เซสชัน Google หมดอายุ'); }
       if (!dl.ok) throw new Error(`HTTP ${dl.status}`);
       const total = Number(dl.headers.get('content-length') || fileObj.size || 0);
       const prefix = statusPrefix || `กำลังดาวน์โหลด "${fileObj.name}"`;
@@ -4245,7 +4284,7 @@
           const mb = f.size ? fmtMb(f.size) + ' MB' : '';
           const row = document.createElement('div');
           row.className = 'project-item gdrive-file-row';
-          row.innerHTML = `<div class="gdrive-file-meta"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${f.name}</strong><span style="font-size:10px;color:#94a3b8;">${mb}</span></div>`;
+          row.innerHTML = `<div class="gdrive-file-meta"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(f.name)}</strong><span style="font-size:10px;color:#94a3b8;">${escapeHtml(mb)}</span></div>`;
           const btnLoad = document.createElement('button');
           btnLoad.type = 'button';
           btnLoad.className = 'btn primary gdrive-load-btn';
@@ -4295,7 +4334,7 @@
         const row = document.createElement('div');
         row.className = 'project-item gdrive-file-row';
         const bpmBadge = folder.bpm ? `<span class="gdrive-bpm-pill">${folder.bpm} BPM</span>` : '';
-        row.innerHTML = `<div class="gdrive-file-meta"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${folder.rawTitle}</strong><span style="font-size:10px;color:#94a3b8;">ชื่อโปรเจกต์: ${folder.cleanName}${bpmBadge}</span></div>`;
+        row.innerHTML = `<div class="gdrive-file-meta"><strong style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(folder.rawTitle)}</strong><span style="font-size:10px;color:#94a3b8;">ชื่อโปรเจกต์: ${escapeHtml(folder.cleanName)}${bpmBadge}</span></div>`;
         const btnImport = document.createElement('button');
         btnImport.type = 'button';
         btnImport.className = 'btn primary gdrive-load-btn';
@@ -4335,7 +4374,7 @@
     }
 
     async function importSongFolderFromDragon(folder, btnImport) {
-      if (!gdriveAccessToken || gdriveBusy) return;
+      if (!ensureValidGdriveToken() || gdriveBusy) return;
       gdriveBusy = true;
       setGdriveButtonsDisabled(true, btnImport);
       try {
@@ -4343,6 +4382,7 @@
         const q = `'${folder.id}' in parents and trashed = false`;
         const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name,size,mimeType)&pageSize=100`;
         const res = await fetch(url, { headers: { Authorization: `Bearer ${gdriveAccessToken}` } });
+        if (res.status === 401) { handleGdriveTokenExpired(); return; }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const audioFiles = (data.files || []).filter(isSupportedAudioFile)
@@ -4357,6 +4397,7 @@
 
         // Reset workspace cleanly for the new song
         pause();
+        clearUndoHistory();
         state.tracks = [];
         state.markers = [];
         state.playheadSec = 0;

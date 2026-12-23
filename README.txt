@@ -29,3 +29,11 @@ What's new in beta 1.2:
 What's new in beta 1.3:
 - Enhanced ↶ Undo button visibility with cyan accent styling and higher disabled contrast.
 - Switched sw.js to Network-First for index.html / navigation requests and added updateViaCache: 'none' + reg.update() so new versions appear immediately online without manual cache clearing.
+
+What's new in v1.4:
+- Clear Undo history automatically when switching/importing/clearing projects to prevent audioBuffer RAM retention.
+- Escape HTML in saved project, Drive file, and Dragon & the Sun folder titles.
+- Re-sync live audio playback when Undo changes clip startSec/durationSec while playing.
+- Skip no-op Undo snapshots when saving track modal without changes.
+- Added storage quota warning toast and Google Drive OAuth token expiry / HTTP 401 session-expired handling.
+- Removed unused setZoom() and loadGisScript() dead code.
