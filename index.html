@@ -1130,34 +1130,20 @@
       border-color: var(--warn);
       box-shadow: inset 0 0 10px rgba(245, 185, 66, 0.18), 0 0 10px rgba(245, 185, 66, 0.25);
     }
-    @keyframes neonPlayheadPulse {
-      0%, 100% {
-        box-shadow:
-          0 0 4px #ffffff,
-          0 0 10px #24d2ff,
-          0 0 20px rgba(255, 94, 58, 0.92),
-          0 0 32px rgba(255, 46, 147, 0.55);
-      }
-      50% {
-        box-shadow:
-          0 0 6px #ffffff,
-          0 0 15px #24d2ff,
-          0 0 28px rgba(255, 94, 58, 1),
-          0 0 42px rgba(255, 46, 147, 0.78);
-      }
-    }
     .playhead {
       width: 2.5px;
       margin-left: -1px;
-      background: linear-gradient(180deg, #ffffff 0%, #9ef8ff 16%, #ff7b47 55%, #ff2e93 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #9ef8ff 18%, #ff7b47 58%, #ff2e93 100%);
       box-shadow:
         0 0 4px #ffffff,
         0 0 10px #24d2ff,
-        0 0 20px rgba(255, 94, 58, 0.92),
-        0 0 30px rgba(255, 46, 147, 0.55);
+        0 0 18px rgba(255, 94, 58, 0.92);
     }
     .playhead.playing {
-      animation: neonPlayheadPulse 1.3s ease-in-out infinite;
+      box-shadow:
+        0 0 5px #ffffff,
+        0 0 12px #24d2ff,
+        0 0 22px rgba(255, 94, 58, 0.98);
     }
     .playhead::before {
       content: "";
@@ -1547,7 +1533,7 @@
       </button>
       <div id="gateStatusText" style="font-size:11px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
     </div>
-    <div class="cloud-login-version" id="appVersionBadge">beta 1.9</div>
+    <div class="cloud-login-version" id="appVersionBadge">beta 2.0</div>
   </div>
 
   <div class="modal-backdrop" id="trackModal">
@@ -2671,9 +2657,12 @@
           src.buffer = t.audioBuffer;
           const gain = ctx.createGain();
           const targetGain = getEffectiveGain(t);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(Math.max(0.0001, targetGain), now + fadeSec);
-          if (targetGain === 0) gain.gain.setValueAtTime(0, now + fadeSec + 0.001);
+          if (targetGain <= 0) {
+            gain.gain.setValueAtTime(0, now);
+          } else {
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(targetGain, now + fadeSec);
+          }
           src.connect(gain).connect(ctx.destination);
 
           const when = now + Math.max(0, t.startSec - targetSec);
@@ -3062,6 +3051,7 @@
             panMoved = false;
             panStartX = panLastX = e.clientX;
             panStartY = panLastY = e.clientY;
+            try { clip.setPointerCapture(e.pointerId); } catch {}
             return;
           }
           dragging = true;
@@ -3074,7 +3064,7 @@
         clip.addEventListener('pointermove', (e) => {
           if (pinchActive) { panning = false; dragging = false; return; }
           if (panning) {
-            if (!panMoved && (Math.abs(e.clientX - panStartX) > 7 || Math.abs(e.clientY - panStartY) > 7)) {
+            if (!panMoved && (Math.abs(e.clientX - panStartX) > 10 || Math.abs(e.clientY - panStartY) > 10)) {
               panMoved = true;
             }
             const dx = e.clientX - panLastX;
@@ -3329,6 +3319,7 @@
     }, { passive: false });
 
     const resetPinch = (e) => {
+      if (!pinchActive) return;
       if (!e.touches || e.touches.length < 2) {
         pinchActive = false;
         if (pinchRafId) { cancelAnimationFrame(pinchRafId); pinchRafId = null; }
@@ -3343,7 +3334,6 @@
     scrollRoot.addEventListener('scroll', syncSplitterPosition, { passive: true });
 
     let scrubbing = false;
-    let lastLiveScrubAt = 0;
     const timelineHeadEl = document.getElementById('timelineHead');
     function getTimelineSecFromClientX(clientX) {
       const rect = timelineHeadEl.getBoundingClientRect();
@@ -3355,18 +3345,12 @@
       e.preventDefault();
       scrubbing = true;
       try { timelineHeadEl.setPointerCapture(e.pointerId); } catch {}
-      const targetSec = getTimelineSecFromClientX(e.clientX);
-      lastLiveScrubAt = performance.now();
-      seekTo(targetSec, { commitAudio: true, persist: false });
+      seekTo(getTimelineSecFromClientX(e.clientX), { commitAudio: false, persist: false });
     });
     timelineHeadEl.addEventListener('pointermove', (e) => {
       if (!scrubbing) return;
       e.preventDefault();
-      const targetSec = getTimelineSecFromClientX(e.clientX);
-      const nowMs = performance.now();
-      const shouldCommit = state.isPlaying && (nowMs - lastLiveScrubAt >= 120);
-      if (shouldCommit) lastLiveScrubAt = nowMs;
-      seekTo(targetSec, { commitAudio: shouldCommit, persist: false });
+      seekTo(getTimelineSecFromClientX(e.clientX), { commitAudio: false, persist: false });
     });
     const finishTimelineScrub = (e) => {
       if (!scrubbing) return;

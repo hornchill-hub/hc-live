@@ -60,3 +60,10 @@ What's new in beta 1.9:
 - Added instant quick-tap seek (< 7px movement) anywhere on locked waveform clips or empty track lanes while preserving pan scrolling on drag.
 - Added synchronous zero-click seamless live seeking (restartLiveAudioSeamless with 6ms micro-crossfade) for timeline taps, scrubbing, and marker jumps.
 - Upgraded Playhead to Neon Laser styling with glowing diamond cap and subtle playing pulse.
+
+What's new in beta 2.0:
+- Fixed critical mobile touch bug where resetPinch ran persistSnapshot() + renderAll() on every 1-finger touchend, breaking tap-to-seek and causing audio stutters.
+- Removed 60fps box-shadow keyframe animation on Neon Laser Playhead for smooth mobile performance.
+- Eliminated double audio restart on tap and mid-drag audio stuttering (single clean 6ms micro-crossfade seek on release).
+- Kept muted tracks strictly at gain 0 during seamless seek.
+- Added pointer capture + 10px tap tolerance on locked clips for accurate touch seeking.
