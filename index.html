@@ -865,7 +865,7 @@
       color: #ff9a62;
     }
     .lobby-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
       color: #f8fafc;
       letter-spacing: 0.01em;
@@ -882,7 +882,9 @@
       align-items: center;
     }
     .lobby-search-input {
-      flex: 1;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 0;
       height: 38px;
       padding: 0 12px;
       border-radius: 10px;
@@ -891,6 +893,11 @@
       color: #f1f5f9;
       font-size: 13px;
       outline: none;
+      box-sizing: border-box;
+    }
+    #btnLobbyRefresh {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
     .lobby-search-input:focus {
       border-color: rgba(255, 126, 66, 0.7);
@@ -898,12 +905,14 @@
     }
     .lobby-status-line {
       font-size: 11.5px;
+      line-height: 1.4;
       color: #94a3b8;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       min-height: 18px;
+      word-break: break-word;
     }
     .lobby-progress-wrap {
       display: none;
@@ -1888,7 +1897,7 @@
         <div class="lobby-emblem" aria-hidden="true">ıll</div>
         <div class="lobby-title-group">
           <div class="lobby-kicker">DRAGON &amp; THE SUN • LIVE STAGE</div>
-          <div class="lobby-title">HC Live — เลือกเพลงขึ้นเวที</div>
+          <div class="lobby-title">HC Live — เลือกเพลง</div>
           <div class="lobby-sub">แตะเลือกเพลงจากคลังเพื่อโหลดทุกแทร็กและเริ่มเล่นได้ทันที</div>
         </div>
       </div>
@@ -1913,7 +1922,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test2</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test3</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2017,7 +2026,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test2</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test3</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -2657,20 +2666,114 @@
       return peaks;
     }
 
+    function decodePcmWavFallback(ctx, arrayBuffer) {
+      if (!arrayBuffer || arrayBuffer.byteLength < 44) return null;
+      const dv = new DataView(arrayBuffer);
+      const tag = (off) => String.fromCharCode(dv.getUint8(off), dv.getUint8(off + 1), dv.getUint8(off + 2), dv.getUint8(off + 3));
+      const riff = tag(0);
+      if (riff !== 'RIFF' && riff !== 'RF64') return null;
+      if (tag(8) !== 'WAVE') return null;
+      let fmtCode = 1, numCh = 0, sampleRate = 0, bitsPerSample = 0;
+      let dataOffset = -1, dataSize = 0;
+      let off = 12;
+      while (off + 8 <= arrayBuffer.byteLength) {
+        const id = tag(off);
+        const sz = dv.getUint32(off + 4, true);
+        const body = off + 8;
+        if (id === 'fmt ' && body + 16 <= arrayBuffer.byteLength) {
+          fmtCode = dv.getUint16(body, true);
+          numCh = dv.getUint16(body + 2, true);
+          sampleRate = dv.getUint32(body + 4, true);
+          bitsPerSample = dv.getUint16(body + 14, true);
+          if (fmtCode === 0xFFFE && body + 26 <= arrayBuffer.byteLength) {
+            fmtCode = dv.getUint16(body + 24, true);
+          }
+        } else if (id === 'data') {
+          dataOffset = body;
+          dataSize = Math.min(sz || (arrayBuffer.byteLength - body), arrayBuffer.byteLength - body);
+          break;
+        }
+        off = body + sz + (sz % 2);
+      }
+      if (dataOffset < 0 || !numCh || !sampleRate || !bitsPerSample) return null;
+      if (fmtCode !== 1 && fmtCode !== 3) return null;
+      const bytesPerSample = bitsPerSample >> 3;
+      const frameBytes = bytesPerSample * numCh;
+      if (!frameBytes) return null;
+      const numFrames = Math.floor(dataSize / frameBytes);
+      if (numFrames <= 0) return null;
+      const out = ctx.createBuffer(numCh, numFrames, sampleRate);
+      const chans = [];
+      for (let c = 0; c < numCh; c++) chans.push(out.getChannelData(c));
+      let pos = dataOffset;
+      for (let i = 0; i < numFrames; i++) {
+        for (let c = 0; c < numCh; c++) {
+          let s = 0;
+          if (fmtCode === 3 && bitsPerSample === 32) {
+            s = dv.getFloat32(pos, true);
+          } else if (fmtCode === 3 && bitsPerSample === 64) {
+            s = dv.getFloat64(pos, true);
+          } else if (bitsPerSample === 16) {
+            s = dv.getInt16(pos, true) / 32768;
+          } else if (bitsPerSample === 24) {
+            let v = dv.getUint8(pos) | (dv.getUint8(pos + 1) << 8) | (dv.getUint8(pos + 2) << 16);
+            if (v & 0x800000) v |= 0xFF000000;
+            s = v / 8388608;
+          } else if (bitsPerSample === 32) {
+            s = dv.getInt32(pos, true) / 2147483648;
+          } else if (bitsPerSample === 8) {
+            s = (dv.getUint8(pos) - 128) / 128;
+          }
+          chans[c][i] = s;
+          pos += bytesPerSample;
+        }
+      }
+      return out;
+    }
+
+    function decodeAudioSmart(ctx, arrayBuffer) {
+      return new Promise((resolve, reject) => {
+        const cloneForFallback = arrayBuffer.byteLength <= 64 * 1024 * 1024 ? arrayBuffer.slice(0) : null;
+        const onFail = (err) => {
+          if (cloneForFallback) {
+            try {
+              const wavBuf = decodePcmWavFallback(ctx, cloneForFallback);
+              if (wavBuf) return resolve(wavBuf);
+            } catch {}
+          }
+          reject(err || new Error('decodeAudioData failed'));
+        };
+        try {
+          const p = ctx.decodeAudioData(arrayBuffer, resolve, onFail);
+          if (p && typeof p.then === 'function') {
+            p.then(resolve).catch(onFail);
+          }
+        } catch (err) {
+          onFail(err);
+        }
+      });
+    }
+
     async function decodeAndAddTrack(fileName, arrayBuffer, indexHint = 0, opts = {}) {
       const { deferRender = false, expectedEpoch = null } = opts || {};
+      if (!arrayBuffer || arrayBuffer.byteLength < 64) {
+        throw new Error(`ไฟล์ "${fileName}" ว่างหรือขนาดไม่สมบูรณ์ (${arrayBuffer ? arrayBuffer.byteLength : 0} bytes)`);
+      }
       const ctx = ensureAudioContext();
-      const copyForIdb = arrayBuffer.slice(0);
-      const audioBuffer = await ctx.decodeAudioData(arrayBuffer.slice(0));
+      const MAX_IDB_BYTES = 35 * 1024 * 1024;
+      const copyForIdb = arrayBuffer.byteLength <= MAX_IDB_BYTES ? arrayBuffer.slice(0) : null;
+      const audioBuffer = await decodeAudioSmart(ctx, arrayBuffer);
       if (expectedEpoch !== null && expectedEpoch !== activeLoadEpoch) {
         return null;
       }
       const seq = nextTrackSeq++;
-      const bufferKey = 'buf_' + Date.now() + '_' + seq + '_' + Math.random().toString(36).slice(2, 6);
-      try {
-        await idbPutBuffer(bufferKey, copyForIdb);
-      } catch (idbErr) {
-        console.warn('IndexedDB buffer cache skipped (quota/storage):', idbErr);
+      const bufferKey = copyForIdb ? ('buf_' + Date.now() + '_' + seq + '_' + Math.random().toString(36).slice(2, 6)) : null;
+      if (bufferKey && copyForIdb) {
+        try {
+          await idbPutBuffer(bufferKey, copyForIdb);
+        } catch (idbErr) {
+          console.warn('IndexedDB buffer cache skipped (quota/storage):', idbErr);
+        }
       }
       if (expectedEpoch !== null && expectedEpoch !== activeLoadEpoch) {
         return null;
@@ -4277,7 +4380,8 @@
       const confirmBox = document.getElementById('newProjectConfirm');
       if (confirmBox) confirmBox.style.display = 'none';
       document.getElementById('projectsModal').classList.remove('open');
-      showToast('เริ่มโปรเจกต์ใหม่แล้ว พร้อม Import ไฟล์เสียง');
+      if (typeof openSongSelectGate === 'function') openSongSelectGate();
+      showToast('เริ่มโปรเจกต์ใหม่แล้ว เลือกเพลงใหม่ได้เลย');
     }
 
     document.getElementById('btnNewProject').addEventListener('click', () => {
@@ -4715,23 +4819,60 @@
       const bpmMatch = title.match(/\(\s*(\d+(?:\.\d+)?)\s*bpm\s*\)/i);
       const bpm = bpmMatch ? Math.round(Number(bpmMatch[1])) : null;
       const cleanName = title
-        .replace(/^\d+(?:\.\d+)?\.\s*/, '')
+        .replace(/^\d+(?:\.\d+)?\.?\s+/, '')
         .replace(/\s*\(\s*\d+(?:\.\d+)?\s*bpm\s*\)\s*/gi, '')
         .trim() || title;
       return { rawTitle: title, cleanName, bpm, major, minor };
     }
 
     function isSupportedAudioFile(fileObj) {
-      const name = String(fileObj.name || '').toLowerCase();
+      if (!fileObj) return false;
+      const rawName = String(fileObj.name || '').trim();
+      if (!rawName || rawName.startsWith('._') || rawName.startsWith('.')) return false;
+      const name = rawName.toLowerCase();
       const mime = String(fileObj.mimeType || '').toLowerCase();
+      if (mime === 'application/vnd.google-apps.folder') return false;
+      if (mime === 'application/vnd.google-apps.shortcut') {
+        const tMime = String((fileObj.shortcutDetails && fileObj.shortcutDetails.targetMimeType) || '').toLowerCase();
+        if (tMime.startsWith('audio/')) return true;
+        return /\.(wav|mp3|m4a|flac|ogg|aac|aif|aiff)$/i.test(name);
+      }
       if (mime.startsWith('audio/')) return true;
       return /\.(wav|mp3|m4a|flac|ogg|aac|aif|aiff)$/i.test(name);
     }
 
-    async function downloadGdriveFileWithProgress(fileObj, btnLoad, statusPrefix = '') {
-      const dlUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileObj.id)}?alt=media&supportsAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}`;
-      const dl = await fetch(dlUrl);
-      if (!dl.ok) throw new Error(`HTTP ${dl.status}`);
+    async function extractDriveErrorDetail(res) {
+      try {
+        const txt = await res.text();
+        if (txt) {
+          try {
+            const j = JSON.parse(txt);
+            const reason = j && j.error && j.error.errors && j.error.errors[0] && j.error.errors[0].reason;
+            const msg = j && j.error && j.error.message;
+            if (reason && msg) return `HTTP ${res.status} (${reason}): ${msg}`;
+            if (msg) return `HTTP ${res.status}: ${msg}`;
+          } catch {}
+          return `HTTP ${res.status}: ${txt.slice(0, 120).replace(/\s+/g, ' ').trim()}`;
+        }
+      } catch {}
+      return `HTTP ${res.status}`;
+    }
+
+    async function downloadGdriveFileWithProgress(fileObj, btnLoad, statusPrefix = '', opts = {}) {
+      const targetId = (fileObj.mimeType === 'application/vnd.google-apps.shortcut' && fileObj.shortcutDetails && fileObj.shortcutDetails.targetId)
+        ? fileObj.shortcutDetails.targetId
+        : fileObj.id;
+      const abuseParam = opts && opts.acknowledgeAbuse ? '&acknowledgeAbuse=true' : '';
+      const dlUrl = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(targetId)}?alt=media&supportsAllDrives=true${abuseParam}&key=${encodeURIComponent(GDRIVE_API_KEY)}`;
+      const dl = await fetch(dlUrl, { referrerPolicy: 'strict-origin-when-cross-origin' });
+      if (!dl.ok) {
+        const errDetail = await extractDriveErrorDetail(dl);
+        throw new Error(errDetail);
+      }
+      const ct = String(dl.headers.get('content-type') || '').toLowerCase();
+      if (ct.includes('text/html') || ct.includes('application/json')) {
+        throw new Error(`Drive ส่ง ${ct.split(';')[0]} กลับมาแทนไฟล์เสียง`);
+      }
       const total = Number(dl.headers.get('content-length') || fileObj.size || 0);
       const prefix = statusPrefix || `กำลังดาวน์โหลด "${fileObj.name}"`;
       if (!dl.body || !dl.body.getReader) {
@@ -4771,6 +4912,7 @@
         out.set(ch, offset);
         offset += ch.byteLength;
       }
+      chunks.length = 0;
       setGdriveProgress(received, received || total || 1);
       return out.buffer;
     }
@@ -4784,7 +4926,6 @@
       gdriveDragonList.innerHTML = '';
       if (!filtered.length) {
         gdriveDragonList.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:4px 0;">ไม่พบเพลงที่ค้นหา</div>';
-        return;
       }
       filtered.forEach((folder) => {
         const row = document.createElement('div');
@@ -4854,33 +4995,53 @@
       }
     }
 
+    async function listFolderChildrenFromDrive(folderId) {
+      const q = `'${folderId}' in parents and trashed = false`;
+      let rawFiles = [];
+      let pageToken = '';
+      do {
+        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,size,mimeType,shortcutDetails(targetId,targetMimeType))&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+        const res = await fetch(url, { referrerPolicy: 'strict-origin-when-cross-origin' });
+        if (!res.ok) throw new Error(await extractDriveErrorDetail(res));
+        const data = await res.json();
+        rawFiles = rawFiles.concat(data.files || []);
+        pageToken = data.nextPageToken || '';
+      } while (pageToken);
+      return rawFiles;
+    }
+
     async function importSongFolderFromDragon(folder, btnImport) {
       if (gdriveBusy) return;
       gdriveBusy = true;
       const myEpoch = ++activeLoadEpoch;
+      // Unlock AudioContext synchronously inside user tap gesture
+      try { ensureAudioContext(); } catch {}
       setGdriveButtonsDisabled(true, btnImport);
       try {
         setGdriveStatus(`กำลังค้นหาไฟล์เสียงใน "${folder.rawTitle}"...`);
-        const q = `'${folder.id}' in parents and trashed = false`;
-        let rawFiles = [];
-        let pageToken = '';
-        do {
-          const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,size,mimeType)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          rawFiles = rawFiles.concat(data.files || []);
-          pageToken = data.nextPageToken || '';
-        } while (pageToken);
-
+        let rawFiles = await listFolderChildrenFromDrive(folder.id);
+        let audioFiles = [];
         const seenIds = new Set();
-        const audioFiles = rawFiles
-          .filter((f) => {
-            if (!f || !f.id || seenIds.has(f.id)) return false;
-            seenIds.add(f.id);
-            return isSupportedAudioFile(f);
-          })
-          .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }));
+        const collectAudio = (list) => {
+          list.forEach((f) => {
+            if (!f || !f.id || seenIds.has(f.id)) return;
+            if (isSupportedAudioFile(f)) {
+              seenIds.add(f.id);
+              audioFiles.push(f);
+            }
+          });
+        };
+        collectAudio(rawFiles);
+        // If stems are inside a 1-level subfolder, scan subfolders automatically
+        if (!audioFiles.length) {
+          const subFolders = rawFiles.filter(f => f && f.mimeType === 'application/vnd.google-apps.folder');
+          for (const sf of subFolders) {
+            if (myEpoch !== activeLoadEpoch) return;
+            const subFiles = await listFolderChildrenFromDrive(sf.id);
+            collectAudio(subFiles);
+          }
+        }
+        audioFiles.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }));
 
         if (!audioFiles.length) {
           setGdriveProgress(null, 0);
@@ -4904,16 +5065,18 @@
 
         let loadedCount = 0;
         const failedNames = [];
+        let lastStemError = '';
         for (let i = 0; i < audioFiles.length; i++) {
           if (myEpoch !== activeLoadEpoch) return;
           const af = audioFiles[i];
           const prefix = `(${i + 1}/${audioFiles.length}) โหลด "${af.name}"`;
           let trackOk = false;
-          for (let attempt = 1; attempt <= 2; attempt++) {
+          let tryAbuse = false;
+          for (let attempt = 1; attempt <= 3; attempt++) {
             if (myEpoch !== activeLoadEpoch) return;
             try {
               setGdriveStatus(attempt === 1 ? `${prefix}... 0%` : `${prefix} (ลองใหม่ครั้งที่ ${attempt})...`);
-              const ab = await downloadGdriveFileWithProgress(af, btnImport, prefix);
+              const ab = await downloadGdriveFileWithProgress(af, btnImport, prefix, { acknowledgeAbuse: tryAbuse });
               if (myEpoch !== activeLoadEpoch) return;
               setGdriveStatus(`(${i + 1}/${audioFiles.length}) ถอดรหัสเสียง "${af.name}"...`);
               const added = await decodeAndAddTrack(af.name, ab, i, { deferRender: true, expectedEpoch: myEpoch });
@@ -4923,9 +5086,14 @@
               }
               break;
             } catch (stemErr) {
+              const errMsg = (stemErr && stemErr.message) ? stemErr.message : String(stemErr || 'Unknown error');
+              lastStemError = `${af.name}: ${errMsg}`;
               console.warn(`Stem "${af.name}" attempt ${attempt} failed:`, stemErr);
-              if (attempt === 1) {
-                await new Promise(r => setTimeout(r, 350));
+              if (/abuse/i.test(errMsg) && !tryAbuse) {
+                tryAbuse = true;
+              }
+              if (attempt < 3) {
+                await new Promise(r => setTimeout(r, attempt === 1 ? 500 : 1200));
               }
             }
           }
@@ -4936,7 +5104,7 @@
 
         if (myEpoch !== activeLoadEpoch) return;
         if (loadedCount === 0) {
-          throw new Error('ไม่สามารถโหลดหรือถอดรหัสไฟล์เสียงได้');
+          throw new Error(lastStemError || 'ไม่สามารถโหลดหรือถอดรหัสไฟล์เสียงได้');
         }
 
         sortAndPinGuideTracks();

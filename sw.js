@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hc-live-pwa-beta-test2';
+const CACHE_NAME = 'hc-live-pwa-beta-test3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -26,7 +26,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = req.url || '';
-  if (url.includes('googleapis.com') || url.includes('accounts.google.com') || req.method !== 'GET') {
+  if (url.includes('googleapis.com') || url.includes('googleusercontent.com') || url.includes('drive.google.com') || url.includes('accounts.google.com') || req.method !== 'GET') {
     return;
   }
 
