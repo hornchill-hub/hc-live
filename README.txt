@@ -43,3 +43,9 @@ What's new in beta 1.6:
 - Removed arrow symbol from Undo button for a cleaner label.
 - Upgraded Waveform and Ruler canvases to High-DPI (up to 3x DPR), boosted waveform peak resolution (220 -> 480 bars, auto-upgrading on load), added center highlight, crisp font smoothing, and tabular-nums readouts.
 - Batched track DOM rendering with DocumentFragment + single rAF waveform draw, batched ruler strokes, and removed unused range slider CSS.
+
+What's new in beta 1.7:
+- Fixed critical sw.js bug where fetch(req, { cache: 'no-store' }) threw TypeError on Chrome Android navigate requests (including Google OAuth redirects) and fell back to stale cached index.html.
+- Pre-cache assets with cache: 'reload' on SW install and sync both './' and './index.html' cache entries.
+- Added fallback waveform canvas dimensions when clip.clientWidth/clientHeight is 0 during transitions.
+- Tightened + Marker button inside TRACKS corner box to prevent clipping at narrow header widths.

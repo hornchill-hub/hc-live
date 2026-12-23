@@ -1,10 +1,16 @@
-const CACHE_NAME = 'hc-live-pwa-beta-1.6';
+const CACHE_NAME = 'hc-live-pwa-beta-1.7';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME)
-      .then((c) => c.addAll(ASSETS))
+      .then((cache) => Promise.all(
+        ASSETS.map((asset) =>
+          fetch(new Request(asset, { cache: 'reload' }))
+            .then((res) => (res && res.ok ? cache.put(asset, res) : null))
+            .catch(() => null)
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -31,17 +37,21 @@ self.addEventListener('fetch', (e) => {
     url.endsWith('/index.html');
 
   if (isHtml) {
-    // Network-First for index.html so updates appear immediately online
+    // Use URL string (not navigate Request + init) so Chrome Android never throws TypeError
+    const cleanUrl = url.split('#')[0];
     e.respondWith(
-      fetch(req, { cache: 'no-store' })
+      fetch(cleanUrl, { cache: 'no-cache', credentials: 'same-origin' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((c) => {
+              c.put('./index.html', copy.clone()).catch(() => {});
+              c.put('./', copy).catch(() => {});
+            }).catch(() => {});
           }
           return res;
         })
-        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match(req)))
+        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
     );
     return;
   }

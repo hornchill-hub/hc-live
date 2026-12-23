@@ -1058,8 +1058,8 @@
     }
     .corner-box #btnMarker {
       height: 24px;
-      padding: 0 7px;
-      font-size: 10.5px;
+      padding: 0 6px;
+      font-size: 10px;
       font-weight: 700;
       border-radius: 6px;
       flex-shrink: 0;
@@ -1500,7 +1500,7 @@
       </button>
       <div id="gateStatusText" style="font-size:11px;color:#8fa3bd;text-align:center;">เข้าสู่ระบบครั้งเดียวเพื่อโหลดและอัปโหลดเพลงบนคลาวด์</div>
     </div>
-    <div class="cloud-login-version" id="appVersionBadge">beta 1.6</div>
+    <div class="cloud-login-version" id="appVersionBadge">beta 1.7</div>
   </div>
 
   <div class="modal-backdrop" id="trackModal">
@@ -2978,11 +2978,12 @@
           waveRafId = null;
           const dpr = Math.min(window.devicePixelRatio || 1, 3);
           const maxBackingW = 4096;
-          // Batch layout reads first, then canvas draws (zero layout thrashing)
+          // Batch layout reads first, then canvas draws (zero layout thrashing; safe fallback if 0 during transition)
+          const fallbackH = state.tracksCompact ? 38 : 66;
           const dims = waveQueue.map(item => ({
             ...item,
-            w: Math.max(1, item.clip.clientWidth),
-            h: Math.max(1, item.clip.clientHeight)
+            w: Math.max(1, item.clip.clientWidth || Math.round((item.track.durationSec || 1) * state.pxPerSec)),
+            h: Math.max(1, item.clip.clientHeight || fallbackH)
           }));
           for (const { wave, track, w, h } of dims) {
             const backingW = Math.max(1, Math.min(maxBackingW, Math.round(w * dpr)));
