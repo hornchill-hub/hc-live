@@ -1699,7 +1699,7 @@
       box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
     }
   
-    /* === HC Live Stage Chord Viewer (Beta 13 — Compact Auto-Match, Original Image) === */
+    /* === HC Live Stage Chord Viewer (Beta 14 — Compact Auto-Match, Original Image) === */
     :root {
       --chord-split-w: min(46vw, 560px);
       --chord-split-h: 50dvh;
@@ -1723,6 +1723,64 @@
       min-height: 44px;
       gap: 4px 6px !important;
       padding: 6px 8px !important;
+    }
+    /* === Fullscreen Coach Tip === */
+    @keyframes fsBtnPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.72), 0 0 12px rgba(255, 107, 44, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0), 0 0 18px rgba(56, 189, 248, 0.85); }
+    }
+    #btnFullscreen.fs-hint-pulse {
+      position: relative;
+      z-index: 146;
+      border-color: #38bdf8 !important;
+      color: #ffffff !important;
+      animation: fsBtnPulse 1.35s ease-in-out infinite;
+    }
+    #fsCoachTip {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      z-index: 145;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(13, 27, 46, 0.96), rgba(22, 34, 58, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.78);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(56, 189, 248, 0.25);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      animation: fsTipDrop 0.22s ease-out;
+    }
+    #fsCoachTip.show { display: inline-flex; }
+    #fsCoachTip .fs-tip-arrow {
+      position: absolute;
+      top: -6px;
+      left: var(--fs-arrow-left, 50%);
+      width: 10px;
+      height: 10px;
+      background: rgba(16, 30, 50, 0.98);
+      border-left: 1px solid rgba(56, 189, 248, 0.78);
+      border-top: 1px solid rgba(56, 189, 248, 0.78);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    #fsCoachTip .fs-tip-close {
+      margin-left: 4px;
+      color: #94a3b8;
+      font-size: 13px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    @keyframes fsTipDrop {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .chord-overlay {
       position: fixed;
@@ -1898,7 +1956,7 @@
   <div id="portraitBlocker" role="status" aria-live="polite">
     <div class="rotate-icon">📱</div>
     <div class="portrait-title">หมุนหน้าจอเป็นแนวนอน</div>
-    <div class="portrait-sub">HC Live ออกแบบให้ใช้งานในแนวนอนเท่านั้น เพื่อการควบคุมบนเวทีที่ชัดเจนและไม่สะดุด (เสียงที่กำลังเล่นยังทำงานต่อเนื่อง)</div>
+    <div class="portrait-sub">HC Live ออกแบบให้ใช้งานในแนวนอนเท่านั้น</div>
   </div>
 
   <div class="cloud-login-gate song-select-gate" id="songSelectGate" role="dialog" aria-modal="true" aria-label="เลือกเพลง HC Live">
@@ -1906,8 +1964,8 @@
       <div class="lobby-header">
         <div class="lobby-emblem" aria-hidden="true">ıll</div>
         <div class="lobby-title-group">
-          <div class="lobby-kicker">DRAGON &amp; THE SUN • LIVE STAGE</div>
-          <div class="lobby-title">HC Live — เลือกเพลง</div>
+          <div class="lobby-kicker">DRAGON &amp; THE SUN</div>
+          <div class="lobby-title">HC Live</div>
           <div class="lobby-sub">แตะเลือกเพลงจากคลังเพื่อโหลดทุกแทร็กและเริ่มเล่นได้ทันที</div>
         </div>
       </div>
@@ -1932,7 +1990,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 13</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 14</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -1979,6 +2037,7 @@
   <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" multiple style="display:none;" />
   <input type="file" id="bundleInput" accept=".hclive,application/octet-stream" style="display:none;" />
 
+  <div id="fsCoachTip" role="tooltip" aria-live="polite"><span class="fs-tip-arrow"></span><span>⛶ แตะตรงนี้เพื่อขยายเต็มจอ</span><span class="fs-tip-close" aria-label="ปิดคำแนะนำ">✕</span></div>
   <div class="toast" id="toast"></div>
 
   <div class="modal-backdrop" id="trackModal">
@@ -2030,7 +2089,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 13</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 14</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -3980,6 +4039,7 @@
     document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
 
     document.getElementById('btnFullscreen').addEventListener('click', async () => {
+      if (typeof hideFullscreenCoachTip === 'function') hideFullscreenCoachTip();
       try {
         if (!getFullscreenElement()) {
           const target = document.documentElement;
@@ -4647,6 +4707,7 @@
     const btnLobbyBackToStageEl = document.getElementById('btnLobbyBackToStage');
 
     function openSongSelectGate() {
+      if (typeof hideFullscreenCoachTip === 'function') hideFullscreenCoachTip();
       if (!songSelectGateEl) return;
       songSelectGateEl.classList.remove('hidden');
       document.body.classList.add('login-screen-active');
@@ -4664,10 +4725,87 @@
       }
     }
 
+    /* === Fullscreen Coach Tip Logic === */
+    const fsCoachTipEl = document.getElementById('fsCoachTip');
+    let fsHintTimer = null;
+    let fsHintPending = false;
+    function hideFullscreenCoachTip() {
+      if (fsHintTimer) { clearTimeout(fsHintTimer); fsHintTimer = null; }
+      const btnFs = document.getElementById('btnFullscreen');
+      if (btnFs) btnFs.classList.remove('fs-hint-pulse');
+      if (fsCoachTipEl) fsCoachTipEl.classList.remove('show');
+    }
+    function positionFullscreenCoachTip() {
+      const btnFs = document.getElementById('btnFullscreen');
+      if (!btnFs || !fsCoachTipEl) return;
+      const r = btnFs.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const tipW = fsCoachTipEl.offsetWidth || 205;
+      const btnCenter = r.left + r.width / 2;
+      const margin = 8;
+      let left = btnCenter - tipW / 2;
+      left = Math.max(margin, Math.min(window.innerWidth - tipW - margin, left));
+      const arrowLeft = Math.max(14, Math.min(tipW - 14, btnCenter - left));
+      fsCoachTipEl.style.left = `${Math.round(left)}px`;
+      fsCoachTipEl.style.top = `${Math.round(r.bottom + 9)}px`;
+      fsCoachTipEl.style.setProperty('--fs-arrow-left', `${Math.round(arrowLeft)}px`);
+    }
+    function showFullscreenCoachTip() {
+      if (!fsCoachTipEl || getFullscreenElement()) return;
+      if (window.innerWidth < window.innerHeight) {
+        fsHintPending = true;
+        return;
+      }
+      if (songSelectGateEl && !songSelectGateEl.classList.contains('hidden')) return;
+      const btnFs = document.getElementById('btnFullscreen');
+      if (!btnFs) return;
+      const tb = btnFs.closest('.transport-bar');
+      if (tb && tb.scrollWidth > tb.clientWidth) {
+        try { btnFs.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch {}
+      }
+      fsHintPending = false;
+      btnFs.classList.add('fs-hint-pulse');
+      fsCoachTipEl.classList.add('show');
+      requestAnimationFrame(positionFullscreenCoachTip);
+      setTimeout(positionFullscreenCoachTip, 280);
+      if (fsHintTimer) clearTimeout(fsHintTimer);
+      fsHintTimer = setTimeout(hideFullscreenCoachTip, 6500);
+    }
+    if (fsCoachTipEl) {
+      fsCoachTipEl.addEventListener('click', (e) => {
+        if (e.target && e.target.classList.contains('fs-tip-close')) {
+          e.stopPropagation();
+          hideFullscreenCoachTip();
+          return;
+        }
+        hideFullscreenCoachTip();
+        const btnFs = document.getElementById('btnFullscreen');
+        if (btnFs) btnFs.click();
+      });
+    }
+    document.addEventListener('fullscreenchange', () => { if (getFullscreenElement()) hideFullscreenCoachTip(); });
+    document.addEventListener('webkitfullscreenchange', () => { if (getFullscreenElement()) hideFullscreenCoachTip(); });
+    window.addEventListener('resize', () => {
+      if (fsCoachTipEl && fsCoachTipEl.classList.contains('show')) {
+        if (window.innerWidth < window.innerHeight) hideFullscreenCoachTip();
+        else positionFullscreenCoachTip();
+      } else if (fsHintPending && window.innerWidth >= window.innerHeight) {
+        setTimeout(showFullscreenCoachTip, 220);
+      }
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        if (fsHintPending && window.innerWidth >= window.innerHeight) showFullscreenCoachTip();
+        else if (fsCoachTipEl && fsCoachTipEl.classList.contains('show')) positionFullscreenCoachTip();
+      }, 320);
+    });
     function closeSongSelectGate() {
       if (!songSelectGateEl) return;
       songSelectGateEl.classList.add('hidden');
       document.body.classList.remove('login-screen-active');
+      if (state && state.tracks && state.tracks.length > 0 && !getFullscreenElement()) {
+        setTimeout(showFullscreenCoachTip, 350);
+      }
     }
 
     function setGdriveStatus(msg, isError = false) {
@@ -5515,7 +5653,7 @@
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
 
-    /* === Stage Chord Viewer (Beta 13 — Auto-Match + Original Image + Offline Cache) === */
+    /* === Stage Chord Viewer (Beta 14 — Auto-Match + Original Image + Offline Cache) === */
     const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
     const CHORD_INDEX_KEY = 'hc_live_chords_index_v1';
     const CHORD_PREFS_KEY = 'hc_live_chord_prefs_v2';
