@@ -1692,7 +1692,7 @@
       box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
     }
   
-    /* === HC Live Stage Chord Viewer (Beta 20 — Compact Auto-Match, Original Image) === */
+    /* === HC Live Stage Chord Viewer (Beta 21 — Compact Auto-Match, Original Image) === */
     :root {
       --chord-split-w: min(46vw, 560px);
       --chord-split-h: 50dvh;
@@ -2301,7 +2301,7 @@
     }
 
     
-    /* === QA POLISH PASS (Beta 20 — Complete Obsidian & Champagne Gold) === */
+    /* === QA POLISH PASS (Beta 21 — Complete Obsidian & Champagne Gold) === */
     /* 1. Primary & Lobby Play Buttons (override .btn !important) */
     .btn.primary,
     .btn.primary.lobby-play-btn,
@@ -2463,7 +2463,117 @@
 
     /* === END THEME: OBSIDIAN & CHAMPAGNE GOLD === */
 
-  </style>
+  
+    /* Hollow Glowing-Gold Spotlight Coach-Mark Tour (matched to dragon v0.7) */
+    body.hc-coach-lock {
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+    body.hc-coach-lock .scroll-root {
+      overflow: hidden !important;
+      touch-action: none !important;
+    }
+    .hc-coach-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      display: none;
+      pointer-events: auto;
+      touch-action: none;
+    }
+    .hc-coach-layer.active { display: block; }
+    .hc-coach-ring {
+      position: fixed;
+      border-radius: 10px;
+      pointer-events: none;
+      background: transparent;
+      transition: top 0.26s ease, left 0.26s ease, width 0.26s ease, height 0.26s ease, border-radius 0.26s ease;
+      box-shadow: 0 0 0 9999px rgba(6, 6, 8, 0.62), 0 0 18px rgba(253, 224, 71, 0.36);
+    }
+    .hc-coach-ring svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .hc-coach-ring-base {
+      fill: none;
+      stroke: rgba(253, 224, 71, 0.28);
+      stroke-width: 2;
+    }
+    .hc-coach-ring-glow {
+      fill: none;
+      stroke: #fde047;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-dasharray: 28 72;
+      filter: drop-shadow(0 0 5px #fde047) drop-shadow(0 0 10px rgba(250, 204, 21, 0.85));
+      animation: hcCoachRun 1.9s linear infinite;
+    }
+    @keyframes hcCoachRun {
+      from { stroke-dashoffset: 100; }
+      to { stroke-dashoffset: 0; }
+    }
+    .hc-coach-tip {
+      position: fixed;
+      width: max-content; min-width: 196px; max-width: min(86vw, 270px);
+      padding: 11px 14px;
+      border-radius: 13px;
+      background: rgba(20, 20, 25, 0.97);
+      border: 1px solid rgba(253, 224, 71, 0.58);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 18px rgba(250, 204, 21, 0.18);
+      color: #f5f2eb;
+      transition: top 0.26s ease, left 0.26s ease;
+      z-index: 262;
+    }
+    .hc-coach-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .hc-coach-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: #fde047;
+    }
+    .hc-coach-step {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #9e9a90;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hc-coach-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .hc-coach-skip {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cfcbc0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hc-coach-next {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: 1px solid #fde047;
+      background: linear-gradient(180deg, #fde047, #eab308);
+      color: #16140c;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+</style>
 </head>
 <body>
   <div id="portraitBlocker" role="status" aria-live="polite">
@@ -2503,7 +2613,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 20</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 21</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2550,6 +2660,23 @@
   <input type="file" id="bundleInput" accept=".hclive,application/octet-stream" style="display:none;" />
 
   <div id="fsCoachTip" role="tooltip" aria-live="polite"><span class="fs-tip-arrow"></span><span>⛶ แตะตรงนี้เพื่อขยายเต็มจอ</span><span class="fs-tip-close" aria-label="ปิดคำแนะนำ">✕</span></div>
+  
+  <div class="hc-coach-layer" id="hcCoachLayer" aria-live="polite">
+    <div class="hc-coach-ring" id="hcCoachRing">
+      <svg aria-hidden="true">
+        <rect class="hc-coach-ring-base" id="hcCoachRectBase" x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="9" ry="9" pathLength="100"></rect>
+        <rect class="hc-coach-ring-glow" id="hcCoachRectGlow" x="1" y="1" width="calc(100% - 2px)" height="calc(100% - 2px)" rx="9" ry="9" pathLength="100"></rect>
+      </svg>
+    </div>
+    <div class="hc-coach-tip" id="hcCoachTip">
+      <div class="hc-coach-top">
+        <span class="hc-coach-title" id="hcCoachTitle">กดเพื่อขยายเต็มจอ</span>
+      </div>
+      <div class="hc-coach-actions">
+        <button class="hc-coach-next" id="hcCoachNext" type="button">เข้าใจแล้ว</button>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast"></div>
 
   <div class="modal-backdrop" id="trackModal">
@@ -2601,7 +2728,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 20</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 21</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -5309,8 +5436,8 @@
       if (!songSelectGateEl) return;
       songSelectGateEl.classList.add('hidden');
       document.body.classList.remove('login-screen-active');
-      if (state && state.tracks && state.tracks.length > 0 && !getFullscreenElement()) {
-        setTimeout(showFullscreenCoachTip, 350);
+      if (typeof maybeStartHcCoach === 'function') {
+        setTimeout(() => maybeStartHcCoach(), 320);
       }
     }
 
@@ -5613,16 +5740,25 @@
       }
     })();
 
+    function canonicalSongKey(str) {
+      const k = normalizeChordText(str);
+      const ALIASES = {
+        'itsgone': 'itsgonnabeok',
+        'itsgonnabeok': 'itsgonnabeok'
+      };
+      return ALIASES[k] || k;
+    }
+
     function findDragonFolderByQuery(songName) {
-      const target = normalizeChordText(songName);
+      const target = canonicalSongKey(songName);
       if (!target || !Array.isArray(gdriveDragonFolders)) return null;
       let hit = gdriveDragonFolders.find(f =>
-        normalizeChordText(f.cleanTitle || f.rawTitle || f.name) === target ||
-        normalizeChordText(f.rawTitle || f.name) === target
+        canonicalSongKey(f.cleanName || f.cleanTitle || f.rawTitle || f.name) === target ||
+        canonicalSongKey(f.rawTitle || f.name) === target
       );
       if (hit) return hit;
       const candidates = gdriveDragonFolders
-        .map(f => ({ f, n: normalizeChordText(f.cleanTitle || f.rawTitle || f.name) }))
+        .map(f => ({ f, n: canonicalSongKey(f.cleanName || f.cleanTitle || f.rawTitle || f.name) }))
         .filter(x => x.n && (target.includes(x.n) || x.n.includes(target)))
         .sort((a, b) => b.n.length - a.n.length);
       return candidates.length ? candidates[0].f : null;
@@ -5642,7 +5778,7 @@
 
       const folder = findDragonFolderByQuery(reqSong);
       if (folder) {
-        setGdriveStatus(`กำลังเปิดเพลง “${folder.cleanTitle || folder.rawTitle}” จาก dragon...`);
+        setGdriveStatus(`กำลังเปิดเพลง “${folder.cleanName || folder.rawTitle}” จาก dragon...`);
         const safeBtn = document.createElement('button'); safeBtn.dataset.label = 'เล่น';
         Promise.resolve(importSongFolderFromDragon(folder, safeBtn)).finally(() => {
           document.body.classList.remove('deeplink-loading');
@@ -5740,7 +5876,7 @@
               setGdriveButtonsDisabled(false);
               closeSongSelectGate();
               scheduleAutoFitToFullSong();
-              setTimeout(() => { if (!gdriveBusy) setGdriveProgress(null, 0); }, 450);
+              setTimeout(() => { if (!gdriveBusy) { setGdriveProgress(null, 0); setGdriveStatus(""); } }, 450);
               return;
             }
           }
@@ -6222,7 +6358,7 @@
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
 
-    /* === Stage Chord Viewer (Beta 20 — Auto-Match + Original Image + Offline Cache) === */
+    /* === Stage Chord Viewer (Beta 21 — Auto-Match + Original Image + Offline Cache) === */
     const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
     const CHORD_INDEX_KEY = 'hc_live_chords_index_v1';
     const CHORD_PREFS_KEY = 'hc_live_chord_prefs_v2';
@@ -6288,7 +6424,8 @@
         .replace(/\s*\(ซ้ำ\)\s*/g, '')
         .toLowerCase()
         .replace(/[\s\-_.'’"“”!?.,:;()\[\]]+/g, '')
-        .trim();
+        .trim()
+        .replace(/^itsgone$/, 'itsgonnabeok');
     }
     function getActiveSongName() {
       try {
@@ -6529,6 +6666,136 @@
     });
     applyChordPrefs();
     loadCachedChordIndex();
+  </script>
+
+  <script>
+    (function initHcLiveCoach() {
+      const layer = document.getElementById('hcCoachLayer');
+      const ring = document.getElementById('hcCoachRing');
+      const rectBase = document.getElementById('hcCoachRectBase');
+      const rectGlow = document.getElementById('hcCoachRectGlow');
+      const tip = document.getElementById('hcCoachTip');
+      const titleEl = document.getElementById('hcCoachTitle');
+      const nextBtn = document.getElementById('hcCoachNext');
+      if (!layer || !ring || !tip) return;
+
+      const COACH_KEY = 'hc_live_coach_fs_seen_v1';
+      let pendingLandscape = false;
+
+      function isFullscreenActive() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+
+      function preventScroll(e) {
+        if (!layer.classList.contains('active')) return;
+        if (e.target && e.target.closest && e.target.closest('.hc-coach-tip')) return;
+        e.preventDefault();
+      }
+
+      function positionRing() {
+        const target = document.getElementById('btnFullscreen');
+        if (!target) { finishCoach(); return; }
+
+        const tb = target.closest('.transport-bar');
+        if (tb && tb.scrollWidth > tb.clientWidth) {
+          const tbRect = tb.getBoundingClientRect();
+          const tRect = target.getBoundingClientRect();
+          if (tRect.left < tbRect.left + 12 || tRect.right > tbRect.right - 12) {
+            const desiredLeft = target.offsetLeft - (tb.clientWidth / 2) + (target.offsetWidth / 2);
+            tb.scrollLeft = Math.max(0, desiredLeft);
+          }
+        }
+
+        const r = target.getBoundingClientRect();
+        const pad = 5;
+        const top = Math.max(2, r.top - pad);
+        const left = Math.max(2, r.left - pad);
+        const w = Math.min(window.innerWidth - left - 2, r.width + pad * 2);
+        const h = r.height + pad * 2;
+        const rad = 10;
+
+        ring.style.top = top + 'px';
+        ring.style.left = left + 'px';
+        ring.style.width = w + 'px';
+        ring.style.height = h + 'px';
+        ring.style.borderRadius = rad + 'px';
+        if (rectBase && rectGlow) {
+          rectBase.setAttribute('rx', rad - 1);
+          rectBase.setAttribute('ry', rad - 1);
+          rectGlow.setAttribute('rx', rad - 1);
+          rectGlow.setAttribute('ry', rad - 1);
+        }
+
+        const tipW = tip.offsetWidth || 220;
+        const tipH = tip.offsetHeight || 84;
+        const centerX = left + w / 2;
+        const tipLeft = Math.max(10, Math.min(window.innerWidth - tipW - 10, centerX - tipW / 2));
+        let tipTop = top + h + 14;
+        if (tipTop + tipH > window.innerHeight - 10) {
+          tipTop = Math.max(10, top - tipH - 14);
+        }
+        tip.style.left = tipLeft + 'px';
+        tip.style.top = tipTop + 'px';
+      }
+
+      function startHcCoach(force, ignorePortrait) {
+        if (!force) {
+          try { if (localStorage.getItem(COACH_KEY) === '1') return; } catch {}
+        }
+        if (isFullscreenActive()) return;
+        const gate = document.getElementById('songSelectGate');
+        if (!ignorePortrait && gate && !gate.classList.contains('hidden')) return;
+        if (!ignorePortrait && window.innerWidth < window.innerHeight) {
+          pendingLandscape = true;
+          return;
+        }
+        pendingLandscape = false;
+        if (titleEl) titleEl.textContent = 'กดเพื่อขยายเต็มจอ';
+        if (nextBtn) nextBtn.textContent = 'เข้าใจแล้ว';
+        layer.classList.add('active');
+        document.body.classList.add('hc-coach-lock');
+        document.addEventListener('wheel', preventScroll, { passive: false });
+        document.addEventListener('touchmove', preventScroll, { passive: false });
+        requestAnimationFrame(positionRing);
+      }
+
+      function finishCoach() {
+        pendingLandscape = false;
+        layer.classList.remove('active');
+        document.body.classList.remove('hc-coach-lock');
+        document.removeEventListener('wheel', preventScroll);
+        document.removeEventListener('touchmove', preventScroll);
+        try { localStorage.setItem(COACH_KEY, '1'); } catch {}
+      }
+
+      window.startHcCoach = startHcCoach;
+      window.maybeStartHcCoach = () => startHcCoach(false, false);
+
+      if (nextBtn) nextBtn.addEventListener('click', finishCoach);
+      layer.addEventListener('click', (e) => {
+        if (e.target !== layer) return;
+        const btnFs = document.getElementById('btnFullscreen');
+        if (btnFs) {
+          const r = btnFs.getBoundingClientRect();
+          if (e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8) {
+            finishCoach();
+            try { btnFs.click(); } catch {}
+            return;
+          }
+        }
+        finishCoach();
+      });
+      window.addEventListener('resize', () => {
+        if (layer.classList.contains('active')) {
+          positionRing();
+        } else if (pendingLandscape && window.innerWidth >= window.innerHeight) {
+          setTimeout(() => startHcCoach(false, false), 180);
+        }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        if (isFullscreenActive() && layer.classList.contains('active')) finishCoach();
+      });
+    })();
   </script>
 </body>
 </html>
