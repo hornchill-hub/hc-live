@@ -19,7 +19,7 @@
       --header-w: 164px;
       --ruler-h: 28px;
       --marker-h: 24px;
-      --track-h: 70px;
+      --track-h: 50px;
       --safe-left: env(safe-area-inset-left, 0px);
     }
 
@@ -235,69 +235,6 @@
       display: none !important;
     }
 
-    #app.tracks-compact {
-      --track-h: 50px;
-    }
-    #app.tracks-compact .track-header {
-      padding: 4px 8px;
-      justify-content: center;
-      gap: 3px;
-    }
-    #app.tracks-compact .track-top {
-      align-items: center;
-      gap: 4px;
-      min-height: 18px;
-    }
-    #app.tracks-compact .track-name {
-      font-size: 11px;
-      line-height: 1.15;
-      padding: 0;
-    }
-    #app.tracks-compact .track-edit-btn {
-      width: 20px;
-      height: 18px;
-      font-size: 10px;
-      border-radius: 4px;
-    }
-    #app.tracks-compact .track-bottom {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      min-height: 18px;
-    }
-    #app.tracks-compact .track-bottom .mini-btn {
-      width: 24px;
-      height: 18px;
-      font-size: 9.5px;
-      border-radius: 4px;
-    }
-    #app.tracks-compact .track-vol-readout {
-      font-size: 9.5px;
-      padding: 1px 5px;
-      min-width: 32px;
-      line-height: 1.2;
-      border-radius: 4px;
-    }
-    #app.tracks-compact .clip {
-      top: 4px;
-      height: calc(var(--track-h) - 8px);
-      display: flex;
-      align-items: center;
-    }
-    #app.tracks-compact .clip-label {
-      font-size: 10.5px;
-      padding: 2px 7px;
-      margin-left: 4px;
-      border-radius: 4px;
-      background: rgba(8, 12, 20, 0.56);
-      line-height: 1.2;
-      max-width: calc(100% - 8px);
-    }
-    #app.tracks-compact .mini-btn#btnCompactTracks {
-      color: var(--warn);
-      border-color: var(--warn);
-    }
-
     .timeline-head {
       position: relative;
       flex: 1;
@@ -362,11 +299,11 @@
       max-width: var(--header-w);
       background: var(--bg-panel);
       border-right: 1px solid var(--border);
-      padding: 7px 9px 7px 8px;
+      padding: 4px 8px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 6px;
+      gap: 3px;
       border-left: 4px solid var(--accent);
       overflow: hidden;
       cursor: default;
@@ -378,14 +315,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
+      min-height: 18px;
       min-width: 0;
     }
 
     .track-name {
-      font-size: 12.5px;
+      font-size: 11px;
       font-weight: 700;
-      line-height: 1.2;
+      line-height: 1.15;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -394,13 +332,13 @@
     }
 
     .mini-btn {
-      width: 28px;
-      height: 24px;
-      border-radius: 6px;
+      width: 24px;
+      height: 18px;
+      border-radius: 4px;
       border: 1px solid var(--border);
       background: #272c35;
       color: var(--text);
-      font-size: 11px;
+      font-size: 9.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -416,7 +354,8 @@
     .track-bottom {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      min-height: 18px;
       min-width: 0;
     }
     .track-lane {
@@ -430,13 +369,15 @@
 
     .clip {
       position: absolute;
-      top: 6px;
-      height: calc(var(--track-h) - 12px);
+      top: 4px;
+      height: calc(var(--track-h) - 8px);
       border-radius: 6px;
       overflow: hidden;
       border: 1px solid rgba(255,255,255,0.28);
       cursor: grab;
       touch-action: none;
+      display: flex;
+      align-items: center;
     }
     .clip.locked {
       border-color: var(--warn);
@@ -447,9 +388,14 @@
     .clip-label {
       position: relative;
       z-index: 2;
-      padding: 2px 6px;
-      font-size: 11px;
+      padding: 2px 7px;
+      margin-left: 4px;
+      border-radius: 4px;
+      background: rgba(8, 12, 20, 0.56);
+      font-size: 10.5px;
       font-weight: 700;
+      line-height: 1.2;
+      max-width: calc(100% - 8px);
       color: #fff;
       text-shadow: 0 1px 2px rgba(0,0,0,0.8);
       pointer-events: none;
@@ -1222,8 +1168,10 @@
     }
 
     .corner-box {
-      background: linear-gradient(180deg, #1a2030, #121722);
-      border-right: 1px solid rgba(72, 96, 138, 0.42);
+      background-color: #121722;
+      background: linear-gradient(180deg, #1a2030 0%, #121722 100%);
+      border-right: 1px solid rgba(72, 96, 138, 0.55);
+      z-index: 45;
       gap: 6px;
       padding: 0 8px !important;
       transform: translateZ(0);
@@ -1244,9 +1192,11 @@
     }
 
     .track-header {
-      background: linear-gradient(90deg, rgba(24, 30, 44, 0.95), rgba(16, 20, 30, 0.98));
-      border-right: 1px solid rgba(68, 88, 128, 0.42);
-      box-shadow: inset 4px 0 12px -6px var(--accent);
+      background-color: #121722;
+      background: linear-gradient(90deg, #181e2c 0%, #10141e 100%);
+      border-right: 1px solid rgba(68, 88, 128, 0.55);
+      box-shadow: inset 4px 0 12px -6px var(--accent), 4px 0 10px rgba(0, 0, 0, 0.45);
+      z-index: 35;
       transform: translateZ(0);
       -webkit-transform: translateZ(0);
       backface-visibility: hidden;
@@ -1325,15 +1275,16 @@
 
     .track-vol-readout {
       margin-left: auto;
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 700;
+      line-height: 1.2;
       font-variant-numeric: tabular-nums;
       color: #94a3b8;
       background: rgba(30, 41, 59, 0.55);
       border: 1px solid rgba(100, 116, 139, 0.28);
-      border-radius: 5px;
-      padding: 2px 6px;
-      min-width: 38px;
+      border-radius: 4px;
+      padding: 1px 5px;
+      min-width: 32px;
       text-align: center;
       pointer-events: none;
     }
@@ -1343,13 +1294,13 @@
       border-color: rgba(255, 118, 77, 0.4);
     }
     .track-edit-btn {
-      width: 24px;
-      height: 22px;
-      border-radius: 6px;
+      width: 20px;
+      height: 18px;
+      border-radius: 4px;
       border: 1px solid rgba(110, 135, 180, 0.3);
       background: rgba(30, 37, 52, 0.78);
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -1472,6 +1423,38 @@
       border: 1px solid rgba(255, 118, 77, 0.45);
       color: #ffb899;
       vertical-align: middle;
+    }
+    .gdrive-cached-pill {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #6ee7b7;
+      vertical-align: middle;
+    }
+    .lobby-row-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .lobby-reload-btn {
+      width: 32px;
+      height: 34px;
+      padding: 0;
+      border-radius: 9px;
+      font-size: 13px;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(100, 116, 139, 0.4);
+      color: #94a3b8;
+    }
+    .lobby-reload-btn:active {
+      border-color: #24d2ff;
+      color: #e0f2fe;
     }
     #gdriveProgressWrap {
       display: none;
@@ -1765,7 +1748,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test6</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test7</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -1791,7 +1774,6 @@
       <div class="scroll-root" id="scrollRoot">
         <div class="top-sticky-row">
           <div class="corner-box" id="cornerBox">
-            <button class="mini-btn" id="btnCompactTracks" title="พับ/ขยายความสูงแทร็ก">▾</button>
             <button class="btn" id="btnMarker" title="เพิ่ม Marker ที่หัวบาร์ปัจจุบัน">+ Marker</button>
           </div>
           <div class="timeline-head" id="timelineHead">
@@ -1863,7 +1845,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test6</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test7</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -1972,7 +1954,6 @@
       isPlaying: false,
       lockAll: false,
       headersHidden: true,
-      tracksCompact: false,
       headerWidth: 164,
       tracks: [],
       markers: [],
@@ -2419,7 +2400,6 @@
         playheadSec: state.playheadSec,
         lockAll: state.lockAll,
         headersHidden: state.headersHidden,
-        tracksCompact: state.tracksCompact,
         headerWidth: state.headerWidth,
         lastSavedProjectId: state.lastSavedProjectId,
         markers: state.markers,
@@ -2856,8 +2836,8 @@
       const bpmHit = autoDetectAndApplyBpm();
       persistSnapshot();
       renderAll();
-      fitToFullSong();
       if (ok > 0 && typeof closeSongSelectGate === 'function') closeSongSelectGate();
+      if (ok > 0) scheduleAutoFitToFullSong();
       if (bpmHit) {
         showToast(`Imported ${ok}/${files.length} • Auto BPM: ${bpmHit.bpm} (${bpmHit.source})`);
       } else {
@@ -3429,7 +3409,7 @@
           const dpr = Math.min(window.devicePixelRatio || 1, 3);
           const maxBackingW = 4096;
           // Batch layout reads first, then canvas draws (zero layout thrashing; safe fallback if 0 during transition)
-          const fallbackH = state.tracksCompact ? 38 : 66;
+          const fallbackH = 42;
           const dims = waveQueue.map(item => ({
             ...item,
             w: Math.max(1, item.clip.clientWidth || Math.round((item.track.durationSec || 1) * state.pxPerSec)),
@@ -3498,12 +3478,6 @@
       const effectiveW = getEffectiveHeaderWidth();
       document.documentElement.style.setProperty('--header-w', effectiveW + 'px');
       appEl.classList.toggle('headers-hidden', state.headersHidden);
-      appEl.classList.toggle('tracks-compact', !!state.tracksCompact);
-      const compactBtn = document.getElementById('btnCompactTracks');
-      if (compactBtn) {
-        compactBtn.textContent = state.tracksCompact ? '▸' : '▾';
-        compactBtn.title = state.tracksCompact ? 'ขยายแทร็กกลับปกติ' : 'พับเก็บแทร็กให้เล็กลง';
-      }
       document.getElementById('btnLockAll').textContent = state.lockAll ? '🔒' : '🔓';
       document.getElementById('btnLockAll').classList.toggle('active', state.lockAll);
       const tracksTopBtn = document.getElementById('btnTracksTop');
@@ -3698,6 +3672,7 @@
       else play();
     });
     document.getElementById('btnStop').addEventListener('click', stop);
+    let pendingAutoFitAfterLoad = false;
     function fitToFullSong() {
       if (!state.tracks.length) return;
       const maxEnd = Math.max(1, ...state.tracks.map(t => (t.startSec || 0) + (t.durationSec || 0)));
@@ -3708,6 +3683,20 @@
       persistSnapshot();
       renderAll();
       scrollRoot.scrollLeft = 0;
+    }
+
+    function scheduleAutoFitToFullSong() {
+      if (!state.tracks.length) return;
+      pendingAutoFitAfterLoad = true;
+      const runFit = () => {
+        if (!state.tracks.length) { pendingAutoFitAfterLoad = false; return; }
+        const isPortraitPhone = window.innerWidth < 768 && window.innerHeight > window.innerWidth;
+        if (isPortraitPhone || scrollRoot.clientWidth < 120) return;
+        pendingAutoFitAfterLoad = false;
+        fitToFullSong();
+      };
+      requestAnimationFrame(() => requestAnimationFrame(runFit));
+      setTimeout(() => { if (pendingAutoFitAfterLoad) runFit(); }, 280);
     }
 
     document.getElementById('btnFit').addEventListener('click', () => {
@@ -3743,16 +3732,6 @@
       renderAll();
     };
     document.getElementById('cornerBox').addEventListener('click', toggleHeaders);
-    const compactBtnEl = document.getElementById('btnCompactTracks');
-    if (compactBtnEl) {
-      compactBtnEl.addEventListener('click', (e) => {
-        e.stopPropagation();
-        state.tracksCompact = !state.tracksCompact;
-        persistSnapshot();
-        renderAll();
-        showToast(state.tracksCompact ? 'พับเก็บแทร็ก (มุมมองภาพรวม)' : 'ขยายแทร็กปกติ');
-      });
-    }
     document.getElementById('btnTracksTop').addEventListener('click', toggleHeaders);
 
     const toggleLockAll = () => {
@@ -3962,7 +3941,7 @@
       addMarkerAtBar(name, selectedMarkerColor, pendingMarkerTimeSec);
     });
 
-    async function writeProjectEntry(id, name, overwriteExisting = false) {
+    async function writeProjectEntry(id, name, overwriteExisting = false, extraMeta = null) {
       const snap = serializeState();
       snap.lastSavedProjectId = id;
       for (let i = 0; i < snap.tracks.length; i++) {
@@ -3993,7 +3972,13 @@
           }
         }
       }
-      const entry = { id, name, savedAt: new Date().toISOString(), snapshot: snap };
+      const entry = {
+        id,
+        name,
+        savedAt: new Date().toISOString(),
+        snapshot: snap,
+        ...(extraMeta && extraMeta.driveFolderId ? { driveFolderId: extraMeta.driveFolderId } : {})
+      };
       await idbPutProject(entry);
       const index = readProjectsIndex();
       const existingIdx = index.findIndex(p => p.id === id);
@@ -4007,7 +3992,9 @@
       await cleanupOrphanBuffers();
       requestPersistentStorage();
       document.getElementById('saveProjectModal').classList.remove('open');
-      showToast(overwriteExisting ? `เซฟทับ "${name}" แล้ว` : `บันทึกใหม่ "${name}" แล้ว`);
+      if (!(extraMeta && extraMeta.silentToast)) {
+        showToast(overwriteExisting ? `เซฟทับ "${name}" แล้ว` : `บันทึกใหม่ "${name}" แล้ว`);
+      }
     }
 
     document.getElementById('btnSaveProject').addEventListener('click', () => {
@@ -4061,7 +4048,6 @@
       state.playheadSec = snap.playheadSec || 0;
       state.lockAll = !!snap.lockAll;
       state.headersHidden = !!snap.headersHidden;
-      state.tracksCompact = !!snap.tracksCompact;
       state.headerWidth = snap.headerWidth || 164;
       state.lastSavedProjectId = entry.id || snap.lastSavedProjectId || null;
       state.markers = Array.isArray(snap.markers) ? snap.markers : [];
@@ -4084,6 +4070,7 @@
       persistSnapshot();
       renderAll();
       document.getElementById('projectsModal').classList.remove('open');
+      scheduleAutoFitToFullSong();
       showToast(`Opened: ${entry.name}`);
     }
 
@@ -4381,7 +4368,14 @@
       }
       clearTimeout(orientSettleTimer);
       orientSettleTimer = setTimeout(() => {
-        requestAnimationFrame(() => updateLayoutOnly());
+        requestAnimationFrame(() => {
+          if (pendingAutoFitAfterLoad && state.tracks.length) {
+            pendingAutoFitAfterLoad = false;
+            fitToFullSong();
+          } else {
+            updateLayoutOnly();
+          }
+        });
       }, state.isPlaying ? 220 : 100);
     }
 
@@ -4590,7 +4584,9 @@
       const prefix = statusPrefix || `กำลังดาวน์โหลด "${fileObj.name}"`;
       const fileIndex = Number(opts && opts.fileIndex != null ? opts.fileIndex : 0);
       const totalFiles = Math.max(1, Number(opts && opts.totalFiles != null ? opts.totalFiles : 1));
+      const onProgress = (opts && typeof opts.onProgress === 'function') ? opts.onProgress : null;
       const updateOverallUi = (fileFrac) => {
+        if (onProgress) return;
         const clamped = Math.max(0, Math.min(1, fileFrac));
         const overall = (fileIndex + clamped) / totalFiles;
         const overallPct = Math.min(99, Math.round(overall * 100));
@@ -4598,26 +4594,30 @@
         if (btnLoad) btnLoad.textContent = `${overallPct}%`;
       };
       if (!dl.body || !dl.body.getReader) {
-        updateOverallUi(0.05);
-        setGdriveStatus(`${prefix}...`);
+        if (onProgress) onProgress(0, total);
+        else { updateOverallUi(0.05); setGdriveStatus(`${prefix}...`); }
         const ab = await dl.arrayBuffer();
-        updateOverallUi(1);
+        if (onProgress) onProgress(ab.byteLength, Math.max(total, ab.byteLength));
+        else updateOverallUi(1);
         return ab;
       }
       const reader = dl.body.getReader();
       const chunks = [];
       let received = 0;
       let lastUiAt = 0;
-      updateOverallUi(0);
+      if (onProgress) onProgress(0, total);
+      else updateOverallUi(0);
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
         chunks.push(value);
         received += value.byteLength;
         const now = performance.now();
-        if (now - lastUiAt >= 80) {
+        if (now - lastUiAt > 110) {
           lastUiAt = now;
-          if (total > 0) {
+          if (onProgress) {
+            onProgress(received, total);
+          } else if (total > 0) {
             const fileFrac = Math.min(0.99, received / total);
             const filePct = Math.min(99, Math.round(fileFrac * 100));
             updateOverallUi(fileFrac);
@@ -4635,8 +4635,28 @@
         offset += ch.byteLength;
       }
       chunks.length = 0;
-      updateOverallUi(1);
+      if (onProgress) onProgress(received, Math.max(total, received));
+      else updateOverallUi(1);
       return out.buffer;
+    }
+
+    function findCachedDragonProject(folder) {
+      if (!folder) return null;
+      const index = readProjectsIndex();
+      const byId = index.find(p => p && p.driveFolderId === folder.id && p.snapshot && Array.isArray(p.snapshot.tracks) && p.snapshot.tracks.length > 0);
+      if (byId) return byId;
+      return index.find(p => p && p.name === folder.cleanName && p.snapshot && Array.isArray(p.snapshot.tracks) && p.snapshot.tracks.length > 0) || null;
+    }
+
+    async function hasValidCachedBuffers(entry) {
+      if (!entry || !entry.snapshot || !Array.isArray(entry.snapshot.tracks) || !entry.snapshot.tracks.length) return false;
+      for (const t of entry.snapshot.tracks) {
+        const key = t.projectBufferKey || t.bufferKey;
+        if (!key) return false;
+        const raw = await idbGetBuffer(key);
+        if (!raw || !raw.byteLength) return false;
+      }
+      return true;
     }
 
     function renderDragonFolderList(filterText = '') {
@@ -4678,16 +4698,30 @@
           filtered.forEach((folder) => {
             const lRow = document.createElement('div');
             lRow.className = 'lobby-song-row';
+            const cachedEntry = findCachedDragonProject(folder);
             const bpmBadge = folder.bpm ? `<span class="gdrive-bpm-pill">${folder.bpm} BPM</span>` : '';
+            const cachedBadge = cachedEntry ? `<span class="gdrive-cached-pill">⚡ ในเครื่อง</span>` : '';
             const trackCountBadge = folder.trackCount ? `<span style="color:#64748b;">• ${folder.trackCount} แทร็ก</span>` : '';
-            lRow.innerHTML = `<div class="lobby-song-meta"><div class="lobby-song-name">${escapeHtml(folder.rawTitle)}</div><div class="lobby-song-sub"><span>${escapeHtml(folder.cleanName)}</span>${bpmBadge}${trackCountBadge}</div></div>`;
+            lRow.innerHTML = `<div class="lobby-song-meta"><div class="lobby-song-name">${escapeHtml(folder.rawTitle)}</div><div class="lobby-song-sub"><span>${escapeHtml(folder.cleanName)}</span>${bpmBadge}${cachedBadge}${trackCountBadge}</div></div>`;
+            const actWrap = document.createElement('div');
+            actWrap.className = 'lobby-row-actions';
             const btnPlay = document.createElement('button');
             btnPlay.type = 'button';
             btnPlay.className = 'btn primary lobby-play-btn';
             btnPlay.dataset.label = 'เล่น';
             btnPlay.textContent = 'เล่น';
             btnPlay.addEventListener('click', () => importSongFolderFromDragon(folder, btnPlay));
-            lRow.appendChild(btnPlay);
+            if (cachedEntry) {
+              const btnReload = document.createElement('button');
+              btnReload.type = 'button';
+              btnReload.className = 'btn lobby-reload-btn';
+              btnReload.title = 'โหลดไฟล์เสียงใหม่จาก Google Drive';
+              btnReload.textContent = '↻';
+              btnReload.addEventListener('click', () => importSongFolderFromDragon(folder, btnPlay, { forceRefresh: true }));
+              actWrap.appendChild(btnReload);
+            }
+            actWrap.appendChild(btnPlay);
+            lRow.appendChild(actWrap);
             lobbySongListEl.appendChild(lRow);
           });
         }
@@ -4738,7 +4772,7 @@
       return rawFiles;
     }
 
-    async function importSongFolderFromDragon(folder, btnImport) {
+    async function importSongFolderFromDragon(folder, btnImport, opts = {}) {
       if (gdriveBusy) return;
       gdriveBusy = true;
       const myEpoch = ++activeLoadEpoch;
@@ -4746,10 +4780,36 @@
       try { ensureAudioContext(); } catch {}
       setGdriveButtonsDisabled(true, btnImport);
       try {
+        // Smart Instant Cache: open immediately from IndexedDB if already downloaded
+        if (!(opts && opts.forceRefresh)) {
+          const cached = findCachedDragonProject(folder);
+          if (cached) {
+            setGdriveProgress(35, 100);
+            setGdriveStatus(`⚡ กำลังเปิด "${folder.cleanName}" จากแคชในเครื่อง...`);
+            if (btnImport) btnImport.textContent = '⚡';
+            const okBuffers = await hasValidCachedBuffers(cached);
+            if (myEpoch !== activeLoadEpoch) return;
+            if (okBuffers) {
+              setGdriveProgress(85, 100);
+              await loadSavedProject(cached);
+              if (myEpoch !== activeLoadEpoch) return;
+              setGdriveProgress(1, 1);
+              setGdriveStatus(`⚡ เปิด "${folder.cleanName}" จากแคชในเครื่องเรียบร้อย`);
+              showToast(`⚡ เปิด "${folder.cleanName}" ทันทีจากเครื่อง!`);
+              gdriveBusy = false;
+              setGdriveButtonsDisabled(false);
+              closeSongSelectGate();
+              scheduleAutoFitToFullSong();
+              setTimeout(() => { if (!gdriveBusy) setGdriveProgress(null, 0); }, 450);
+              return;
+            }
+          }
+        }
         setGdriveProgress(5, 100);
         setGdriveStatus(`กำลังค้นหาไฟล์เสียงใน "${folder.rawTitle}"...`);
         let rawFiles = await listFolderChildrenFromDrive(folder.id);
         let audioFiles = [];
+        let loadedFromHcLiveSubfolder = false;
         const seenIds = new Set();
         const collectAudio = (list) => {
           list.forEach((f) => {
@@ -4760,11 +4820,25 @@
             }
           });
         };
-        collectAudio(rawFiles);
-        // If stems are inside a 1-level subfolder, scan subfolders automatically
+        // Priority 1: Prefer "For HC Live" subfolder inside the song folder (lighter converted stems)
+        const subFolders = rawFiles.filter(f => f && f.mimeType === 'application/vnd.google-apps.folder');
+        const hcLiveFolder = subFolders.find(sf => /for\s*hc\s*live/i.test(String(sf.name || '')));
+        if (hcLiveFolder) {
+          const hcFiles = await listFolderChildrenFromDrive(hcLiveFolder.id);
+          if (myEpoch !== activeLoadEpoch) return;
+          collectAudio(hcFiles);
+          if (audioFiles.length) {
+            loadedFromHcLiveSubfolder = true;
+          }
+        }
+        // Priority 2: Fallback to root song folder (original .wav stems) if "For HC Live" is missing/empty
         if (!audioFiles.length) {
-          const subFolders = rawFiles.filter(f => f && f.mimeType === 'application/vnd.google-apps.folder');
+          collectAudio(rawFiles);
+        }
+        // Priority 3: Fallback to any other 1-level subfolder if root has no audio
+        if (!audioFiles.length) {
           for (const sf of subFolders) {
+            if (hcLiveFolder && sf.id === hcLiveFolder.id) continue;
             if (myEpoch !== activeLoadEpoch) return;
             const subFiles = await listFolderChildrenFromDrive(sf.id);
             collectAudio(subFiles);
@@ -4793,43 +4867,96 @@
         renderAll();
 
         let loadedCount = 0;
+        let doneFiles = 0;
         const failedNames = [];
         let lastStemError = '';
-        for (let i = 0; i < audioFiles.length; i++) {
+        const CONCURRENCY = Math.min(3, audioFiles.length);
+        const prog = audioFiles.map(af => ({ received: 0, total: Number(af.size || 0), done: false }));
+        let lastAggUiAt = 0;
+        const updateParallelProgress = (force = false) => {
           if (myEpoch !== activeLoadEpoch) return;
-          const af = audioFiles[i];
-          const prefix = `(${i + 1}/${audioFiles.length}) โหลด "${af.name}"`;
-          let trackOk = false;
-          let tryAbuse = false;
-          for (let attempt = 1; attempt <= 3; attempt++) {
-            if (myEpoch !== activeLoadEpoch) return;
-            try {
-              setGdriveStatus(attempt === 1 ? `${prefix}... 0%` : `${prefix} (ลองใหม่ครั้งที่ ${attempt})...`);
-              const ab = await downloadGdriveFileWithProgress(af, btnImport, prefix, { acknowledgeAbuse: tryAbuse, fileIndex: i, totalFiles: audioFiles.length });
-              if (myEpoch !== activeLoadEpoch) return;
-              setGdriveStatus(`(${i + 1}/${audioFiles.length}) ถอดรหัสเสียง "${af.name}"...`);
-              const added = await decodeAndAddTrack(af.name, ab, i, { deferRender: true, expectedEpoch: myEpoch });
-              if (added) {
-                loadedCount++;
-                trackOk = true;
-              }
-              break;
-            } catch (stemErr) {
-              const errMsg = (stemErr && stemErr.message) ? stemErr.message : String(stemErr || 'Unknown error');
-              lastStemError = `${af.name}: ${errMsg}`;
-              console.warn(`Stem "${af.name}" attempt ${attempt} failed:`, stemErr);
-              if (/abuse/i.test(errMsg) && !tryAbuse) {
-                tryAbuse = true;
-              }
-              if (attempt < 3) {
-                await new Promise(r => setTimeout(r, attempt === 1 ? 500 : 1200));
-              }
+          const now = performance.now();
+          if (!force && now - lastAggUiAt < 100) return;
+          lastAggUiAt = now;
+          let sumRec = 0;
+          let sumTot = 0;
+          let fracSum = 0;
+          for (const p of prog) {
+            sumRec += p.received;
+            if (p.total > 0) {
+              sumTot += p.total;
+              fracSum += p.done ? 1 : Math.min(0.99, p.received / p.total);
+            } else {
+              fracSum += p.done ? 1 : (p.received > 0 ? 0.5 : 0);
             }
           }
-          if (!trackOk) {
-            failedNames.push(af.name);
+          const overall = sumTot > 0 ? Math.min(0.99, sumRec / sumTot) : Math.min(0.99, fracSum / audioFiles.length);
+          const pct = Math.max(5, Math.min(99, Math.round(overall * 100)));
+          setGdriveProgress(overall * 1000, 1000);
+          if (btnImport) btnImport.textContent = `${pct}%`;
+          const mbPart = sumTot > 0 ? ` (${fmtMb(sumRec)} / ${fmtMb(sumTot)} MB)` : (sumRec > 0 ? ` (${fmtMb(sumRec)} MB)` : '');
+          setGdriveStatus(`โหลดพร้อมกัน ${CONCURRENCY} แทร็ก • ${doneFiles}/${audioFiles.length} เสร็จ • ${pct}%${mbPart}`);
+        };
+
+        let nextIdx = 0;
+        let decodeChain = Promise.resolve();
+        const runWorker = async () => {
+          while (true) {
+            if (myEpoch !== activeLoadEpoch) return;
+            const i = nextIdx++;
+            if (i >= audioFiles.length) return;
+            const af = audioFiles[i];
+            let trackOk = false;
+            let tryAbuse = false;
+            for (let attempt = 1; attempt <= 3; attempt++) {
+              if (myEpoch !== activeLoadEpoch) return;
+              try {
+                prog[i].received = 0;
+                updateParallelProgress(attempt === 1);
+                const ab = await downloadGdriveFileWithProgress(af, btnImport, '', {
+                  acknowledgeAbuse: tryAbuse,
+                  fileIndex: i,
+                  totalFiles: audioFiles.length,
+                  onProgress: (rec, tot) => {
+                    prog[i].received = rec;
+                    if (tot > 0) prog[i].total = Math.max(prog[i].total, tot);
+                    updateParallelProgress(false);
+                  }
+                });
+                if (myEpoch !== activeLoadEpoch) return;
+                await (decodeChain = decodeChain.then(async () => {
+                  if (myEpoch !== activeLoadEpoch) return;
+                  const added = await decodeAndAddTrack(af.name, ab, i, { deferRender: true, expectedEpoch: myEpoch });
+                  if (added) {
+                    loadedCount++;
+                    trackOk = true;
+                  }
+                }));
+                prog[i].done = true;
+                doneFiles++;
+                updateParallelProgress(true);
+                break;
+              } catch (stemErr) {
+                const errMsg = (stemErr && stemErr.message) ? stemErr.message : String(stemErr || 'Unknown error');
+                lastStemError = `${af.name}: ${errMsg}`;
+                console.warn(`Stem "${af.name}" attempt ${attempt} failed:`, stemErr);
+                if (/abuse/i.test(errMsg) && !tryAbuse) {
+                  tryAbuse = true;
+                }
+                if (attempt < 3) {
+                  await new Promise(r => setTimeout(r, attempt === 1 ? 500 : 1200));
+                }
+              }
+            }
+            if (!trackOk) {
+              prog[i].done = true;
+              doneFiles++;
+              failedNames.push(af.name);
+              updateParallelProgress(true);
+            }
           }
-        }
+        };
+        await Promise.all(Array.from({ length: CONCURRENCY }, () => runWorker()));
 
         if (myEpoch !== activeLoadEpoch) return;
         if (loadedCount === 0) {
@@ -4839,12 +4966,12 @@
         sortAndPinGuideTracks();
         if (!folder.bpm) autoDetectAndApplyBpm();
         renderAll();
-        fitToFullSong();
 
-        const newProjId = 'proj_' + Date.now();
+        const prevCached = findCachedDragonProject(folder);
+        const saveProjId = prevCached ? prevCached.id : ('proj_' + Date.now());
         try {
-          await writeProjectEntry(newProjId, folder.cleanName, false);
-          state.lastSavedProjectId = newProjId;
+          await writeProjectEntry(saveProjId, folder.cleanName, !!prevCached, { driveFolderId: folder.id, silentToast: true });
+          state.lastSavedProjectId = saveProjId;
         } catch (saveErr) {
           console.warn('Auto-save project skipped (storage quota):', saveErr);
         }
@@ -4858,8 +4985,9 @@
 
         setGdriveProgress(1, 1);
         const bpmNote = folder.bpm ? ` • ${folder.bpm} BPM` : '';
+        const srcNote = loadedFromHcLiveSubfolder ? ' • For HC Live' : '';
         const failNote = failedNames.length ? ` (ข้าม ${failedNames.length} ไฟล์ที่โหลดไม่สำเร็จ)` : '';
-        setGdriveStatus(`นำเข้า "${folder.cleanName}" (${loadedCount}/${audioFiles.length} แทร็ก${bpmNote})${failNote}`);
+        setGdriveStatus(`นำเข้า "${folder.cleanName}" (${loadedCount}/${audioFiles.length} แทร็ก${bpmNote}${srcNote})${failNote}`);
         showToast(failedNames.length
           ? `โหลด "${folder.cleanName}" ได้ ${loadedCount}/${audioFiles.length} แทร็ก (ข้าม ${failedNames.length} ไฟล์)`
           : `โหลด "${folder.cleanName}" ครบ ${loadedCount} แทร็กเรียบร้อย!`);
@@ -4868,6 +4996,7 @@
         const _pmAutoClose = document.getElementById('projectsModal');
         if (_pmAutoClose) _pmAutoClose.classList.remove('open');
         closeSongSelectGate();
+        scheduleAutoFitToFullSong();
         setTimeout(() => { if (!gdriveBusy) setGdriveProgress(null, 0); }, 600);
       } catch (err) {
         setGdriveProgress(null, 0);
