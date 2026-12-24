@@ -239,7 +239,7 @@
       --track-h: 50px;
     }
     #app.tracks-compact .track-header {
-      padding: 4px 8px 4px 7px;
+      padding: 4px 8px;
       justify-content: center;
       gap: 3px;
     }
@@ -251,30 +251,30 @@
     #app.tracks-compact .track-name {
       font-size: 11px;
       line-height: 1.15;
-      padding: 0 2px;
+      padding: 0;
     }
     #app.tracks-compact .track-edit-btn {
-      width: 19px;
-      height: 17px;
+      width: 20px;
+      height: 18px;
       font-size: 10px;
       border-radius: 4px;
     }
     #app.tracks-compact .track-bottom {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       min-height: 18px;
     }
     #app.tracks-compact .track-bottom .mini-btn {
-      width: 22px;
+      width: 24px;
       height: 18px;
       font-size: 9.5px;
       border-radius: 4px;
     }
-    #app.tracks-compact .vol-pct-badge {
+    #app.tracks-compact .track-vol-readout {
       font-size: 9.5px;
-      padding: 1px 6px;
-      min-width: 34px;
+      padding: 1px 5px;
+      min-width: 32px;
       line-height: 1.2;
       border-radius: 4px;
     }
@@ -362,38 +362,45 @@
       max-width: var(--header-w);
       background: var(--bg-panel);
       border-right: 1px solid var(--border);
-      padding: 5px 8px 5px 6px;
+      padding: 7px 9px 7px 8px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: center;
+      gap: 6px;
       border-left: 4px solid var(--accent);
       overflow: hidden;
+      cursor: default;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .track-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 6px;
+      min-width: 0;
     }
 
     .track-name {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
+      line-height: 1.2;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
       flex: 1;
+      min-width: 0;
     }
 
     .mini-btn {
-      width: 24px;
-      height: 22px;
-      border-radius: 4px;
+      width: 28px;
+      height: 24px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       background: #272c35;
       color: var(--text);
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -409,7 +416,8 @@
     .track-bottom {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      min-width: 0;
     }
     .track-lane {
       position: relative;
@@ -586,7 +594,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px 10px;
     }
     .projects-title-wrap {
       display: flex;
@@ -879,31 +888,77 @@
       border-color: rgba(255, 126, 66, 0.7);
       box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.2);
     }
+    @keyframes neonProgressFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes neonPulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 8px #24d2ff, 0 0 14px rgba(255, 107, 53, 0.85); }
+      50% { opacity: 0.45; transform: scale(0.82); box-shadow: 0 0 4px #24d2ff; }
+    }
     .lobby-status-line {
       font-size: 11.5px;
       line-height: 1.4;
       color: #94a3b8;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 8px;
       min-height: 18px;
+      flex-shrink: 0;
       word-break: break-word;
+      transition: color 0.18s ease, text-shadow 0.18s ease;
+    }
+    .lobby-status-line.is-loading {
+      color: #8bf6ff;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(36, 210, 255, 0.55);
+    }
+    .lobby-status-line.is-loading::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #24d2ff 55%, #ff6b35 100%);
+      animation: neonPulseDot 1s ease-in-out infinite;
     }
     .lobby-progress-wrap {
       display: none;
+      flex-shrink: 0;
       width: 100%;
-      height: 6px;
+      height: 12px;
+      padding: 1.5px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.16);
+      background: rgba(7, 12, 24, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8), 0 0 14px rgba(36, 210, 255, 0.28), 0 0 24px rgba(255, 94, 58, 0.18);
       overflow: hidden;
+      box-sizing: border-box;
     }
     .lobby-progress-bar {
+      position: relative;
       width: 0%;
+      min-width: 10px;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #ff6b35, #ff9f43, #38bdf8);
+      background: linear-gradient(90deg, #ff3d5a 0%, #ff7a18 28%, #ffd000 50%, #24d2ff 78%, #ff3d5a 100%);
+      background-size: 200% 100%;
+      animation: neonProgressFlow 1.35s linear infinite;
+      box-shadow: 0 0 10px rgba(255, 118, 58, 0.9), 0 0 18px rgba(36, 210, 255, 0.8);
       transition: width 140ms ease;
+    }
+    .lobby-progress-bar::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 15%, #9ef8ff 65%, transparent 100%);
+      box-shadow: 0 0 10px #ffffff, 0 0 16px #24d2ff;
     }
     .lobby-song-list {
       flex: 1;
@@ -1268,48 +1323,31 @@
     }
 
 
-    .track-header {
-      cursor: ew-resize;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      touch-action: pan-y;
-    }
-    .track-name {
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      padding: 2px 3px;
-      border-radius: 5px;
-      transition: color 0.14s ease;
-    }
-    .track-header.vol-adjusting {
-      border-right-color: var(--accent) !important;
-      background: linear-gradient(90deg, rgba(255, 107, 0, 0.18), rgba(20, 24, 34, 0.98)) !important;
-      box-shadow: inset 4px 0 14px -4px var(--accent), inset 0 0 0 1.5px rgba(255, 107, 0, 0.78) !important;
-      touch-action: none !important;
-    }
-    .track-header.vol-adjusting .track-name {
-      color: #ffd7bd;
-    }
-    .vol-pct-badge {
+    .track-vol-readout {
       margin-left: auto;
       font-size: 10.5px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      color: #ffd3a3;
-      background: rgba(255, 107, 0, 0.14);
-      border: 1px solid rgba(255, 118, 77, 0.35);
+      color: #94a3b8;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(100, 116, 139, 0.28);
       border-radius: 5px;
-      padding: 1px 6px;
+      padding: 2px 6px;
       min-width: 38px;
       text-align: center;
       pointer-events: none;
     }
+    .track-vol-readout.is-adjusted {
+      color: #ffd3a3;
+      background: rgba(255, 107, 0, 0.14);
+      border-color: rgba(255, 118, 77, 0.4);
+    }
     .track-edit-btn {
-      width: 22px;
-      height: 20px;
-      border-radius: 5px;
-      border: 1px solid rgba(110, 135, 180, 0.28);
-      background: rgba(30, 37, 52, 0.7);
+      width: 24px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(110, 135, 180, 0.3);
+      background: rgba(30, 37, 52, 0.78);
       color: var(--muted);
       font-size: 11px;
       font-weight: 700;
@@ -1323,71 +1361,6 @@
     .track-edit-btn:active {
       border-color: var(--accent);
       color: var(--text);
-    }
-    .vol-hud {
-      position: fixed;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%) scale(0.94);
-      min-width: 170px;
-      padding: 14px 18px;
-      border-radius: 14px;
-      background: rgba(12, 16, 24, 0.94);
-      border: 1.5px solid rgba(255, 118, 77, 0.78);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 28px rgba(255, 94, 58, 0.32);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      z-index: 120;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.12s ease, transform 0.12s ease;
-    }
-    .vol-hud.show {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
-    .vol-hud-name {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #cbd5e1;
-      max-width: 180px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .vol-hud-pct {
-      font-size: 32px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: #ffb074;
-      text-shadow: 0 0 16px rgba(255, 107, 0, 0.6);
-      line-height: 1;
-    }
-    .vol-hud-bar {
-      width: 100%;
-      height: 7px;
-      border-radius: 999px;
-      background: #060911;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-    .vol-hud-fill {
-      height: 100%;
-      width: 80%;
-      background: linear-gradient(90deg, #ff5e3a, #ffb02e);
-      box-shadow: 0 0 10px rgba(255, 107, 0, 0.6);
-      transition: width 0.04s linear;
-    }
-    .vol-hud-hint {
-      font-size: 10px;
-      color: #94a3b8;
-    }
-    #app.tracks-compact .vol-pct-badge {
-      font-size: 9px;
-      padding: 0 4px;
-      min-width: 30px;
     }
 
     .marker-presets {
@@ -1502,19 +1475,33 @@
     }
     #gdriveProgressWrap {
       display: none;
+      flex-shrink: 0;
       width: 100%;
-      height: 6px;
+      height: 10px;
+      padding: 1.5px;
       border-radius: 999px;
-      background: rgba(15, 23, 38, 0.85);
-      border: 1px solid rgba(110, 140, 195, 0.28);
+      background: rgba(7, 12, 24, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.8), 0 0 12px rgba(36, 210, 255, 0.25);
       overflow: hidden;
+      box-sizing: border-box;
     }
     #gdriveProgressBar {
+      position: relative;
       width: 0%;
+      min-width: 10px;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #ff7a45, #ff9d5c);
-      transition: width 0.12s linear;
+      background: linear-gradient(90deg, #ff3d5a 0%, #ff7a18 28%, #ffd000 50%, #24d2ff 78%, #ff3d5a 100%);
+      background-size: 200% 100%;
+      animation: neonProgressFlow 1.35s linear infinite;
+      box-shadow: 0 0 10px rgba(255, 118, 58, 0.85), 0 0 16px rgba(36, 210, 255, 0.72);
+      transition: width 140ms ease;
+    }
+    #gdriveStatusText.is-loading {
+      color: #8bf6ff !important;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(36, 210, 255, 0.5);
     }
 
     /* === LIVE STAGE MIXER === */
@@ -1717,7 +1704,7 @@
       color: #94a3b8;
       white-space: nowrap;
     }
-    @media (max-width: 880px) {
+    @media (max-width: 960px) {
       .mixer-hint { display: none; }
     }
     #btnMixerPlay {
@@ -1778,7 +1765,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test5</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test6</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -1826,12 +1813,6 @@
   <input type="file" id="bundleInput" accept=".hclive,application/octet-stream" style="display:none;" />
 
   <div class="toast" id="toast"></div>
-  <div class="vol-hud" id="volHud" aria-hidden="true">
-    <div class="vol-hud-name" id="volHudName">Track</div>
-    <div class="vol-hud-pct" id="volHudPct">100%</div>
-    <div class="vol-hud-bar"><div class="vol-hud-fill" id="volHudFill"></div></div>
-    <div class="vol-hud-hint">เลื่อนซ้าย ← ลด • เลื่อนขวา → เพิ่ม</div>
-  </div>
 
   <div class="modal-backdrop" id="trackModal">
     <div class="modal">
@@ -1882,7 +1863,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test5</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test6</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -2899,6 +2880,13 @@
           gainNode.gain.setTargetAtTime(getEffectiveGain(t), now, 0.015);
         }
       }
+      tracksBody.querySelectorAll('[data-role="vol-readout"]').forEach((el) => {
+        const tr = state.tracks.find(x => x.id === el.dataset.trackId);
+        if (!tr) return;
+        const pct = Math.round(Math.max(0, Math.min(1.2, Number.isFinite(tr.volume) ? tr.volume : 1)) * 100);
+        el.textContent = pct + '%';
+        el.classList.toggle('is-adjusted', pct !== 100);
+      });
     }
 
     function stopTrackAudio(trackId) {
@@ -3278,7 +3266,7 @@
         const nameEl = document.createElement('div');
         nameEl.className = 'track-name';
         nameEl.textContent = t.name;
-        nameEl.title = 'กดค้างแล้วเลื่อนขึ้น/ลงเพื่อปรับความดัง';
+        nameEl.title = t.name;
 
         const editBtn = document.createElement('button');
         editBtn.className = 'track-edit-btn';
@@ -3313,91 +3301,15 @@
 
         const safeVol = Number.isFinite(t.volume) ? Math.max(0, Math.min(1.2, t.volume)) : 1;
         t.volume = safeVol;
-        const pctBadge = document.createElement('span');
-        pctBadge.className = 'vol-pct-badge';
-        pctBadge.textContent = Math.round(safeVol * 100) + '%';
+        const volPct = Math.round(safeVol * 100);
+        const volReadout = document.createElement('span');
+        volReadout.className = 'track-vol-readout' + (volPct !== 100 ? ' is-adjusted' : '');
+        volReadout.dataset.role = 'vol-readout';
+        volReadout.dataset.trackId = t.id;
+        volReadout.textContent = volPct + '%';
 
-        bottom.append(btnM, btnS, pctBadge);
+        bottom.append(btnM, btnS, volReadout);
         hdr.append(top, bottom);
-
-        // Hold anywhere on the track header box (>=280ms) -> show % HUD -> slide LEFT/RIGHT to change volume
-        let holdTimer = null;
-        let volActive = false;
-        let startX = 0;
-        let startY = 0;
-        let volUndoSnap = null;
-        let startVol = safeVol;
-        let activePointerId = null;
-
-        const showHud = () => {
-          const pct = Math.round(Math.max(0, Math.min(1.2, t.volume)) * 100);
-          document.getElementById('volHudName').textContent = t.name;
-          document.getElementById('volHudPct').textContent = pct + '%';
-          document.getElementById('volHudFill').style.width = Math.min(100, (pct / 120) * 100) + '%';
-          document.getElementById('volHud').classList.add('show');
-          pctBadge.textContent = pct + '%';
-        };
-
-        const endVolHold = () => {
-          clearTimeout(holdTimer);
-          holdTimer = null;
-          if (volActive) {
-            volActive = false;
-            hdr.classList.remove('vol-adjusting');
-            document.getElementById('volHud').classList.remove('show');
-            if (activePointerId != null) {
-              try { hdr.releasePointerCapture(activePointerId); } catch {}
-              activePointerId = null;
-            }
-            if (volUndoSnap && Math.abs(t.volume - startVol) >= 0.005) {
-              commitUndoSnapshot(volUndoSnap);
-            }
-            volUndoSnap = null;
-            persistSnapshot();
-          }
-        };
-
-        hdr.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          if (e.target.closest('button, input')) return; // keep M / S / edit buttons snappy
-          startX = e.clientX;
-          startY = e.clientY;
-          startVol = Number.isFinite(t.volume) ? Math.max(0, Math.min(1.2, t.volume)) : 1;
-          activePointerId = e.pointerId;
-          clearTimeout(holdTimer);
-          holdTimer = setTimeout(() => {
-            volUndoSnap = captureUndoSnapshot(`ปรับเสียง ${t.name}`);
-            volActive = true;
-            hdr.classList.add('vol-adjusting');
-            try { hdr.setPointerCapture(e.pointerId); } catch {}
-            if (navigator.vibrate) { try { navigator.vibrate(15); } catch {} }
-            showHud();
-          }, 280);
-        });
-
-        hdr.addEventListener('pointermove', (e) => {
-          if (!volActive) {
-            if (holdTimer && (Math.abs(e.clientX - startX) > 12 || Math.abs(e.clientY - startY) > 12)) {
-              clearTimeout(holdTimer);
-              holdTimer = null;
-            }
-            return;
-          }
-          e.preventDefault();
-          e.stopPropagation();
-          const delta = e.clientX - startX; // right = +, left = -
-          const nextVol = Math.max(0, Math.min(1.2, startVol + delta / 140));
-          t.volume = Math.round(nextVol * 100) / 100;
-          syncLiveGains();
-          showHud();
-        });
-
-        hdr.addEventListener('pointerup', endVolHold);
-        hdr.addEventListener('pointercancel', endVolHold);
-        hdr.addEventListener('contextmenu', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-        });
 
         const lane = document.createElement('div');
         lane.className = 'track-lane';
@@ -4430,7 +4342,10 @@
         importHcliveBundleFile(bundleInputEl.files[0]);
       }
     });
-    document.getElementById('btnCloseProjects').addEventListener('click', () => document.getElementById('projectsModal').classList.remove('open'));
+    document.getElementById('btnCloseProjects').addEventListener('click', () => {
+      document.getElementById('projectsModal').classList.remove('open');
+      if (state.tracks.length === 0) openSongSelectGate();
+    });
 
 
 
@@ -4536,11 +4451,11 @@
     function setGdriveStatus(msg, isError = false) {
       if (gdriveStatusEl) {
         gdriveStatusEl.textContent = msg;
-        gdriveStatusEl.style.color = isError ? '#ff9aa5' : '#94a3b8';
+        gdriveStatusEl.style.color = isError ? '#ff9aa5' : '';
       }
       if (lobbyStatusEl) {
         lobbyStatusEl.textContent = msg;
-        lobbyStatusEl.style.color = isError ? '#ff9aa5' : '#94a3b8';
+        lobbyStatusEl.style.color = isError ? '#ff9aa5' : '';
       }
       const fDot = document.getElementById('footerDriveDot');
       const fText = document.getElementById('footerDriveText');
@@ -4560,20 +4475,24 @@
     }
 
     function setGdriveProgress(loaded, total) {
+      const isLoading = loaded !== null;
+      const lobbyStatusLine = lobbyStatusEl ? lobbyStatusEl.closest('.lobby-status-line') : null;
+      if (lobbyStatusLine) lobbyStatusLine.classList.toggle('is-loading', isLoading);
+      if (gdriveStatusEl) gdriveStatusEl.classList.toggle('is-loading', isLoading);
       const pairs = [
         [gdriveProgressWrap, gdriveProgressBar],
         [lobbyProgressWrapEl, lobbyProgressBarEl]
       ];
       pairs.forEach(([wrap, bar]) => {
         if (!wrap || !bar) return;
-        if (loaded === null) {
+        if (!isLoading) {
           wrap.style.display = 'none';
           bar.style.width = '0%';
           return;
         }
         wrap.style.display = 'block';
         const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
-        bar.style.width = `${total > 0 ? pct : 100}%`;
+        bar.style.width = `${total > 0 ? Math.max(4, pct) : 100}%`;
       });
     }
 
@@ -4827,6 +4746,7 @@
       try { ensureAudioContext(); } catch {}
       setGdriveButtonsDisabled(true, btnImport);
       try {
+        setGdriveProgress(5, 100);
         setGdriveStatus(`กำลังค้นหาไฟล์เสียงใน "${folder.rawTitle}"...`);
         let rawFiles = await listFolderChildrenFromDrive(folder.id);
         let audioFiles = [];
