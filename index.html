@@ -1699,7 +1699,7 @@
       box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
     }
   
-    /* === HC Live Stage Chord Viewer (Beta 17 — Compact Auto-Match, Original Image) === */
+    /* === HC Live Stage Chord Viewer (Beta 18 — Compact Auto-Match, Original Image) === */
     :root {
       --chord-split-w: min(46vw, 560px);
       --chord-split-h: 50dvh;
@@ -2377,7 +2377,7 @@
     }
 
     
-    /* === QA POLISH PASS (Beta 17 — Complete Obsidian & Champagne Gold) === */
+    /* === QA POLISH PASS (Beta 18 — Complete Obsidian & Champagne Gold) === */
     /* 1. Primary & Lobby Play Buttons (override .btn !important) */
     .btn.primary,
     .btn.primary.lobby-play-btn,
@@ -2570,7 +2570,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 17</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 18</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2669,7 +2669,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 17</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 18</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -5301,6 +5301,11 @@
         renderDragonFolderList(qVal);
         if (!gdriveBusy && gdriveDragonLoaded && !String(qVal || '').trim()) {
           setGdriveStatus(`DRAGON & THE SUN • พบ ${gdriveDragonFolders.length} เพลง`);
+        /* === Deep Link from dragon (?song=) === */
+        if (typeof tryHandleDeepLinkSong === 'function') {
+          tryHandleDeepLinkSong();
+        }
+        /* === END Deep Link === */
         }
       }
     }
@@ -5673,6 +5678,62 @@
         }
       }
     }
+
+
+    /* === Deep Link from dragon (?song=) === */
+    let pendingDeepLinkSong = (() => {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        const s = (sp.get('song') || '').trim();
+        return s || null;
+      } catch {
+        return null;
+      }
+    })();
+
+    function findDragonFolderByQuery(songName) {
+      const target = normalizeChordText(songName);
+      if (!target || !Array.isArray(gdriveDragonFolders)) return null;
+      let hit = gdriveDragonFolders.find(f =>
+        normalizeChordText(f.cleanTitle || f.rawTitle || f.name) === target ||
+        normalizeChordText(f.rawTitle || f.name) === target
+      );
+      if (hit) return hit;
+      const candidates = gdriveDragonFolders
+        .map(f => ({ f, n: normalizeChordText(f.cleanTitle || f.rawTitle || f.name) }))
+        .filter(x => x.n && (target.includes(x.n) || x.n.includes(target)))
+        .sort((a, b) => b.n.length - a.n.length);
+      return candidates.length ? candidates[0].f : null;
+    }
+
+    function tryHandleDeepLinkSong() {
+      if (!pendingDeepLinkSong || !gdriveDragonLoaded || gdriveBusy) return;
+      const reqSong = pendingDeepLinkSong;
+      pendingDeepLinkSong = null;
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('song')) {
+          url.searchParams.delete('song');
+          window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+        }
+      } catch {}
+
+      const folder = findDragonFolderByQuery(reqSong);
+      if (folder) {
+        setGdriveStatus(`กำลังเปิดเพลง “${folder.cleanTitle || folder.rawTitle}” จาก dragon...`);
+        const safeBtn = document.createElement('button'); safeBtn.dataset.label = 'เล่น';
+        importSongFolderFromDragon(folder, safeBtn);
+      } else {
+        if (typeof lobbySongSearchEl !== 'undefined' && lobbySongSearchEl) {
+          lobbySongSearchEl.value = reqSong;
+          renderDragonFolderList(reqSong);
+        }
+        if (typeof showToast === 'function') {
+          showToast(`ยังไม่พบเพลง “${reqSong}” ในคลัง HC Live`);
+        }
+      }
+    }
+    /* === END Deep Link === */
 
     async function listGdriveDragonFolders() {
       if (gdriveBusy) return;
@@ -6233,7 +6294,7 @@
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
 
-    /* === Stage Chord Viewer (Beta 17 — Auto-Match + Original Image + Offline Cache) === */
+    /* === Stage Chord Viewer (Beta 18 — Auto-Match + Original Image + Offline Cache) === */
     const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
     const CHORD_INDEX_KEY = 'hc_live_chords_index_v1';
     const CHORD_PREFS_KEY = 'hc_live_chord_prefs_v2';
