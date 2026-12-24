@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hc-live-pwa-beta-10';
+const CACHE_NAME = 'hc-live-pwa-beta-11';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
