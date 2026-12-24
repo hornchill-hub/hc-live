@@ -1692,7 +1692,7 @@
       box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
     }
   
-    /* === HC Live Stage Chord Viewer (Beta 21 — Compact Auto-Match, Original Image) === */
+    /* === HC Live Stage Chord Viewer (Beta 22 — Compact Auto-Match, Original Image) === */
     :root {
       --chord-split-w: min(46vw, 560px);
       --chord-split-h: 50dvh;
@@ -2301,7 +2301,7 @@
     }
 
     
-    /* === QA POLISH PASS (Beta 21 — Complete Obsidian & Champagne Gold) === */
+    /* === QA POLISH PASS (Beta 22 — Complete Obsidian & Champagne Gold) === */
     /* 1. Primary & Lobby Play Buttons (override .btn !important) */
     .btn.primary,
     .btn.primary.lobby-play-btn,
@@ -2518,7 +2518,7 @@
     }
     .hc-coach-tip {
       position: fixed;
-      width: max-content; min-width: 196px; max-width: min(86vw, 270px);
+      width: max-content; min-width: 210px; max-width: min(88vw, 310px);
       padding: 11px 14px;
       border-radius: 13px;
       background: rgba(20, 20, 25, 0.97);
@@ -2613,7 +2613,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 21</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 22</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2670,10 +2670,12 @@
     </div>
     <div class="hc-coach-tip" id="hcCoachTip">
       <div class="hc-coach-top">
-        <span class="hc-coach-title" id="hcCoachTitle">กดเพื่อขยายเต็มจอ</span>
+        <span class="hc-coach-title" id="hcCoachTitle"></span>
+        <span class="hc-coach-step" id="hcCoachStep"></span>
       </div>
       <div class="hc-coach-actions">
-        <button class="hc-coach-next" id="hcCoachNext" type="button">เข้าใจแล้ว</button>
+        <button class="hc-coach-skip" id="hcCoachSkip" type="button">ข้าม</button>
+        <button class="hc-coach-next" id="hcCoachNext" type="button">ถัดไป</button>
       </div>
     </div>
   </div>
@@ -2728,7 +2730,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 21</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 22</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -6189,6 +6191,7 @@
       if (mixerOpen) {
         renderMixerChannels();
         syncPlayBtnUI();
+        if (typeof window.maybeStartMixerCoach === 'function') setTimeout(() => window.maybeStartMixerCoach(), 220);
         const mTime = document.getElementById('mixerTimeReadout');
         const mBar = document.getElementById('mixerBarReadout');
         if (mTime) mTime.textContent = lastTimeStr || '00:00.00';
@@ -6358,7 +6361,7 @@
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
 
-    /* === Stage Chord Viewer (Beta 21 — Auto-Match + Original Image + Offline Cache) === */
+    /* === Stage Chord Viewer (Beta 22 — Auto-Match + Original Image + Offline Cache) === */
     const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
     const CHORD_INDEX_KEY = 'hc_live_chords_index_v1';
     const CHORD_PREFS_KEY = 'hc_live_chord_prefs_v2';
@@ -6676,15 +6679,56 @@
       const rectGlow = document.getElementById('hcCoachRectGlow');
       const tip = document.getElementById('hcCoachTip');
       const titleEl = document.getElementById('hcCoachTitle');
+      const stepEl = document.getElementById('hcCoachStep');
+      const skipBtn = document.getElementById('hcCoachSkip');
       const nextBtn = document.getElementById('hcCoachNext');
       if (!layer || !ring || !tip) return;
 
-      const COACH_KEY = 'hc_live_coach_fs_seen_v1';
-      let pendingLandscape = false;
+      const STAGE_COACH_KEY = 'hc_live_coach_cycle_v22';
+      const MIXER_COACH_KEY = 'hc_live_mixer_coach_cycle_v22';
 
-      function isFullscreenActive() {
-        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      function getDailyCoachCycleKey() {
+        const shifted = new Date(Date.now() - 5 * 60 * 60 * 1000);
+        const y = shifted.getFullYear();
+        const m = String(shifted.getMonth() + 1).padStart(2, '0');
+        const d = String(shifted.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
       }
+
+      const stageSteps = [
+        {
+          getEl: () => document.getElementById('btnMixerTop'),
+          pad: 5,
+          radius: 10,
+          title: 'กดเพื่อไปหน้า Mixer'
+        },
+        {
+          getEl: () => document.getElementById('btnChordsTop'),
+          pad: 5,
+          radius: 10,
+          title: 'กดเพื่อดูคอร์ด'
+        },
+        {
+          getEl: () => document.getElementById('btnFullscreen'),
+          pad: 5,
+          radius: 10,
+          title: 'กดเพื่อขยายเต็มจอ'
+        }
+      ];
+
+      const mixerSteps = [
+        {
+          getEl: () => document.getElementById('btnMixerClose'),
+          pad: 5,
+          radius: 10,
+          title: 'ปิดเพื่อกลับไปหน้า Arrange View'
+        }
+      ];
+
+      let activeMode = null;
+      let activeSteps = stageSteps;
+      let stepIdx = -1;
+      let pendingLandscape = false;
 
       function preventScroll(e) {
         if (!layer.classList.contains('active')) return;
@@ -6692,27 +6736,19 @@
         e.preventDefault();
       }
 
-      function positionRing() {
-        const target = document.getElementById('btnFullscreen');
+      function positionCurrent() {
+        if (stepIdx < 0 || stepIdx >= activeSteps.length) return;
+        const st = activeSteps[stepIdx];
+        const target = st.getEl();
         if (!target) { finishCoach(); return; }
 
-        const tb = target.closest('.transport-bar');
-        if (tb && tb.scrollWidth > tb.clientWidth) {
-          const tbRect = tb.getBoundingClientRect();
-          const tRect = target.getBoundingClientRect();
-          if (tRect.left < tbRect.left + 12 || tRect.right > tbRect.right - 12) {
-            const desiredLeft = target.offsetLeft - (tb.clientWidth / 2) + (target.offsetWidth / 2);
-            tb.scrollLeft = Math.max(0, desiredLeft);
-          }
-        }
-
         const r = target.getBoundingClientRect();
-        const pad = 5;
+        const pad = st.pad || 5;
         const top = Math.max(2, r.top - pad);
         const left = Math.max(2, r.left - pad);
         const w = Math.min(window.innerWidth - left - 2, r.width + pad * 2);
         const h = r.height + pad * 2;
-        const rad = 10;
+        const rad = st.radius || 10;
 
         ring.style.top = top + 'px';
         ring.style.left = left + 'px';
@@ -6726,8 +6762,8 @@
           rectGlow.setAttribute('ry', rad - 1);
         }
 
-        const tipW = tip.offsetWidth || 220;
-        const tipH = tip.offsetHeight || 84;
+        const tipW = tip.offsetWidth || 250;
+        const tipH = tip.offsetHeight || 88;
         const centerX = left + w / 2;
         const tipLeft = Math.max(10, Math.min(window.innerWidth - tipW - 10, centerX - tipW / 2));
         let tipTop = top + h + 14;
@@ -6738,62 +6774,89 @@
         tip.style.top = tipTop + 'px';
       }
 
-      function startHcCoach(force, ignorePortrait) {
-        if (!force) {
-          try { if (localStorage.getItem(COACH_KEY) === '1') return; } catch {}
+      function showStep(idx) {
+        if (idx >= activeSteps.length) { finishCoach(); return; }
+        stepIdx = idx;
+        const st = activeSteps[stepIdx];
+        const target = st.getEl();
+        if (!target) { finishCoach(); return; }
+
+        const tb = target.closest('.transport-bar, .mixer-topbar');
+        if (tb && tb.scrollWidth > tb.clientWidth) {
+          const tbRect = tb.getBoundingClientRect();
+          const tRect = target.getBoundingClientRect();
+          if (tRect.left < tbRect.left + 12 || tRect.right > tbRect.right - 12) {
+            const desiredLeft = target.offsetLeft - (tb.clientWidth / 2) + (target.offsetWidth / 2);
+            tb.scrollLeft = Math.max(0, desiredLeft);
+          }
         }
-        if (isFullscreenActive()) return;
-        const gate = document.getElementById('songSelectGate');
-        if (!ignorePortrait && gate && !gate.classList.contains('hidden')) return;
-        if (!ignorePortrait && window.innerWidth < window.innerHeight) {
-          pendingLandscape = true;
-          return;
+
+        if (titleEl) titleEl.textContent = st.title;
+        const isSingle = activeSteps.length === 1;
+        if (stepEl) {
+          stepEl.textContent = isSingle ? '' : ((stepIdx + 1) + ' / ' + activeSteps.length);
+          stepEl.style.display = isSingle ? 'none' : '';
+        }
+        if (skipBtn) skipBtn.style.display = isSingle ? 'none' : '';
+        if (nextBtn) nextBtn.textContent = (stepIdx === activeSteps.length - 1) ? 'เข้าใจแล้ว' : 'ถัดไป';
+        positionCurrent();
+      }
+
+      function startTour(mode, force, ignorePortrait) {
+        const key = mode === 'mixer' ? MIXER_COACH_KEY : STAGE_COACH_KEY;
+        if (!force) {
+          try {
+            if (localStorage.getItem(key) === getDailyCoachCycleKey()) return;
+          } catch {}
+        }
+        if (mode === 'stage') {
+          const gate = document.getElementById('songSelectGate');
+          if (!ignorePortrait && gate && !gate.classList.contains('hidden')) return;
+          if (!ignorePortrait && window.innerWidth < window.innerHeight) {
+            pendingLandscape = true;
+            return;
+          }
         }
         pendingLandscape = false;
-        if (titleEl) titleEl.textContent = 'กดเพื่อขยายเต็มจอ';
-        if (nextBtn) nextBtn.textContent = 'เข้าใจแล้ว';
+        activeMode = mode;
+        activeSteps = mode === 'mixer' ? mixerSteps : stageSteps;
         layer.classList.add('active');
         document.body.classList.add('hc-coach-lock');
         document.addEventListener('wheel', preventScroll, { passive: false });
         document.addEventListener('touchmove', preventScroll, { passive: false });
-        requestAnimationFrame(positionRing);
+        showStep(0);
       }
 
       function finishCoach() {
+        const key = activeMode === 'mixer' ? MIXER_COACH_KEY : STAGE_COACH_KEY;
+        if (activeMode) {
+          try { localStorage.setItem(key, getDailyCoachCycleKey()); } catch {}
+        }
+        stepIdx = -1;
+        activeMode = null;
         pendingLandscape = false;
         layer.classList.remove('active');
         document.body.classList.remove('hc-coach-lock');
         document.removeEventListener('wheel', preventScroll);
         document.removeEventListener('touchmove', preventScroll);
-        try { localStorage.setItem(COACH_KEY, '1'); } catch {}
       }
 
-      window.startHcCoach = startHcCoach;
-      window.maybeStartHcCoach = () => startHcCoach(false, false);
+      window.startHcCoach = (force, ignorePortrait) => startTour('stage', force, ignorePortrait);
+      window.maybeStartHcCoach = () => startTour('stage', false, false);
+      window.startMixerCoach = (force) => startTour('mixer', force, true);
+      window.maybeStartMixerCoach = () => startTour('mixer', false, true);
 
-      if (nextBtn) nextBtn.addEventListener('click', finishCoach);
+      if (skipBtn) skipBtn.addEventListener('click', finishCoach);
+      if (nextBtn) nextBtn.addEventListener('click', () => showStep(stepIdx + 1));
       layer.addEventListener('click', (e) => {
-        if (e.target !== layer) return;
-        const btnFs = document.getElementById('btnFullscreen');
-        if (btnFs) {
-          const r = btnFs.getBoundingClientRect();
-          if (e.clientX >= r.left - 8 && e.clientX <= r.right + 8 && e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8) {
-            finishCoach();
-            try { btnFs.click(); } catch {}
-            return;
-          }
-        }
-        finishCoach();
+        if (e.target === layer) showStep(stepIdx + 1);
       });
       window.addEventListener('resize', () => {
         if (layer.classList.contains('active')) {
-          positionRing();
+          positionCurrent();
         } else if (pendingLandscape && window.innerWidth >= window.innerHeight) {
-          setTimeout(() => startHcCoach(false, false), 180);
+          setTimeout(() => startTour('stage', false, false), 180);
         }
-      });
-      document.addEventListener('fullscreenchange', () => {
-        if (isFullscreenActive() && layer.classList.contains('active')) finishCoach();
       });
     })();
   </script>
