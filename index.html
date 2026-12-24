@@ -201,11 +201,11 @@
     .top-sticky-row {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 40;
       display: flex;
       width: max-content;
       min-width: 100%;
-      background: var(--bg-panel);
+      background: #121722;
       border-bottom: 1px solid var(--border);
     }
 
@@ -283,11 +283,13 @@
     }
 
     .track-row {
+      position: relative;
       display: flex;
       height: var(--track-h);
       border-bottom: 1px solid #232830;
       width: max-content;
       min-width: 100%;
+      background: #131824;
     }
 
     .track-header {
@@ -1168,16 +1170,11 @@
     }
 
     .corner-box {
-      background-color: #121722;
-      background: linear-gradient(180deg, #1a2030 0%, #121722 100%);
-      border-right: 1px solid rgba(72, 96, 138, 0.55);
-      z-index: 45;
+      background: #161c2a;
+      border-right: 1px solid rgba(72, 96, 138, 0.65);
+      z-index: 50;
       gap: 6px;
       padding: 0 8px !important;
-      transform: translateZ(0);
-      -webkit-transform: translateZ(0);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
     }
     .corner-box #btnMarker {
       height: 26px;
@@ -1192,16 +1189,10 @@
     }
 
     .track-header {
-      background-color: #121722;
-      background: linear-gradient(90deg, #181e2c 0%, #10141e 100%);
-      border-right: 1px solid rgba(68, 88, 128, 0.55);
-      box-shadow: inset 4px 0 12px -6px var(--accent), 4px 0 10px rgba(0, 0, 0, 0.45);
-      z-index: 35;
-      transform: translateZ(0);
-      -webkit-transform: translateZ(0);
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      will-change: transform;
+      background: #131824;
+      border-right: 1.5px solid rgba(78, 102, 146, 0.65);
+      box-shadow: none;
+      z-index: 25;
     }
 
     .mini-btn {
@@ -1234,7 +1225,6 @@
       border-radius: 7px;
       border: 1.5px solid rgba(255, 255, 255, 0.42);
       box-shadow: inset 0 0 16px rgba(255, 255, 255, 0.08), 0 0 10px rgba(0, 0, 0, 0.42);
-      contain: paint;
     }
     .clip.locked {
       border-color: var(--warn);
@@ -1748,7 +1738,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test7</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test8</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -1845,7 +1835,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test7</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test8</span></div>
           </div>
         </div>
         <div class="projects-header-actions">

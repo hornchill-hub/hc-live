@@ -1,13 +1,10 @@
-HC Live — Beta test7
+HC Live — Beta test8
 ====================
-อัปเดตหลักใน Beta test7:
-1. รองรับโฟลเดอร์ย่อย "For HC Live" (เช่น "ค้างคา For HC Live" หรือ "For HC Live"): ดึงไฟล์เสียงเบา (.m4a/.flac) จากโฟลเดอร์นี้ก่อนเสมอโดยไม่แตะต้นฉบับ .wav ด้านนอก และ fallback ไปใช้ .wav อัตโนมัติถ้ายังไม่มีโฟลเดอร์นี้
-2. โหลดพร้อมกัน 3 แทรค (Parallel Download) พร้อมแถบโหลดนีออนรวมทุกแทรค และเรียงคิวถอดรหัสเสียงทีละไฟล์เพื่อประหยัด RAM มือถือ
-3. Smart Instant Cache (⚡ ในเครื่อง): เพลงที่เคยโหลดแล้วจะเปิดจากแคชในเครื่องทันทีใน ~1-2 วินาที พร้อมปุ่ม ↻ สำหรับบังคับโหลดใหม่จาก Drive
-4. Auto-Fit พอดีหน้าจออัตโนมัติทุกครั้งหลังปิดหน้าต่างโหลดเพลง และปรับ Fit ให้อัตโนมัติเมื่อหมุนจอจากแนวตั้งเป็นแนวนอน
-5. ขนาดแทรคกะทัดรัดถาวร (50px) ลบปุ่มดรอปดาวน์ย่อ/ขยายแทรคออกทั้งหมด ปุ่ม + Marker ขยายเต็มช่องซ้ายบน
-6. พื้นหลังแถบชื่อแทรคด้านซ้ายทึบสนิท 100% ป้องกันเวฟทะลุเมื่อเลื่อนซ้ายขวา
-7. อัปเดต Service Worker cache เป็น hc-live-pwa-beta-test7
+อัปเดตหลักใน Beta test8:
+1. แก้บัคแถบชื่อแทรคด้านซ้าย (.track-header) หายวูบระหว่างเลื่อนเวฟซ้ายขวาบน Android Chrome: ถอด transform: translateZ(0), backface-visibility, will-change: transform และ contain: paint ที่ชนกับ position: sticky
+2. ปรับพื้นหลังแถวแทรคและหัวแทรคเป็นสีทึบสนิท (#131824 / #161c2a) และจัดลำดับ z-index ใหม่ (.corner-box 50 -> .top-sticky-row 40 -> .track-header 25)
+3. คงฟีเจอร์ทั้งหมดจาก Beta test7 (รองรับโฟลเดอร์ย่อย For HC Live, โหลดพร้อมกัน 3 แทรค, Smart Instant Cache ⚡ ในเครื่อง, Auto-Fit หลังปิดหน้าต่างโหลดเพลง, ขนาดแทรคกะทัดรัดถาวร 50px)
+4. อัปเดต Service Worker cache เป็น hc-live-pwa-beta-test8
 
 วิธีอัปโหลดขึ้น GitHub Pages:
 - เปิด https://github.com/hornchill-hub/hc-live/upload/main
