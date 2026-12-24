@@ -1699,7 +1699,7 @@
       box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
     }
   
-    /* === HC Live Stage Chord Viewer (Beta 15 — Compact Auto-Match, Original Image) === */
+    /* === HC Live Stage Chord Viewer (Beta 16 — Compact Auto-Match, Original Image) === */
     :root {
       --chord-split-w: min(46vw, 560px);
       --chord-split-h: 50dvh;
@@ -2376,6 +2376,109 @@
       color: var(--muted) !important;
     }
 
+    
+    /* === QA POLISH PASS (Beta 16 — Complete Obsidian & Champagne Gold) === */
+    /* 1. Primary & Lobby Play Buttons (override .btn !important) */
+    .btn.primary,
+    .btn.primary.lobby-play-btn,
+    .lobby-play-btn {
+      background: linear-gradient(180deg, #e2c588 0%, #c6a15b 100%) !important;
+      border: 1px solid #eed8a8 !important;
+      color: #0b0b0d !important;
+      font-weight: 800 !important;
+      box-shadow: 0 4px 14px rgba(212, 180, 117, 0.24), inset 0 1px 0 rgba(255, 252, 240, 0.58) !important;
+    }
+    .btn.primary:active,
+    .btn.primary.lobby-play-btn:active {
+      filter: brightness(0.94);
+    }
+
+    /* 2. Lobby Status, Progress Bar & Scrollbar */
+    .lobby-status-line {
+      color: #9e9a90 !important;
+    }
+    .lobby-status-line.is-loading {
+      color: #e8cf98 !important;
+      text-shadow: 0 0 10px rgba(212, 180, 117, 0.45) !important;
+    }
+    .lobby-status-line.is-loading::before {
+      background: radial-gradient(circle at 35% 35%, #fff8e6, #e8cf98 55%, #b8944f 100%) !important;
+    }
+    #lobbyProgressWrap,
+    .lobby-progress-wrap {
+      background: #0d0d10 !important;
+      border: 1px solid rgba(212, 180, 117, 0.42) !important;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.72) !important;
+    }
+    .lobby-progress-bar {
+      background: linear-gradient(90deg, #b8944f 0%, #e8cf98 35%, #fff0c7 52%, #d4b475 78%, #b8944f 100%) !important;
+      background-size: 200% 100% !important;
+    }
+    .lobby-progress-bar::after {
+      background: radial-gradient(circle, #ffffff 18%, #eed8a8 65%, transparent 100%) !important;
+    }
+    .gdrive-file-list::-webkit-scrollbar-thumb,
+    .song-select-gate *::-webkit-scrollbar-thumb {
+      background: rgba(212, 180, 117, 0.28) !important;
+      border-radius: 999px;
+    }
+    .gdrive-file-list::-webkit-scrollbar-track,
+    .song-select-gate *::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03) !important;
+    }
+
+    /* 3. Transport Auto BPM Button */
+    #btnAutoBpm {
+      background: rgba(212, 180, 117, 0.14) !important;
+      border-color: rgba(212, 180, 117, 0.55) !important;
+      color: #e8cf98 !important;
+    }
+
+    /* 4. Timeline Top Sticky Ruler Row */
+    .top-sticky-row {
+      background: #121216 !important;
+      border-bottom: 1px solid rgba(212, 180, 117, 0.18) !important;
+    }
+
+    /* 5. Live Mixer Title, Vol Readout & M/S Buttons */
+    .mixer-title {
+      color: #e8cf98 !important;
+      text-shadow: 0 0 12px rgba(212, 180, 117, 0.35) !important;
+    }
+    .mixer-vol-val {
+      color: #f5f2eb !important;
+      background: #0a0a0d !important;
+      border: 1px solid rgba(212, 180, 117, 0.28) !important;
+    }
+    .mixer-ms-row .mini-btn:not(.active):not(.is-on) {
+      background: #1c1c23 !important;
+      border-color: #30303a !important;
+      color: #d6d2c8 !important;
+    }
+
+    /* 6. Chord Empty State Contrast (light paper viewport) */
+    .chord-empty {
+      color: #334155 !important;
+    }
+    .chord-empty strong {
+      color: #0b0b0d !important;
+    }
+    .chord-empty .chord-btn {
+      background: #18181d !important;
+      border: 1px solid #30303b !important;
+      color: #f5f2eb !important;
+    }
+    .chord-empty .chord-btn.active {
+      background: linear-gradient(180deg, #e2c588 0%, #c6a15b 100%) !important;
+      border: 1px solid #b8944f !important;
+      color: #0b0b0d !important;
+      font-weight: 800 !important;
+    }
+    .chord-empty .chord-btn:hover {
+      filter: brightness(1.06);
+    }
+    /* === END QA POLISH PASS === */
+
     /* === END THEME: OBSIDIAN & CHAMPAGNE GOLD === */
 
   </style>
@@ -2418,7 +2521,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 15</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 16</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2517,7 +2620,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 15</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 16</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -6081,7 +6184,7 @@
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
 
-    /* === Stage Chord Viewer (Beta 15 — Auto-Match + Original Image + Offline Cache) === */
+    /* === Stage Chord Viewer (Beta 16 — Auto-Match + Original Image + Offline Cache) === */
     const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
     const CHORD_INDEX_KEY = 'hc_live_chords_index_v1';
     const CHORD_PREFS_KEY = 'hc_live_chord_prefs_v2';
