@@ -515,20 +515,6 @@
       box-shadow: 0 0 12px rgba(255, 176, 46, 0.45);
     }
 
-    .empty-state {
-      position: absolute;
-      inset: calc(var(--ruler-h) + var(--marker-h)) 0 0 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      text-align: center;
-      padding: 20px;
-      pointer-events: none;
-    }
-    .empty-state.hidden { display: none; }
-    .empty-state .actions { display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap; justify-content: center; }
 
     .toast {
       position: fixed;
@@ -626,6 +612,7 @@
       font-size: 15px;
       line-height: 1.2;
       color: #f4f7fb;
+      white-space: nowrap;
     }
     .projects-subtitle {
       font-size: 11px;
@@ -806,18 +793,7 @@
       border-radius: 16px;
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(110, 160, 245, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
-    .cloud-login-gate .gdrive-login-emblem {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-    }
-    .cloud-login-gate .gdrive-login-title {
-      font-size: 18px;
-    }
-    .cloud-login-gate .gdrive-google-btn {
-      height: 44px;
-      font-size: 13.5px;
-    }
+
     /* === Full-Screen Game-Lobby Song Select Gate === */
     .song-select-gate .gdrive-game-card {
       width: 100%;
@@ -937,9 +913,15 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      padding-right: 3px;
+      padding-right: 4px;
       -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(120, 155, 220, 0.42) rgba(10, 14, 22, 0.55);
     }
+    .lobby-song-list::-webkit-scrollbar { width: 6px; }
+    .lobby-song-list::-webkit-scrollbar-track { background: rgba(10, 14, 22, 0.55); border-radius: 999px; }
+    .lobby-song-list::-webkit-scrollbar-thumb { background: rgba(120, 155, 220, 0.42); border-radius: 999px; }
+    .lobby-song-list::-webkit-scrollbar-thumb:hover { background: rgba(138, 180, 248, 0.65); }
     .lobby-song-row {
       display: flex;
       align-items: center;
@@ -1045,106 +1027,6 @@
       border: 1px solid rgba(110, 155, 235, 0.28);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
-    .gdrive-login-hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 4px;
-      padding: 2px 0 4px;
-    }
-    .gdrive-login-emblem {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(66, 133, 244, 0.22), rgba(36, 210, 255, 0.14));
-      border: 1px solid rgba(120, 180, 255, 0.42);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 18px rgba(66, 133, 244, 0.28);
-      margin-bottom: 2px;
-    }
-    .gdrive-login-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #f1f5f9;
-      letter-spacing: 0.01em;
-    }
-    .gdrive-login-sub {
-      font-size: 11px;
-      color: #8fa3bd;
-    }
-    .gdrive-google-btn {
-      width: 100%;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: linear-gradient(180deg, #ffffff 0%, #e9eef7 100%);
-      color: #161d29;
-      font-size: 12.5px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(66, 133, 244, 0.18);
-      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
-    }
-    .gdrive-google-btn:hover {
-      filter: brightness(1.03);
-      box-shadow: 0 8px 22px rgba(66, 133, 244, 0.26);
-    }
-    .gdrive-google-btn:active {
-      transform: scale(0.985);
-    }
-    .gdrive-inapp-pill {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      font-size: 10.5px;
-      line-height: 1.35;
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: rgba(245, 185, 66, 0.12);
-      border: 1px solid rgba(245, 185, 66, 0.42);
-      color: #fde39b;
-    }
-    .gdrive-adv-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 2px;
-    }
-    .gdrive-adv-link {
-      background: transparent;
-      border: none;
-      padding: 0;
-      font-size: 10.5px;
-      color: #7d93b0;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    .gdrive-adv-link:hover { color: #b6d0f5; }
-    .gdrive-client-drawer {
-      display: none;
-      padding-top: 2px;
-    }
-    .gdrive-client-drawer.open {
-      display: block;
-    }
-    .gdrive-client-drawer input[type="text"] {
-      width: 100%;
-      height: 30px;
-      font-size: 10.5px;
-      padding: 0 9px;
-      border-radius: 7px;
-      border: 1px solid rgba(110, 140, 195, 0.35);
-      background: rgba(9, 13, 20, 0.85);
-      color: #dbeafe;
-    }
     .modal h3 { margin: 0; font-size: 15px; }
     .modal input[type="text"] {
       width: 100%;
@@ -1208,7 +1090,14 @@
       gap: 4px;
     }
     .transport-bar .readout input {
-      width: 36px;
+      width: 44px;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    .transport-bar .readout input::-webkit-outer-spin-button,
+    .transport-bar .readout input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
 
     .btn {
@@ -1572,31 +1461,7 @@
       white-space: nowrap;
     }
     /* === Google Drive v8: DRAGON & THE SUN Browser === */
-    .gdrive-tabs {
-      display: flex;
-      gap: 5px;
-    }
-    .gdrive-tab-btn {
-      flex: 1;
-      height: 26px;
-      padding: 0 8px;
-      font-size: 10.5px;
-      font-weight: 700;
-      border-radius: 6px;
-      border: 1px solid rgba(110, 140, 195, 0.35);
-      background: rgba(12, 18, 28, 0.72);
-      color: #9ab3da;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .gdrive-tab-btn.active {
-      background: rgba(66, 133, 244, 0.25);
-      border-color: rgba(138, 180, 248, 0.8);
-      color: #e6f0ff;
-    }
-    #gdriveDragonSearch {
+#gdriveDragonSearch {
       width: 100%;
       height: 28px;
       padding: 0 8px;
@@ -1802,15 +1667,6 @@
       background: rgba(255, 255, 255, 0.28);
       pointer-events: none;
     }
-    .mixer-unity-mark::after {
-      content: "100";
-      position: absolute;
-      right: -18px;
-      top: -6px;
-      font-size: 8px;
-      font-weight: 700;
-      color: rgba(148, 163, 184, 0.65);
-    }
     .mixer-fader-fill {
       position: absolute;
       left: 1px;
@@ -1922,7 +1778,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test4</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test5</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2026,7 +1882,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test4</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test5</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -4628,73 +4484,6 @@
       }
     });
 
-    function readLastSnapshot() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_STATE);
-        if (raw) return JSON.parse(raw);
-      } catch {}
-      try {
-        if (window.name && window.name.startsWith(WINDOW_BACKUP_KEY)) {
-          return JSON.parse(window.name.slice(WINDOW_BACKUP_KEY.length));
-        }
-      } catch {}
-      return null;
-    }
-
-    async function restoreLastSnapshot() {
-      const myEpoch = activeLoadEpoch;
-      const snap = readLastSnapshot();
-      if (!snap || !Array.isArray(snap.tracks) || !snap.tracks.length) {
-        renderAll();
-        return;
-      }
-      isRestoring = true;
-      try {
-        if (myEpoch !== activeLoadEpoch) return;
-        state.bpm = snap.bpm || 120;
-        state.pxPerSec = Math.max(MIN_PX_PER_SEC, Math.min(MAX_PX_PER_SEC, snap.pxPerSec || DEFAULT_PX_PER_SEC));
-        state.playheadSec = Math.max(0, snap.playheadSec || 0);
-        state.lockAll = !!snap.lockAll;
-        state.headersHidden = !!snap.headersHidden;
-        state.tracksCompact = !!snap.tracksCompact;
-        state.headerWidth = snap.headerWidth || 164;
-        state.lastSavedProjectId = snap.lastSavedProjectId || null;
-        state.markers = Array.isArray(snap.markers) ? snap.markers : [];
-        state.tracks = snap.tracks.map(t => ({
-          ...t,
-          guideRole: classifyGuideRole(t.name),
-          color: isGrayGuideRole(classifyGuideRole(t.name)) ? GUIDE_GRAY_COLOR : t.color,
-          audioBuffer: null
-        }));
-        sortAndPinGuideTracks();
-        renderAll();
-
-        // Hydrate audio buffers lazily from IndexedDB without blocking UI
-        let restoredAudioCount = 0;
-        const ctx = ensureAudioContext();
-        for (const t of state.tracks) {
-          if (myEpoch !== activeLoadEpoch) return;
-          const key = t.projectBufferKey || t.bufferKey;
-          if (key) {
-            const raw = await idbGetBuffer(key);
-            if (myEpoch !== activeLoadEpoch) return;
-            if (raw && ctx) {
-              try {
-                t.audioBuffer = await ctx.decodeAudioData(raw.slice(0));
-                restoredAudioCount++;
-              } catch {}
-            }
-          }
-        }
-        if (myEpoch === activeLoadEpoch && restoredAudioCount > 0) {
-          showToast(`กู้คืน ${state.tracks.length} แทร็กอัตโนมัติ`);
-        }
-      } catch {
-        renderAll();
-      } finally {
-        isRestoring = false;
-      }
-    }
 
 
     /* === Google Drive Public API Key Importer (No-Login DRAGON & THE SUN) === */
@@ -4730,7 +4519,11 @@
       if (!gdriveDragonLoaded && !gdriveBusy) {
         listGdriveDragonFolders();
       } else {
-        renderDragonFolderList(lobbySongSearchEl ? lobbySongSearchEl.value : '');
+        const qVal = lobbySongSearchEl ? lobbySongSearchEl.value : '';
+        renderDragonFolderList(qVal);
+        if (!gdriveBusy && gdriveDragonLoaded && !String(qVal || '').trim()) {
+          setGdriveStatus(`DRAGON & THE SUN • พบ ${gdriveDragonFolders.length} เพลง`);
+        }
       }
     }
 
@@ -4876,18 +4669,27 @@
       }
       const total = Number(dl.headers.get('content-length') || fileObj.size || 0);
       const prefix = statusPrefix || `กำลังดาวน์โหลด "${fileObj.name}"`;
+      const fileIndex = Number(opts && opts.fileIndex != null ? opts.fileIndex : 0);
+      const totalFiles = Math.max(1, Number(opts && opts.totalFiles != null ? opts.totalFiles : 1));
+      const updateOverallUi = (fileFrac) => {
+        const clamped = Math.max(0, Math.min(1, fileFrac));
+        const overall = (fileIndex + clamped) / totalFiles;
+        const overallPct = Math.min(99, Math.round(overall * 100));
+        setGdriveProgress(overall * 1000, 1000);
+        if (btnLoad) btnLoad.textContent = `${overallPct}%`;
+      };
       if (!dl.body || !dl.body.getReader) {
-        setGdriveProgress(0, total);
+        updateOverallUi(0.05);
         setGdriveStatus(`${prefix}...`);
         const ab = await dl.arrayBuffer();
-        setGdriveProgress(ab.byteLength, ab.byteLength);
+        updateOverallUi(1);
         return ab;
       }
       const reader = dl.body.getReader();
       const chunks = [];
       let received = 0;
       let lastUiAt = 0;
-      setGdriveProgress(0, total);
+      updateOverallUi(0);
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -4897,12 +4699,12 @@
         if (now - lastUiAt >= 80) {
           lastUiAt = now;
           if (total > 0) {
-            const pct = Math.min(99, Math.round((received / total) * 100));
-            setGdriveProgress(received, total);
-            setGdriveStatus(`${prefix}... ${pct}% (${fmtMb(received)} / ${fmtMb(total)} MB)`);
-            if (btnLoad) btnLoad.textContent = `${pct}%`;
+            const fileFrac = Math.min(0.99, received / total);
+            const filePct = Math.min(99, Math.round(fileFrac * 100));
+            updateOverallUi(fileFrac);
+            setGdriveStatus(`${prefix}... ${filePct}% (${fmtMb(received)} / ${fmtMb(total)} MB)`);
           } else {
-            setGdriveProgress(1, 0);
+            updateOverallUi(0.5);
             setGdriveStatus(`${prefix}... (${fmtMb(received)} MB)`);
           }
         }
@@ -4914,16 +4716,22 @@
         offset += ch.byteLength;
       }
       chunks.length = 0;
-      setGdriveProgress(received, received || total || 1);
+      updateOverallUi(1);
       return out.buffer;
     }
 
     function renderDragonFolderList(filterText = '') {
       if (!gdriveDragonList) return;
-      const needle = String(filterText || '').trim().toLowerCase();
+      const trimmedFilter = String(filterText || '').trim();
+      const needle = trimmedFilter.toLowerCase();
       const filtered = needle
         ? gdriveDragonFolders.filter(item => item.rawTitle.toLowerCase().includes(needle) || item.cleanName.toLowerCase().includes(needle))
         : gdriveDragonFolders;
+      if (gdriveDragonLoaded && !gdriveBusy) {
+        setGdriveStatus(needle
+          ? `ค้นหา "${trimmedFilter}" • พบ ${filtered.length} จาก ${gdriveDragonFolders.length} เพลง`
+          : `DRAGON & THE SUN • พบ ${gdriveDragonFolders.length} เพลง`);
+      }
       gdriveDragonList.innerHTML = '';
       if (!filtered.length) {
         gdriveDragonList.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:4px 0;">ไม่พบเพลงที่ค้นหา</div>';
@@ -5077,7 +4885,7 @@
             if (myEpoch !== activeLoadEpoch) return;
             try {
               setGdriveStatus(attempt === 1 ? `${prefix}... 0%` : `${prefix} (ลองใหม่ครั้งที่ ${attempt})...`);
-              const ab = await downloadGdriveFileWithProgress(af, btnImport, prefix, { acknowledgeAbuse: tryAbuse });
+              const ab = await downloadGdriveFileWithProgress(af, btnImport, prefix, { acknowledgeAbuse: tryAbuse, fileIndex: i, totalFiles: audioFiles.length });
               if (myEpoch !== activeLoadEpoch) return;
               setGdriveStatus(`(${i + 1}/${audioFiles.length}) ถอดรหัสเสียง "${af.name}"...`);
               const added = await decodeAndAddTrack(af.name, ab, i, { deferRender: true, expectedEpoch: myEpoch });
