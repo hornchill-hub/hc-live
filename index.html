@@ -1149,12 +1149,6 @@
       font-weight: 800;
       box-shadow: 0 0 13px rgba(255, 108, 52, 0.5);
     }
-    #btnLockAll.active {
-      border-color: #ffb02e;
-      color: #ffe0a3;
-      background: linear-gradient(180deg, rgba(255, 176, 46, 0.28), rgba(40, 28, 12, 0.92));
-      box-shadow: 0 0 12px rgba(255, 176, 46, 0.45);
-    }
 
     .readout {
       background: rgba(10, 13, 20, 0.9);
@@ -1698,7 +1692,7 @@
       box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
     }
   
-    /* === HC Live Stage Chord Viewer (Beta 19 — Compact Auto-Match, Original Image) === */
+    /* === HC Live Stage Chord Viewer (Beta 20 — Compact Auto-Match, Original Image) === */
     :root {
       --chord-split-w: min(46vw, 560px);
       --chord-split-h: 50dvh;
@@ -2307,7 +2301,7 @@
     }
 
     
-    /* === QA POLISH PASS (Beta 19 — Complete Obsidian & Champagne Gold) === */
+    /* === QA POLISH PASS (Beta 20 — Complete Obsidian & Champagne Gold) === */
     /* 1. Primary & Lobby Play Buttons (override .btn !important) */
     .btn.primary,
     .btn.primary.lobby-play-btn,
@@ -2509,7 +2503,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 19</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 20</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2525,7 +2519,6 @@
       <div class="readout">BAR <strong id="barReadout">1.1</strong></div>
       <div class="readout">BPM <input id="bpmInput" type="number" min="40" max="300" value="120" /><button id="btnAutoBpm" title="Auto Detect BPM จาก Click / Q / Cue" style="margin-left:3px;height:20px;padding:0 5px;border:1px solid var(--border);border-radius:4px;background:#2b303a;color:var(--accent);font-size:10px;font-weight:700;cursor:pointer;">Auto</button></div>
       <button class="btn" id="btnFit">Fit</button>
-      <button class="btn" id="btnLockAll" title="ล็อกเวฟทั้งหมด">🔓</button>
       <button class="btn" id="btnFullscreen" title="เต็มจอ">⛶</button>
       <button class="btn" id="btnSaveProject">Save</button>
       <button class="btn" id="btnProjects">Projects</button>
@@ -2608,7 +2601,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 19</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 20</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -2747,7 +2740,7 @@
       pxPerSec: DEFAULT_PX_PER_SEC,
       playheadSec: 0,
       isPlaying: false,
-      lockAll: false,
+      lockAll: true,
       headersHidden: true,
       headerWidth: 164,
       tracks: [],
@@ -2804,13 +2797,13 @@
           volume: t.volume,
           muted: !!t.muted,
           solo: !!t.solo,
-          locked: !!t.locked
+          locked: true
         };
       });
       return {
         label,
         bpm: state.bpm,
-        lockAll: !!state.lockAll,
+        lockAll: true,
         markers: state.markers.map(m => ({ ...m })),
         tracksMeta,
         trackRefs
@@ -2868,7 +2861,7 @@
       });
 
       state.bpm = prev.bpm;
-      state.lockAll = prev.lockAll;
+      state.lockAll = true;
       state.markers = prev.markers.map(m => ({ ...m }));
       state.tracks = prev.tracksMeta.map(meta => {
         const base = liveMap.get(meta.id) || prev.trackRefs.get(meta.id);
@@ -2881,7 +2874,7 @@
           volume: meta.volume,
           muted: meta.muted,
           solo: meta.solo,
-          locked: meta.locked
+          locked: true
         });
       }).filter(Boolean);
 
@@ -3085,7 +3078,7 @@
       state.playheadSec = 0;
       state.bpm = 120;
       state.pxPerSec = DEFAULT_PX_PER_SEC;
-      state.lockAll = false;
+      state.lockAll = true;
       state.lastSavedProjectId = null;
       state.activeSongName = '';
       scrollRoot.scrollLeft = 0;
@@ -3195,7 +3188,7 @@
         bpm: state.bpm,
         pxPerSec: state.pxPerSec,
         playheadSec: state.playheadSec,
-        lockAll: state.lockAll,
+        lockAll: true,
         headersHidden: state.headersHidden,
         headerWidth: state.headerWidth,
         lastSavedProjectId: state.lastSavedProjectId,
@@ -3212,7 +3205,7 @@
           volume: t.volume,
           muted: t.muted,
           solo: t.solo,
-          locked: t.locked,
+          locked: true,
           peaks: t.peaks
         }))
       };
@@ -4108,15 +4101,15 @@
         });
 
         const clip = document.createElement('div');
-        const isLocked = t.locked || state.lockAll;
-        clip.className = 'clip' + (isLocked ? ' locked' : '');
+        const isLocked = true;
+        clip.className = 'clip locked';
         clip.style.left = (t.startSec * state.pxPerSec) + 'px';
         clip.style.width = Math.max(24, t.durationSec * state.pxPerSec) + 'px';
         clip.style.background = t.color + '55';
 
         const label = document.createElement('div');
         label.className = 'clip-label';
-        label.textContent = (isLocked ? '🔒 ' : '') + t.name;
+        label.textContent = t.name;
 
         const wave = document.createElement('canvas');
         clip.append(wave, label);
@@ -4276,8 +4269,6 @@
       const effectiveW = getEffectiveHeaderWidth();
       document.documentElement.style.setProperty('--header-w', effectiveW + 'px');
       appEl.classList.toggle('headers-hidden', state.headersHidden);
-      document.getElementById('btnLockAll').textContent = state.lockAll ? '🔒' : '🔓';
-      document.getElementById('btnLockAll').classList.toggle('active', state.lockAll);
       const tracksTopBtn = document.getElementById('btnTracksTop');
       if (tracksTopBtn) tracksTopBtn.classList.toggle('active', !state.headersHidden);
       document.getElementById('bpmInput').value = String(state.bpm);
@@ -4532,15 +4523,6 @@
     document.getElementById('cornerBox').addEventListener('click', toggleHeaders);
     document.getElementById('btnTracksTop').addEventListener('click', toggleHeaders);
 
-    const toggleLockAll = () => {
-      pushUndo(state.lockAll ? 'ปลดล็อกเวฟทั้งหมด' : 'ล็อกเวฟทั้งหมด');
-      state.lockAll = !state.lockAll;
-      state.tracks.forEach(t => { t.locked = state.lockAll; });
-      persistSnapshot();
-      renderAll();
-      showToast(state.lockAll ? 'All waves locked' : 'All waves unlocked');
-    };
-    document.getElementById('btnLockAll').addEventListener('click', toggleLockAll);
 
     function getFullscreenElement() {
       return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null;
@@ -4845,7 +4827,7 @@
       state.bpm = snap.bpm || 120;
       state.pxPerSec = snap.pxPerSec || DEFAULT_PX_PER_SEC;
       state.playheadSec = snap.playheadSec || 0;
-      state.lockAll = !!snap.lockAll;
+      state.lockAll = true;
       state.headersHidden = !!snap.headersHidden;
       state.headerWidth = snap.headerWidth || 164;
       state.lastSavedProjectId = entry.id || snap.lastSavedProjectId || null;
@@ -4927,7 +4909,7 @@
       state.playheadSec = 0;
       state.bpm = 120;
       state.pxPerSec = DEFAULT_PX_PER_SEC;
-      state.lockAll = false;
+      state.lockAll = true;
       state.lastSavedProjectId = null;
       state.activeSongName = '';
       scrollRoot.scrollLeft = 0;
@@ -6240,7 +6222,7 @@
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
 
-    /* === Stage Chord Viewer (Beta 19 — Auto-Match + Original Image + Offline Cache) === */
+    /* === Stage Chord Viewer (Beta 20 — Auto-Match + Original Image + Offline Cache) === */
     const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
     const CHORD_INDEX_KEY = 'hc_live_chords_index_v1';
     const CHORD_PREFS_KEY = 'hc_live_chord_prefs_v2';
