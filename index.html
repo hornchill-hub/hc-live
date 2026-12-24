@@ -483,7 +483,7 @@
       padding: 8px 14px;
       border-radius: 8px;
       font-size: 12px;
-      z-index: 90;
+      z-index: 150;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s ease;
@@ -497,7 +497,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 80;
+      z-index: 110;
       padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
@@ -1699,7 +1699,7 @@
       box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
     }
   
-    /* === HC Live Stage Chord Viewer (Beta 11 — Compact Auto-Match, Original Image) === */
+    /* === HC Live Stage Chord Viewer (Beta 12 — Compact Auto-Match, Original Image) === */
     :root {
       --chord-split-w: min(46vw, 560px);
       --chord-split-h: 50dvh;
@@ -1727,7 +1727,7 @@
     .chord-overlay {
       position: fixed;
       inset: 0;
-      z-index: 9400;
+      z-index: 98;
       display: none;
       flex-direction: column;
       background: #e2e8f0;
@@ -1932,7 +1932,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 11</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 12</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2030,7 +2030,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 11</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 12</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -5501,7 +5501,7 @@
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
 
-    /* === Stage Chord Viewer (Beta 11 — Auto-Match + Original Image + Offline Cache) === */
+    /* === Stage Chord Viewer (Beta 12 — Auto-Match + Original Image + Offline Cache) === */
     const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
     const CHORD_INDEX_KEY = 'hc_live_chords_index_v1';
     const CHORD_PREFS_KEY = 'hc_live_chord_prefs_v2';
