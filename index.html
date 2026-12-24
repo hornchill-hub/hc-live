@@ -1699,7 +1699,7 @@
       box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
     }
   
-    /* === HC Live Stage Chord Viewer (Beta 12 — Compact Auto-Match, Original Image) === */
+    /* === HC Live Stage Chord Viewer (Beta 13 — Compact Auto-Match, Original Image) === */
     :root {
       --chord-split-w: min(46vw, 560px);
       --chord-split-h: 50dvh;
@@ -1932,7 +1932,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 12</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 13</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2030,7 +2030,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 12</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 13</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -2174,7 +2174,8 @@
       headerWidth: 164,
       tracks: [],
       markers: [],
-      lastSavedProjectId: null
+      lastSavedProjectId: null,
+      activeSongName: ''
     };
 
     let audioCtx = null;
@@ -2508,6 +2509,7 @@
       state.pxPerSec = DEFAULT_PX_PER_SEC;
       state.lockAll = false;
       state.lastSavedProjectId = null;
+      state.activeSongName = '';
       scrollRoot.scrollLeft = 0;
 
       // Clear all IndexedDB stores
@@ -2619,6 +2621,7 @@
         headersHidden: state.headersHidden,
         headerWidth: state.headerWidth,
         lastSavedProjectId: state.lastSavedProjectId,
+        activeSongName: state.activeSongName || '',
         markers: state.markers,
         tracks: state.tracks.map(t => ({
           id: t.id,
@@ -4267,6 +4270,7 @@
       state.headersHidden = !!snap.headersHidden;
       state.headerWidth = snap.headerWidth || 164;
       state.lastSavedProjectId = entry.id || snap.lastSavedProjectId || null;
+      state.activeSongName = String(entry.name || snap.activeSongName || '').trim();
       state.markers = Array.isArray(snap.markers) ? snap.markers : [];
       state.tracks = [];
 
@@ -4287,6 +4291,7 @@
       persistSnapshot();
       renderAll();
       document.getElementById('projectsModal').classList.remove('open');
+      if (typeof chordOpen !== 'undefined' && chordOpen) syncActiveSongChord(false, state.activeSongName);
       scheduleAutoFitToFullSong();
       showToast(`Opened: ${entry.name}`);
     }
@@ -4345,9 +4350,11 @@
       state.pxPerSec = DEFAULT_PX_PER_SEC;
       state.lockAll = false;
       state.lastSavedProjectId = null;
+      state.activeSongName = '';
       scrollRoot.scrollLeft = 0;
       persistSnapshot();
       renderAll();
+      if (typeof chordOpen !== 'undefined' && chordOpen) syncActiveSongChord(false, '');
       await cleanupOrphanBuffers();
       const confirmBox = document.getElementById('newProjectConfirm');
       if (confirmBox) confirmBox.style.display = 'none';
@@ -4421,6 +4428,10 @@
       const wipeBox = document.getElementById('wipeAllConfirm');
       if (wipeBox) wipeBox.style.display = 'none';
       setProjectsToolsOpen(false);
+      if (typeof gdriveDragonSearch !== 'undefined' && gdriveDragonSearch && gdriveDragonSearch.value) {
+        gdriveDragonSearch.value = '';
+        if (typeof renderDragonFolderList === 'function') renderDragonFolderList('');
+      }
       document.getElementById('projectsModal').classList.add('open');
       await renderProjectsModalList();
       await refreshStorageMeterUI();
@@ -5014,8 +5025,9 @@
               await loadSavedProject(cached);
               if (myEpoch !== activeLoadEpoch) return;
               setGdriveProgress(1, 1);
+              state.activeSongName = String(folder.cleanName || cached.name || '').trim();
               setGdriveStatus(`⚡ เปิด "${folder.cleanName}" จากแคชในเครื่องเรียบร้อย`);
-              if (typeof chordOpen !== 'undefined' && chordOpen) syncActiveSongChord(false);
+              if (typeof chordOpen !== 'undefined' && chordOpen) syncActiveSongChord(false, state.activeSongName);
               showToast(`⚡ เปิด "${folder.cleanName}" ทันทีจากเครื่อง!`);
               gdriveBusy = false;
               setGdriveButtonsDisabled(false);
@@ -5080,6 +5092,7 @@
         state.markers = [];
         state.playheadSec = 0;
         state.lastSavedProjectId = null;
+        state.activeSongName = String(folder.cleanName || folder.rawTitle || '').trim();
         if (folder.bpm && folder.bpm >= 30 && folder.bpm <= 300) {
           state.bpm = folder.bpm;
           const bpmEl = document.getElementById('bpmInput');
@@ -5208,8 +5221,9 @@
         const bpmNote = folder.bpm ? ` • ${folder.bpm} BPM` : '';
         const srcNote = loadedFromHcLiveSubfolder ? ' • For HC Live' : '';
         const failNote = failedNames.length ? ` (ข้าม ${failedNames.length} ไฟล์ที่โหลดไม่สำเร็จ)` : '';
+        state.activeSongName = String(folder.cleanName || folder.rawTitle || '').trim();
         setGdriveStatus(`นำเข้า "${folder.cleanName}" (${loadedCount}/${audioFiles.length} แทร็ก${bpmNote}${srcNote})${failNote}`);
-        if (typeof chordOpen !== 'undefined' && chordOpen) syncActiveSongChord(false);
+        if (typeof chordOpen !== 'undefined' && chordOpen) syncActiveSongChord(false, state.activeSongName);
         showToast(failedNames.length
           ? `โหลด "${folder.cleanName}" ได้ ${loadedCount}/${audioFiles.length} แทร็ก (ข้าม ${failedNames.length} ไฟล์)`
           : `โหลด "${folder.cleanName}" ครบ ${loadedCount} แทร็กเรียบร้อย!`);
@@ -5501,7 +5515,7 @@
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
 
-    /* === Stage Chord Viewer (Beta 12 — Auto-Match + Original Image + Offline Cache) === */
+    /* === Stage Chord Viewer (Beta 13 — Auto-Match + Original Image + Offline Cache) === */
     const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
     const CHORD_INDEX_KEY = 'hc_live_chords_index_v1';
     const CHORD_PREFS_KEY = 'hc_live_chord_prefs_v2';
@@ -5571,6 +5585,9 @@
     }
     function getActiveSongName() {
       try {
+        if (state && state.activeSongName && String(state.activeSongName).trim()) {
+          return String(state.activeSongName).trim();
+        }
         if (state && state.lastSavedProjectId) {
           const idx = readProjectsIndex();
           const entry = idx.find(p => p && p.id === state.lastSavedProjectId);
@@ -5650,7 +5667,8 @@
       if (chordImgStageEl) chordImgStageEl.style.display = 'none';
       if (chordCacheTagEl) chordCacheTagEl.classList.remove('show');
     }
-    async function displayChordFile(fileObj, forceReload = false) {
+    let chordSyncEpoch = 0;
+    async function displayChordFile(fileObj, forceReload = false, expectedEpoch = null) {
       if (!fileObj || !fileObj.id) return;
       chordCurrentFile = fileObj;
       if (chordTitleBadgeEl) chordTitleBadgeEl.textContent = fileObj.title || fileObj.name;
@@ -5661,6 +5679,7 @@
         arrBuf = await idbGetBuffer(cacheKey);
         if (arrBuf) fromCache = true;
       }
+      if (expectedEpoch !== null && expectedEpoch !== chordSyncEpoch) return;
       if (!arrBuf) {
         showChordEmpty(`กำลังโหลดคอร์ด "${fileObj.title}"...`, 'ระบบจะบันทึกลงเครื่องไว้ให้เปิดดูแบบออฟไลน์ครั้งถัดไป');
         try {
@@ -5671,10 +5690,12 @@
           await idbPutBuffer(cacheKey, arrBuf);
           chordCachedIds.add(fileObj.id);
         } catch (err) {
+          if (expectedEpoch !== null && expectedEpoch !== chordSyncEpoch) return;
           showChordEmpty(`โหลดภาพคอร์ด "${fileObj.title}" ไม่สำเร็จ`, `ตรวจสอบอินเทอร์เน็ตแล้วกด ↻ ลองใหม่ หรือเลือกภาพจากเครื่อง (${err && err.message ? err.message : 'network'})`);
           return;
         }
       }
+      if (expectedEpoch !== null && expectedEpoch !== chordSyncEpoch) return;
       try {
         if (chordObjectUrl) URL.revokeObjectURL(chordObjectUrl);
         const blob = new Blob([arrBuf], { type: fileObj.mimeType || 'image/png' });
@@ -5692,23 +5713,29 @@
         showChordEmpty('แสดงภาพคอร์ดไม่ได้', 'ลองกด ↻ โหลดใหม่หรือเปิดไฟล์ภาพจากเครื่อง');
       }
     }
-    async function syncActiveSongChord(forceReload = false) {
+    async function syncActiveSongChord(forceReload = false, explicitSongName = null) {
+      const myEpoch = ++chordSyncEpoch;
       if (!chordFilesLoaded) {
         loadCachedChordIndex();
         await refreshChordCacheFlags();
       }
+      if (myEpoch !== chordSyncEpoch) return;
       if (!chordFiles.length || forceReload) {
         await fetchChordFilesFromDrive(forceReload);
       }
-      const activeSong = getActiveSongName();
+      if (myEpoch !== chordSyncEpoch) return;
+      const activeSong = (explicitSongName !== null && explicitSongName !== undefined)
+        ? String(explicitSongName).trim()
+        : getActiveSongName();
       if (!activeSong) {
+        chordCurrentFile = null;
         showChordEmpty('ยังไม่ได้โหลดเพลง', 'เลือกเพลงจากรายการก่อน ระบบจะแสดงคอร์ดเพลงนั้นให้เองอัตโนมัติ');
         return;
       }
       const matched = findBestChordForSong(activeSong);
       if (matched) {
         if (forceReload || !chordCurrentFile || chordCurrentFile.id !== matched.id || chordImgStageEl.style.display === 'none') {
-          await displayChordFile(matched, forceReload);
+          await displayChordFile(matched, forceReload, myEpoch);
         }
         return;
       }
