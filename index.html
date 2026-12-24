@@ -1698,6 +1698,223 @@
       color: #fff;
       box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
     }
+  
+    /* === HC Live Stage Chord Viewer (Preview) === */
+    .btn-chords-active {
+      background: rgba(34, 211, 238, 0.2) !important;
+      border-color: rgba(34, 211, 238, 0.8) !important;
+      color: #67e8f9 !important;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.28);
+    }
+    .chord-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9400;
+      display: none;
+      flex-direction: column;
+      background: #0b0f18;
+      color: #f1f5f9;
+      border-left: 1px solid rgba(34, 211, 238, 0.25);
+      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.55);
+    }
+    .chord-overlay.open {
+      display: flex;
+    }
+    .chord-overlay.split-mode {
+      inset: 0 0 0 auto;
+      width: min(50vw, 580px);
+      height: 100vh;
+      height: 100dvh;
+    }
+    @media (max-width: 760px) and (orientation: portrait) {
+      .chord-overlay.split-mode {
+        inset: auto 0 0 0;
+        width: 100vw;
+        height: 52vh;
+        height: 52dvh;
+        border-left: none;
+        border-top: 2px solid rgba(34, 211, 238, 0.5);
+        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.65);
+      }
+    }
+    .chord-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #131824;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .chord-topbar-left, .chord-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .chord-title-badge {
+      font-size: 13px;
+      font-weight: 700;
+      color: #67e8f9;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+    .chord-cache-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #22c55e;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 999px;
+      padding: 2px 7px;
+      display: none;
+    }
+    .chord-cache-tag.show { display: inline-flex; align-items: center; gap: 3px; }
+    .chord-btn {
+      height: 30px;
+      padding: 0 9px;
+      font-size: 11.5px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #1e2638;
+      color: #e2e8f0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .chord-btn:hover { background: #263149; }
+    .chord-btn.active {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.75);
+      color: #67e8f9;
+    }
+    .chord-btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 700;
+    }
+    .chord-zoom-readout {
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+      min-width: 38px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .chord-picker-panel {
+      display: none;
+      flex-direction: column;
+      max-height: 280px;
+      background: #111622;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.3);
+      padding: 8px 10px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .chord-picker-panel.open { display: flex; }
+    .chord-picker-search {
+      height: 34px;
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #0b0f18;
+      color: #f8fafc;
+      padding: 0 10px;
+      font-size: 13px;
+    }
+    .chord-picker-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .chord-picker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: #171e2e;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .chord-picker-item:hover { background: #202a40; }
+    .chord-picker-item.selected {
+      border-color: rgba(34, 211, 238, 0.75);
+      background: rgba(34, 211, 238, 0.14);
+      color: #67e8f9;
+      font-weight: 700;
+    }
+    .chord-viewport {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px;
+      background: #0b0f18;
+    }
+    .chord-viewport.light-bg {
+      background: #e2e8f0;
+    }
+    .chord-img-stage {
+      transform-origin: top center;
+      transition: transform 0.12s ease-out;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+    .chord-img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      user-select: none;
+      -webkit-user-drag: none;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+    .chord-img.inverted {
+      filter: invert(0.92) hue-rotate(180deg) contrast(1.08) brightness(0.96);
+    }
+    .chord-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 40px 20px;
+      color: #94a3b8;
+      font-size: 13.5px;
+      line-height: 1.5;
+      max-width: 360px;
+      margin: auto;
+    }
+    .chord-empty strong { color: #f1f5f9; font-size: 15px; }
+    .chord-empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
   </style>
 </head>
 <body>
@@ -1738,13 +1955,14 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test8</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test9</div>
   </div>
 
   <div id="app" class="headers-hidden">
     <div class="transport-bar" id="transportBar">
       <button class="btn" id="btnTracksTop" title="แสดง/ซ่อนหัวแทร็ก">Tracks</button>
       <button class="btn" id="btnMixerTop" title="เปิดหน้า Mixer (ปรับเสียงง่ายบนเวที)">Mixer</button>
+      <button class="btn" id="btnChordsTop" title="เปิดดูคอร์ดเพลง (ไม่หยุดเพลง)">คอร์ด</button>
       <button class="btn primary" id="btnPlay" title="Play">▶</button>
       <button class="btn" id="btnStop" title="Stop">■</button>
       <button class="btn" id="btnUndo" title="ย้อนกลับการแก้ไขล่าสุด (Undo / Ctrl+Z)" disabled>Undo</button>
@@ -1835,7 +2053,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test8</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test9</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -1917,11 +2135,50 @@
         <span class="mixer-hint">แตะ 2 ครั้งที่เฟดเดอร์ = 100%</span>
         <button class="btn" id="btnMixerUnmuteAll" title="ปลด Mute / Solo ทุกแทร็ก">เคลียร์ M/S</button>
         <button class="btn" id="btnMixerResetVol" title="รีเซ็ตทุกแทร็กเป็น 100%">รีเซ็ต 100%</button>
+        <button class="btn" id="btnMixerChords" title="เปิดดูคอร์ดเพลง">คอร์ด</button>
         <button class="btn primary" id="btnMixerClose">✕ ปิด</button>
       </div>
     </div>
     <div class="mixer-channels" id="mixerChannels"></div>
   </div>
+
+  <div class="chord-overlay" id="chordOverlay" aria-hidden="true" role="dialog" aria-label="ดูคอร์ดเพลง">
+    <div class="chord-topbar">
+      <div class="chord-topbar-left">
+        <span class="chord-title-badge" id="chordTitleBadge">คอร์ดเพลง</span>
+        <span class="chord-cache-tag" id="chordCacheTag">⚡ ในเครื่อง</span>
+      </div>
+      <div class="chord-topbar-right">
+        <button class="chord-btn" id="btnChordPicker" type="button" title="เลือกหรือผูกไฟล์คอร์ด">เลือกเพลง ▾</button>
+        <button class="chord-btn active" id="btnChordDark" type="button" title="สลับโหมดพื้นมืด / พื้นขาว">มืด</button>
+        <button class="chord-btn" id="btnChordMode" type="button" title="สลับเต็มจอ / แบ่งครึ่งจอ">แบ่งครึ่ง</button>
+        <button class="chord-btn" id="btnChordZoomOut" type="button" title="ย่อ">−</button>
+        <span class="chord-zoom-readout" id="chordZoomReadout">100%</span>
+        <button class="chord-btn" id="btnChordZoomIn" type="button" title="ขยาย">+</button>
+        <button class="chord-btn" id="btnChordRefresh" type="button" title="โหลดรายชื่อและภาพคอร์ดใหม่จาก Drive">↻</button>
+        <button class="chord-btn primary" id="btnChordClose" type="button">✕ ปิด</button>
+      </div>
+    </div>
+    <div class="chord-picker-panel" id="chordPickerPanel">
+      <input class="chord-picker-search" id="chordPickerSearch" type="search" placeholder="ค้นหาชื่อเพลงใน คอร์ด dragon &amp; the sun..." />
+      <div class="chord-picker-list" id="chordPickerList"></div>
+    </div>
+    <div class="chord-viewport" id="chordViewport">
+      <div class="chord-empty" id="chordEmpty">
+        <strong id="chordEmptyTitle">ยังไม่ได้เปิดคอร์ดเพลง</strong>
+        <span id="chordEmptySub">กด "เลือกเพลง ▾" เพื่อเลือกคอร์ดจากโฟลเดอร์ คอร์ด dragon &amp; the sun หรือเปิดไฟล์ภาพจากเครื่อง</span>
+        <div class="chord-empty-actions">
+          <button class="chord-btn active" id="btnChordEmptyPick" type="button">เลือกจาก Drive</button>
+          <button class="chord-btn" id="btnChordLoadLocal" type="button">+ เลือกรูปจากเครื่อง</button>
+        </div>
+      </div>
+      <div class="chord-img-stage" id="chordImgStage" style="display:none;">
+        <img class="chord-img inverted" id="chordImg" alt="คอร์ดเพลง" />
+      </div>
+    </div>
+    <input type="file" id="chordLocalFileInput" accept="image/*" style="display:none;" />
+  </div>
+
 
   <script>
     const DEFAULT_PX_PER_SEC = 8.4;
@@ -2211,7 +2468,7 @@
     }
 
     async function cleanupOrphanBuffers() {
-      const existingKeys = new Set(await idbListBufferKeys());
+      const existingKeys = new Set((await idbListBufferKeys()).filter(k => !String(k || '').startsWith('chord_img::')));
       const referenced = new Set();
 
       // Dedupe active tracks: prefer projectBufferKey when it actually exists in IDB
@@ -4734,7 +4991,10 @@
           pageToken = data.nextPageToken || '';
         } while (pageToken);
 
+        const chordFolderHit = allFiles.find(f => f && (f.id === GDRIVE_CHORDS_FOLDER_ID || /คอร์ด/i.test(String(f.name || ''))));
+        if (chordFolderHit) gdriveChordsFolderId = chordFolderHit.id;
         gdriveDragonFolders = allFiles
+          .filter(f => f && f.id !== GDRIVE_CHORDS_FOLDER_ID && !/คอร์ด/i.test(String(f.name || '')))
           .map(f => ({ id: f.id, ...parseDragonFolderMeta(f.name) }))
           .sort((a, b) => (a.major - b.major) || (a.minor - b.minor) || a.rawTitle.localeCompare(b.rawTitle, 'th'));
         gdriveDragonLoaded = true;
@@ -5268,6 +5528,386 @@
       renderMixerChannels();
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
+
+    /* === Stage Chord Viewer (Drive Sync + Offline IndexedDB Cache) === */
+    const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
+    const CHORD_INDEX_KEY = 'hc_live_chords_index_v1';
+    const CHORD_LINKS_KEY = 'hc_live_chord_links_v1';
+    const CHORD_PREFS_KEY = 'hc_live_chord_prefs_v1';
+
+    let gdriveChordsFolderId = GDRIVE_CHORDS_FOLDER_ID;
+    let chordFiles = [];
+    let chordFilesLoaded = false;
+    let chordOpen = false;
+    let chordPickerOpen = false;
+    let chordCurrentFile = null;
+    let chordObjectUrl = null;
+    let chordCachedIds = new Set();
+
+    const chordOverlayEl = document.getElementById('chordOverlay');
+    const chordTitleBadgeEl = document.getElementById('chordTitleBadge');
+    const chordCacheTagEl = document.getElementById('chordCacheTag');
+    const chordPickerPanelEl = document.getElementById('chordPickerPanel');
+    const chordPickerSearchEl = document.getElementById('chordPickerSearch');
+    const chordPickerListEl = document.getElementById('chordPickerList');
+    const chordViewportEl = document.getElementById('chordViewport');
+    const chordEmptyEl = document.getElementById('chordEmpty');
+    const chordEmptyTitleEl = document.getElementById('chordEmptyTitle');
+    const chordEmptySubEl = document.getElementById('chordEmptySub');
+    const chordImgStageEl = document.getElementById('chordImgStage');
+    const chordImgEl = document.getElementById('chordImg');
+    const chordZoomReadoutEl = document.getElementById('chordZoomReadout');
+    const btnChordsTopEl = document.getElementById('btnChordsTop');
+    const btnMixerChordsEl = document.getElementById('btnMixerChords');
+    const btnChordDarkEl = document.getElementById('btnChordDark');
+    const btnChordModeEl = document.getElementById('btnChordMode');
+    const btnChordPickerEl = document.getElementById('btnChordPicker');
+    const chordLocalFileInputEl = document.getElementById('chordLocalFileInput');
+
+    function readChordPrefs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CHORD_PREFS_KEY) || '{}');
+        return {
+          dark: raw.dark !== false,
+          split: !!raw.split,
+          zoom: Math.max(0.6, Math.min(2.8, Number(raw.zoom) || 1))
+        };
+      } catch {
+        return { dark: true, split: false, zoom: 1 };
+      }
+    }
+    let chordPrefs = readChordPrefs();
+    function saveChordPrefs() {
+      try { localStorage.setItem(CHORD_PREFS_KEY, JSON.stringify(chordPrefs)); } catch {}
+    }
+    function applyChordPrefs() {
+      if (chordImgEl) chordImgEl.classList.toggle('inverted', !!chordPrefs.dark);
+      if (chordViewportEl) chordViewportEl.classList.toggle('light-bg', !chordPrefs.dark);
+      if (btnChordDarkEl) {
+        btnChordDarkEl.classList.toggle('active', !!chordPrefs.dark);
+        btnChordDarkEl.textContent = chordPrefs.dark ? 'มืด' : 'ขาว';
+      }
+      if (chordOverlayEl) chordOverlayEl.classList.toggle('split-mode', !!chordPrefs.split);
+      if (btnChordModeEl) {
+        btnChordModeEl.classList.toggle('active', !!chordPrefs.split);
+        btnChordModeEl.textContent = chordPrefs.split ? 'เต็มจอ' : 'แบ่งครึ่ง';
+      }
+      const pct = Math.round(chordPrefs.zoom * 100);
+      if (chordZoomReadoutEl) chordZoomReadoutEl.textContent = `${pct}%`;
+      if (chordImgEl) {
+        chordImgEl.style.width = `${pct}%`;
+        chordImgEl.style.maxWidth = 'none';
+      }
+    }
+
+    function readChordLinks() {
+      try { return JSON.parse(localStorage.getItem(CHORD_LINKS_KEY) || '{}') || {}; } catch { return {}; }
+    }
+    function saveChordLink(songKey, fileId) {
+      if (!songKey || !fileId) return;
+      const map = readChordLinks();
+      map[songKey] = fileId;
+      try { localStorage.setItem(CHORD_LINKS_KEY, JSON.stringify(map)); } catch {}
+    }
+    function normalizeChordText(str) {
+      return String(str || '')
+        .replace(/\.(png|jpe?g|webp|gif)$/i, '')
+        .replace(/^\d+(?:\.\d+)?\.?\s+/, '')
+        .replace(/\s*\(\s*\d+(?:\.\d+)?\s*bpm\s*\)\s*/gi, '')
+        .replace(/\s*\(ซ้ำ\)\s*/g, '')
+        .toLowerCase()
+        .replace(/[\s\-_.'’"“”!?.,:;()\[\]]+/g, '')
+        .trim();
+    }
+    function getActiveSongName() {
+      try {
+        if (state && state.lastSavedProjectId) {
+          const idx = readProjectsIndex();
+          const entry = idx.find(p => p && p.id === state.lastSavedProjectId);
+          if (entry && entry.name) return String(entry.name).trim();
+        }
+      } catch {}
+      return '';
+    }
+    function loadCachedChordIndex() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(CHORD_INDEX_KEY) || '[]');
+        if (Array.isArray(arr) && arr.length) {
+          chordFiles = arr;
+          chordFilesLoaded = true;
+        }
+      } catch {}
+    }
+    async function refreshChordCacheFlags() {
+      const keys = await idbListBufferKeys();
+      chordCachedIds = new Set(
+        keys
+          .filter(k => String(k || '').startsWith('chord_img::'))
+          .map(k => String(k).slice('chord_img::'.length))
+      );
+    }
+    async function fetchChordFilesFromDrive(force = false) {
+      if (!force && chordFilesLoaded && chordFiles.length) return chordFiles;
+      try {
+        const q = `'${gdriveChordsFolderId}' in parents and mimeType contains 'image/' and trashed = false`;
+        let raw = [];
+        let pageToken = '';
+        do {
+          const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+          const res = await fetch(url, { referrerPolicy: 'strict-origin-when-cross-origin' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          raw = raw.concat(data.files || []);
+          pageToken = data.nextPageToken || '';
+        } while (pageToken);
+
+        chordFiles = raw
+          .filter(f => f && f.id && f.name && !/\(ซ้ำ\)/.test(String(f.name)))
+          .map(f => ({
+            id: f.id,
+            name: f.name,
+            title: String(f.name).replace(/\.(png|jpe?g|webp|gif)$/i, '').trim(),
+            norm: normalizeChordText(f.name),
+            mimeType: f.mimeType || 'image/png',
+            size: Number(f.size || 0)
+          }))
+          .sort((a, b) => a.title.localeCompare(b.title, 'th'));
+        chordFilesLoaded = true;
+        try { localStorage.setItem(CHORD_INDEX_KEY, JSON.stringify(chordFiles)); } catch {}
+        await refreshChordCacheFlags();
+        renderChordPickerList(chordPickerSearchEl ? chordPickerSearchEl.value : '');
+        return chordFiles;
+      } catch (err) {
+        loadCachedChordIndex();
+        await refreshChordCacheFlags();
+        renderChordPickerList(chordPickerSearchEl ? chordPickerSearchEl.value : '');
+        if (!chordFiles.length) {
+          showChordEmpty('โหลดรายชื่อคอร์ดไม่สำเร็จ', `ไม่สามารถเชื่อมต่อโฟลเดอร์ คอร์ด dragon & the sun (${err && err.message ? err.message : 'ออฟไลน์'})`);
+        }
+        return chordFiles;
+      }
+    }
+    function findBestChordForSong(songName) {
+      if (!chordFiles.length || !songName) return null;
+      const norm = normalizeChordText(songName);
+      if (!norm) return null;
+      const links = readChordLinks();
+      if (links[norm]) {
+        const linked = chordFiles.find(f => f.id === links[norm]);
+        if (linked) return linked;
+      }
+      const exact = chordFiles.find(f => f.norm === norm);
+      if (exact) return exact;
+      const partial = chordFiles.find(f => f.norm.includes(norm) || norm.includes(f.norm));
+      return partial || null;
+    }
+    function showChordEmpty(title, sub) {
+      if (chordEmptyTitleEl) chordEmptyTitleEl.textContent = title;
+      if (chordEmptySubEl) chordEmptySubEl.textContent = sub;
+      if (chordEmptyEl) chordEmptyEl.style.display = 'flex';
+      if (chordImgStageEl) chordImgStageEl.style.display = 'none';
+      if (chordCacheTagEl) chordCacheTagEl.classList.remove('show');
+    }
+    async function displayChordFile(fileObj, forceReload = false) {
+      if (!fileObj || !fileObj.id) return;
+      chordCurrentFile = fileObj;
+      if (chordTitleBadgeEl) chordTitleBadgeEl.textContent = fileObj.title || fileObj.name;
+      const cacheKey = `chord_img::${fileObj.id}`;
+      let arrBuf = null;
+      let fromCache = false;
+      if (!forceReload) {
+        arrBuf = await idbGetBuffer(cacheKey);
+        if (arrBuf) fromCache = true;
+      }
+      if (!arrBuf) {
+        showChordEmpty(`กำลังโหลดคอร์ด "${fileObj.title}"...`, 'ระบบจะบันทึกลงเครื่องไว้ให้เปิดดูแบบออฟไลน์ครั้งถัดไป');
+        try {
+          const dlUrl = `${GDRIVE_PROXY_URL}/?id=${encodeURIComponent(fileObj.id)}`;
+          const res = await fetch(dlUrl, { referrerPolicy: 'strict-origin-when-cross-origin' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          arrBuf = await res.arrayBuffer();
+          await idbPutBuffer(cacheKey, arrBuf);
+          chordCachedIds.add(fileObj.id);
+        } catch (err) {
+          showChordEmpty(`โหลดภาพคอร์ด "${fileObj.title}" ไม่สำเร็จ`, `ตรวจสอบอินเทอร์เน็ตแล้วกด ↻ ลองใหม่ หรือเลือกภาพจากเครื่อง (${err && err.message ? err.message : 'network'})`);
+          return;
+        }
+      }
+      try {
+        if (chordObjectUrl) URL.revokeObjectURL(chordObjectUrl);
+        const blob = new Blob([arrBuf], { type: fileObj.mimeType || 'image/png' });
+        chordObjectUrl = URL.createObjectURL(blob);
+        if (chordImgEl) chordImgEl.src = chordObjectUrl;
+        if (chordEmptyEl) chordEmptyEl.style.display = 'none';
+        if (chordImgStageEl) chordImgStageEl.style.display = 'flex';
+        if (chordCacheTagEl) chordCacheTagEl.classList.toggle('show', fromCache || chordCachedIds.has(fileObj.id));
+        if (chordViewportEl) chordViewportEl.scrollTop = 0;
+        applyChordPrefs();
+        renderChordPickerList(chordPickerSearchEl ? chordPickerSearchEl.value : '');
+      } catch {
+        showChordEmpty('แสดงภาพคอร์ดไม่ได้', 'ลองกด ↻ โหลดใหม่หรือเปิดไฟล์ภาพจากเครื่อง');
+      }
+    }
+    function renderChordPickerList(query = '') {
+      if (!chordPickerListEl) return;
+      const needle = normalizeChordText(query);
+      const list = needle
+        ? chordFiles.filter(f => f.norm.includes(needle) || f.title.toLowerCase().includes(String(query || '').toLowerCase()))
+        : chordFiles;
+      chordPickerListEl.innerHTML = '';
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'padding:10px;text-align:center;color:#94a3b8;font-size:12px;';
+        empty.textContent = chordFilesLoaded ? 'ไม่พบชื่อเพลงที่ค้นหา' : 'ยังไม่ได้โหลดรายชื่อเพลง กด ↻ ด้านบน';
+        chordPickerListEl.appendChild(empty);
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      list.forEach(f => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'chord-picker-item' + (chordCurrentFile && chordCurrentFile.id === f.id ? ' selected' : '');
+        const label = document.createElement('span');
+        label.textContent = f.title;
+        const badge = document.createElement('span');
+        badge.style.cssText = 'font-size:10px;color:' + (chordCachedIds.has(f.id) ? '#4ade80' : '#94a3b8') + ';flex-shrink:0;';
+        badge.textContent = chordCachedIds.has(f.id) ? '⚡ ในเครื่อง' : 'Drive';
+        item.append(label, badge);
+        item.addEventListener('click', () => {
+          const activeSong = getActiveSongName();
+          if (activeSong) saveChordLink(normalizeChordText(activeSong), f.id);
+          setChordPickerOpen(false);
+          displayChordFile(f, false);
+        });
+        frag.appendChild(item);
+      });
+      chordPickerListEl.appendChild(frag);
+    }
+    function setChordPickerOpen(open) {
+      chordPickerOpen = !!open;
+      if (chordPickerPanelEl) chordPickerPanelEl.classList.toggle('open', chordPickerOpen);
+      if (btnChordPickerEl) btnChordPickerEl.classList.toggle('active', chordPickerOpen);
+      if (chordPickerOpen) {
+        renderChordPickerList(chordPickerSearchEl ? chordPickerSearchEl.value : '');
+        if (chordPickerSearchEl) setTimeout(() => chordPickerSearchEl.focus(), 60);
+      }
+    }
+    async function setChordOpen(open) {
+      chordOpen = !!open;
+      if (chordOverlayEl) {
+        chordOverlayEl.classList.toggle('open', chordOpen);
+        chordOverlayEl.setAttribute('aria-hidden', chordOpen ? 'false' : 'true');
+      }
+      if (btnChordsTopEl) btnChordsTopEl.classList.toggle('btn-chords-active', chordOpen);
+      if (btnMixerChordsEl) btnMixerChordsEl.classList.toggle('btn-chords-active', chordOpen);
+      if (!chordOpen) {
+        setChordPickerOpen(false);
+        return;
+      }
+      applyChordPrefs();
+      if (!chordFilesLoaded) {
+        loadCachedChordIndex();
+        await refreshChordCacheFlags();
+      }
+      if (!chordFiles.length) {
+        showChordEmpty('กำลังเชื่อมต่อโฟลเดอร์คอร์ด...', 'กำลังดึงรายชื่อไฟล์จาก คอร์ด dragon & the sun');
+        await fetchChordFilesFromDrive(false);
+      }
+      const activeSong = getActiveSongName();
+      if (activeSong) {
+        const matched = findBestChordForSong(activeSong);
+        if (matched) {
+          if (!chordCurrentFile || chordCurrentFile.id !== matched.id) {
+            await displayChordFile(matched, false);
+          }
+          return;
+        }
+        if (chordTitleBadgeEl) chordTitleBadgeEl.textContent = activeSong;
+        showChordEmpty(`ยังไม่พบคอร์ดเพลง "${activeSong}"`, 'กด "เลือกจาก Drive" เพื่อจับคู่ภาพคอร์ดเอง หรือเลือกรูปจากเครื่อง');
+      } else if (chordCurrentFile) {
+        return;
+      } else if (chordFiles.length) {
+        setChordPickerOpen(true);
+        showChordEmpty('เลือกเพลงที่ต้องการดูคอร์ด', `พบคอร์ดทั้งหมด ${chordFiles.length} เพลงใน คอร์ด dragon & the sun`);
+      }
+    }
+
+    if (btnChordsTopEl) btnChordsTopEl.addEventListener('click', () => setChordOpen(!chordOpen));
+    if (btnMixerChordsEl) btnMixerChordsEl.addEventListener('click', () => setChordOpen(!chordOpen));
+    document.getElementById('btnChordClose').addEventListener('click', () => setChordOpen(false));
+    if (btnChordPickerEl) btnChordPickerEl.addEventListener('click', () => setChordPickerOpen(!chordPickerOpen));
+    document.getElementById('btnChordEmptyPick').addEventListener('click', () => setChordPickerOpen(true));
+    document.getElementById('btnChordLoadLocal').addEventListener('click', () => chordLocalFileInputEl && chordLocalFileInputEl.click());
+    if (chordLocalFileInputEl) {
+      chordLocalFileInputEl.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (chordObjectUrl) URL.revokeObjectURL(chordObjectUrl);
+        chordObjectUrl = URL.createObjectURL(file);
+        if (chordImgEl) chordImgEl.src = chordObjectUrl;
+        if (chordTitleBadgeEl) chordTitleBadgeEl.textContent = file.name.replace(/\.(png|jpe?g|webp|gif)$/i, '');
+        if (chordEmptyEl) chordEmptyEl.style.display = 'none';
+        if (chordImgStageEl) chordImgStageEl.style.display = 'flex';
+        if (chordCacheTagEl) chordCacheTagEl.classList.remove('show');
+        applyChordPrefs();
+        e.target.value = '';
+      });
+    }
+    if (btnChordDarkEl) btnChordDarkEl.addEventListener('click', () => {
+      chordPrefs.dark = !chordPrefs.dark;
+      saveChordPrefs();
+      applyChordPrefs();
+    });
+    if (btnChordModeEl) btnChordModeEl.addEventListener('click', () => {
+      chordPrefs.split = !chordPrefs.split;
+      saveChordPrefs();
+      applyChordPrefs();
+    });
+    document.getElementById('btnChordZoomIn').addEventListener('click', () => {
+      chordPrefs.zoom = Math.min(2.8, Math.round((chordPrefs.zoom + 0.2) * 10) / 10);
+      saveChordPrefs();
+      applyChordPrefs();
+    });
+    document.getElementById('btnChordZoomOut').addEventListener('click', () => {
+      chordPrefs.zoom = Math.max(0.6, Math.round((chordPrefs.zoom - 0.2) * 10) / 10);
+      saveChordPrefs();
+      applyChordPrefs();
+    });
+    document.getElementById('btnChordRefresh').addEventListener('click', async () => {
+      showToast('กำลังรีเฟรชคอร์ดจาก Google Drive...');
+      await fetchChordFilesFromDrive(true);
+      if (chordCurrentFile) {
+        const updated = chordFiles.find(f => f.id === chordCurrentFile.id) || chordCurrentFile;
+        await displayChordFile(updated, true);
+      }
+      showToast(`อัปเดตรายการคอร์ดแล้ว (${chordFiles.length} เพลง)`);
+    });
+    if (chordPickerSearchEl) {
+      chordPickerSearchEl.addEventListener('input', () => renderChordPickerList(chordPickerSearchEl.value));
+    }
+    if (chordImgEl) {
+      let lastTap = 0;
+      chordImgEl.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTap < 280 && e.touches.length === 0) {
+          chordPrefs.zoom = chordPrefs.zoom > 1.2 ? 1 : 1.6;
+          saveChordPrefs();
+          applyChordPrefs();
+        }
+        lastTap = now;
+      }, { passive: true });
+      chordImgEl.addEventListener('dblclick', () => {
+        chordPrefs.zoom = chordPrefs.zoom > 1.2 ? 1 : 1.6;
+        saveChordPrefs();
+        applyChordPrefs();
+      });
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && chordOpen) setChordOpen(false);
+    });
+    applyChordPrefs();
+    loadCachedChordIndex();
+
   </script>
 </body>
 </html>
