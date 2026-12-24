@@ -1699,7 +1699,7 @@
       box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
     }
   
-    /* === HC Live Stage Chord Viewer (Beta 16 — Compact Auto-Match, Original Image) === */
+    /* === HC Live Stage Chord Viewer (Beta 17 — Compact Auto-Match, Original Image) === */
     :root {
       --chord-split-w: min(46vw, 560px);
       --chord-split-h: 50dvh;
@@ -2377,7 +2377,7 @@
     }
 
     
-    /* === QA POLISH PASS (Beta 16 — Complete Obsidian & Champagne Gold) === */
+    /* === QA POLISH PASS (Beta 17 — Complete Obsidian & Champagne Gold) === */
     /* 1. Primary & Lobby Play Buttons (override .btn !important) */
     .btn.primary,
     .btn.primary.lobby-play-btn,
@@ -2479,6 +2479,55 @@
     }
     /* === END QA POLISH PASS === */
 
+    
+    /* === FINAL MICRO-POLISH (100% Obsidian & Champagne Gold) === */
+    /* Lobby Song Row Cards & Hover */
+    .lobby-song-row {
+      background: linear-gradient(180deg, #17171c, #121216) !important;
+      border: 1px solid #26262f !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .lobby-song-row:hover,
+    .lobby-song-row:active {
+      background: linear-gradient(180deg, #1e1b15, #151412) !important;
+      border-color: rgba(212, 180, 117, 0.52) !important;
+    }
+    .lobby-song-sub {
+      color: #9e9a90 !important;
+    }
+
+    /* Lobby & File List Scrollbars */
+    .lobby-song-list,
+    #gdriveFilesList,
+    #gdriveDragonList {
+      scrollbar-color: rgba(212, 180, 117, 0.36) rgba(255, 255, 255, 0.03) !important;
+    }
+    .lobby-song-list::-webkit-scrollbar-thumb,
+    #gdriveFilesList::-webkit-scrollbar-thumb,
+    #gdriveDragonList::-webkit-scrollbar-thumb {
+      background: rgba(212, 180, 117, 0.34) !important;
+      border-radius: 999px !important;
+    }
+    .lobby-song-list::-webkit-scrollbar-thumb:hover,
+    #gdriveFilesList::-webkit-scrollbar-thumb:hover,
+    #gdriveDragonList::-webkit-scrollbar-thumb:hover {
+      background: rgba(232, 207, 152, 0.58) !important;
+    }
+    .lobby-song-list::-webkit-scrollbar-track,
+    #gdriveFilesList::-webkit-scrollbar-track,
+    #gdriveDragonList::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03) !important;
+    }
+
+    /* Main App Version Badge */
+    #appVersionBadge {
+      color: rgba(212, 180, 117, 0.65) !important;
+      background: rgba(20, 20, 24, 0.72) !important;
+      border: 1px solid rgba(212, 180, 117, 0.18) !important;
+    }
+    /* === END FINAL MICRO-POLISH === */
+
     /* === END THEME: OBSIDIAN & CHAMPAGNE GOLD === */
 
   </style>
@@ -2521,7 +2570,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 16</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 17</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2620,7 +2669,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 16</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 17</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -6184,7 +6233,7 @@
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
 
-    /* === Stage Chord Viewer (Beta 16 — Auto-Match + Original Image + Offline Cache) === */
+    /* === Stage Chord Viewer (Beta 17 — Auto-Match + Original Image + Offline Cache) === */
     const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
     const CHORD_INDEX_KEY = 'hc_live_chords_index_v1';
     const CHORD_PREFS_KEY = 'hc_live_chord_prefs_v2';
