@@ -1915,6 +1915,85 @@
       margin-top: 4px;
     }
 
+
+    /* === HC Live Split Mode Fix (Push Layout + 2-Row Header) === */
+    :root {
+      --chord-split-w: min(46vw, 560px);
+      --chord-split-h: 50dvh;
+    }
+    body.chord-split-open #app,
+    body.chord-split-open #mixerOverlay {
+      box-sizing: border-box;
+      width: calc(100vw - var(--chord-split-w)) !important;
+      max-width: calc(100vw - var(--chord-split-w)) !important;
+    }
+    body.chord-split-open .transport-bar,
+    body.chord-split-open .mixer-topbar {
+      flex-wrap: wrap !important;
+      height: auto !important;
+      min-height: 44px;
+      gap: 4px 6px !important;
+      padding: 6px 8px !important;
+    }
+    .chord-overlay.split-mode {
+      inset: 0 0 0 auto;
+      width: var(--chord-split-w);
+      height: 100vh;
+      height: 100dvh;
+    }
+    .chord-topbar-row1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+    .chord-topbar-title-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .chord-overlay.split-mode .chord-topbar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      padding: 8px 10px;
+    }
+    .chord-overlay.split-mode .chord-topbar-right {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 5px;
+    }
+    .chord-title-badge {
+      max-width: none !important;
+      min-width: 0;
+      flex: 0 1 auto;
+    }
+    .chord-cache-tag {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    @media (max-width: 760px) and (orientation: portrait) {
+      body.chord-split-open #app,
+      body.chord-split-open #mixerOverlay {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: calc(100dvh - var(--chord-split-h)) !important;
+        max-height: calc(100dvh - var(--chord-split-h)) !important;
+      }
+      .chord-overlay.split-mode {
+        inset: auto 0 0 0;
+        width: 100vw;
+        height: var(--chord-split-h);
+        border-left: none;
+        border-top: 2px solid rgba(34, 211, 238, 0.5);
+        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.65);
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1955,7 +2034,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta test9</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 10</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2053,7 +2132,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta test9</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 10</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -2144,9 +2223,12 @@
 
   <div class="chord-overlay" id="chordOverlay" aria-hidden="true" role="dialog" aria-label="ดูคอร์ดเพลง">
     <div class="chord-topbar">
-      <div class="chord-topbar-left">
-        <span class="chord-title-badge" id="chordTitleBadge">คอร์ดเพลง</span>
-        <span class="chord-cache-tag" id="chordCacheTag">⚡ ในเครื่อง</span>
+      <div class="chord-topbar-row1">
+        <div class="chord-topbar-title-group">
+          <span class="chord-title-badge" id="chordTitleBadge">คอร์ดเพลง</span>
+          <span class="chord-cache-tag" id="chordCacheTag">⚡ ในเครื่อง</span>
+        </div>
+        <button class="chord-btn primary" id="btnChordClose" type="button" style="flex-shrink:0;">✕ ปิด</button>
       </div>
       <div class="chord-topbar-right">
         <button class="chord-btn" id="btnChordPicker" type="button" title="เลือกหรือผูกไฟล์คอร์ด">เลือกเพลง ▾</button>
@@ -2156,7 +2238,6 @@
         <span class="chord-zoom-readout" id="chordZoomReadout">100%</span>
         <button class="chord-btn" id="btnChordZoomIn" type="button" title="ขยาย">+</button>
         <button class="chord-btn" id="btnChordRefresh" type="button" title="โหลดรายชื่อและภาพคอร์ดใหม่จาก Drive">↻</button>
-        <button class="chord-btn primary" id="btnChordClose" type="button">✕ ปิด</button>
       </div>
     </div>
     <div class="chord-picker-panel" id="chordPickerPanel">
@@ -5588,6 +5669,7 @@
         btnChordDarkEl.textContent = chordPrefs.dark ? 'มืด' : 'ขาว';
       }
       if (chordOverlayEl) chordOverlayEl.classList.toggle('split-mode', !!chordPrefs.split);
+      document.body.classList.toggle('chord-split-open', !!(chordOpen && chordPrefs.split));
       if (btnChordModeEl) {
         btnChordModeEl.classList.toggle('active', !!chordPrefs.split);
         btnChordModeEl.textContent = chordPrefs.split ? 'เต็มจอ' : 'แบ่งครึ่ง';
@@ -5800,6 +5882,7 @@
       }
       if (btnChordsTopEl) btnChordsTopEl.classList.toggle('btn-chords-active', chordOpen);
       if (btnMixerChordsEl) btnMixerChordsEl.classList.toggle('btn-chords-active', chordOpen);
+      document.body.classList.toggle('chord-split-open', !!(chordOpen && chordPrefs.split));
       if (!chordOpen) {
         setChordPickerOpen(false);
         return;
