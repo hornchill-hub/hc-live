@@ -1699,7 +1699,7 @@
       box-shadow: 0 0 12px rgba(31, 186, 255, 0.5);
     }
   
-    /* === HC Live Stage Chord Viewer (Beta 14 — Compact Auto-Match, Original Image) === */
+    /* === HC Live Stage Chord Viewer (Beta 15 — Compact Auto-Match, Original Image) === */
     :root {
       --chord-split-w: min(46vw, 560px);
       --chord-split-h: 50dvh;
@@ -1950,6 +1950,434 @@
       gap: 8px;
       margin-top: 4px;
     }
+  
+    /* === THEME: OBSIDIAN & CHAMPAGNE GOLD === */
+    :root {
+      --bg-app: #0b0b0d;
+      --bg-panel: #141418;
+      --bg-header: #18181d;
+      --bg-track: #101014;
+      --border: #26262e;
+      --border-gold: rgba(212, 180, 117, 0.28);
+      --border-gold-strong: rgba(212, 180, 117, 0.58);
+      --text: #f5f2eb;
+      --muted: #9e9a90;
+      --accent: #d4b475;
+      --accent-bright: #e8cf98;
+      --accent-soft: rgba(212, 180, 117, 0.16);
+      --warn: #e5b869;
+    }
+
+    html, body, #app {
+      background: var(--bg-app);
+      color: var(--text);
+    }
+
+    /* Portrait Blocker */
+    #portraitBlocker {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(212, 180, 117, 0.14), transparent 50%),
+        #0b0b0d !important;
+      color: var(--text) !important;
+    }
+    .portrait-title {
+      color: var(--accent-bright) !important;
+      letter-spacing: 0.03em;
+    }
+    .portrait-sub {
+      color: var(--muted) !important;
+    }
+
+    /* Login & Song Select Lobby */
+    .cloud-login-gate {
+      background:
+        radial-gradient(circle at 50% 38%, rgba(212, 180, 117, 0.10), rgba(11, 11, 13, 0.94) 68%),
+        #0b0b0d !important;
+    }
+    .cloud-login-gate::before {
+      opacity: 0.22 !important;
+      filter: saturate(0.35) contrast(1.08) brightness(0.72) !important;
+    }
+    .cloud-login-gate > .gdrive-game-card,
+    .song-select-gate .gdrive-game-card {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.10), rgba(18, 18, 22, 0.96) 52%),
+        #121216 !important;
+      border: 1px solid rgba(212, 180, 117, 0.26) !important;
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(255, 255, 255, 0.03),
+        inset 0 1px 0 rgba(232, 207, 152, 0.18) !important;
+    }
+    .cloud-login-version {
+      color: rgba(212, 180, 117, 0.65) !important;
+      background: rgba(20, 20, 24, 0.72);
+      border: 1px solid rgba(212, 180, 117, 0.18);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .gdrive-game-kicker,
+    .gdrive-eyebrow,
+    .gdrive-brand-kicker {
+      color: var(--accent) !important;
+      letter-spacing: 0.14em;
+    }
+    .gdrive-game-title {
+      color: var(--text) !important;
+    }
+    .gdrive-game-sub,
+    .gdrive-hint,
+    .gdrive-status-row {
+      color: var(--muted) !important;
+    }
+    .gdrive-icon-box,
+    .gdrive-brand-icon,
+    .gdrive-game-logo {
+      background: linear-gradient(145deg, #1d1a14, #141418) !important;
+      border: 1px solid rgba(212, 180, 117, 0.42) !important;
+      color: var(--accent-bright) !important;
+      box-shadow: inset 0 1px 0 rgba(232, 207, 152, 0.22), 0 6px 20px rgba(0, 0, 0, 0.45) !important;
+    }
+    .gdrive-search-input,
+    .gdrive-search input,
+    .song-select-gate input[type="search"],
+    .song-select-gate input[type="text"] {
+      background: #0e0e12 !important;
+      border: 1px solid #2b2b34 !important;
+      color: var(--text) !important;
+    }
+    .gdrive-search-input:focus,
+    .gdrive-search input:focus,
+    .song-select-gate input:focus {
+      border-color: var(--border-gold-strong) !important;
+      box-shadow: 0 0 0 2px rgba(212, 180, 117, 0.14) !important;
+      outline: none;
+    }
+    .gdrive-item,
+    .gdrive-song-row,
+    .gdrive-dragon-item {
+      background: linear-gradient(180deg, #17171c, #131317) !important;
+      border: 1px solid #26262f !important;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .gdrive-item:hover,
+    .gdrive-song-row:hover,
+    .gdrive-dragon-item:hover,
+    .gdrive-item:active {
+      border-color: rgba(212, 180, 117, 0.48) !important;
+      background: linear-gradient(180deg, #1d1b17, #151412) !important;
+    }
+    .gdrive-item-title,
+    .gdrive-song-title {
+      color: var(--text) !important;
+    }
+    .gdrive-item-meta,
+    .gdrive-song-meta {
+      color: var(--muted) !important;
+    }
+    .gdrive-bpm-badge,
+    .gdrive-song-bpm {
+      background: rgba(212, 180, 117, 0.12) !important;
+      border: 1px solid rgba(212, 180, 117, 0.34) !important;
+      color: var(--accent-bright) !important;
+    }
+    .gdrive-play-btn,
+    .gdrive-btn-primary,
+    .song-select-gate .gdrive-dragon-load-btn {
+      background: linear-gradient(180deg, #e2c588 0%, #c8a45e 100%) !important;
+      border: 1px solid #ebd4a0 !important;
+      color: #0b0b0d !important;
+      font-weight: 800 !important;
+      box-shadow: 0 4px 16px rgba(212, 180, 117, 0.22), inset 0 1px 0 rgba(255, 250, 232, 0.55) !important;
+    }
+    .gdrive-btn-secondary,
+    .gdrive-footer-btn {
+      background: #1a1a20 !important;
+      border: 1px solid #2e2e38 !important;
+      color: var(--text) !important;
+    }
+    .gdrive-btn-secondary:hover,
+    .gdrive-footer-btn:hover {
+      border-color: rgba(212, 180, 117, 0.42) !important;
+    }
+
+    /* Transport Bar */
+    .transport-bar {
+      background: linear-gradient(180deg, #1a1a20 0%, #121216 100%) !important;
+      border-bottom: 1px solid rgba(212, 180, 117, 0.20) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+    .btn {
+      background: linear-gradient(180deg, #22222a, #18181e) !important;
+      border: 1px solid #2e2e38 !important;
+      color: var(--text) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .btn:hover {
+      border-color: rgba(212, 180, 117, 0.42) !important;
+    }
+    #btnPlay,
+    #btnMixerPlay {
+      background: linear-gradient(180deg, #e2c588 0%, #c6a15b 100%) !important;
+      border-color: #eed8a8 !important;
+      color: #0b0b0d !important;
+      box-shadow: 0 0 16px rgba(212, 180, 117, 0.30), inset 0 1px 0 rgba(255, 252, 240, 0.6) !important;
+    }
+    #btnStop,
+    #btnMixerStop {
+      background: linear-gradient(180deg, #2c2d36, #1d1e25) !important;
+      border-color: rgba(232, 207, 152, 0.38) !important;
+      color: #f5f2eb !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+    #btnImport,
+    .btn-primary {
+      background: linear-gradient(180deg, #d8b97a 0%, #b8944f 100%) !important;
+      border-color: #e8cf98 !important;
+      color: #0b0b0d !important;
+      font-weight: 700 !important;
+    }
+    #btnUndo {
+      border-color: rgba(212, 180, 117, 0.35) !important;
+      color: var(--accent-bright) !important;
+      background: rgba(212, 180, 117, 0.08) !important;
+    }
+    #btnUndo:not(:disabled) {
+      border-color: var(--accent) !important;
+      color: var(--accent-bright) !important;
+      background: rgba(212, 180, 117, 0.16) !important;
+    }
+    .readout {
+      background: #0a0a0d !important;
+      border: 1px solid rgba(212, 180, 117, 0.22) !important;
+      color: var(--text) !important;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+    .readout strong {
+      color: var(--accent-bright) !important;
+    }
+
+    /* Timeline, Ruler, Corner & Track Headers */
+    .corner-box {
+      background: linear-gradient(180deg, #17171c, #121216) !important;
+      border-right: 1px solid rgba(212, 180, 117, 0.18) !important;
+      border-bottom: 1px solid var(--border) !important;
+    }
+    .ruler-wrap,
+    .ruler,
+    .marker-lane {
+      background: #101014 !important;
+      border-bottom-color: var(--border) !important;
+    }
+    .track-header {
+      background: linear-gradient(180deg, #17171c, #131317) !important;
+      border-right: 1px solid rgba(212, 180, 117, 0.16) !important;
+      border-bottom: 1px solid #1f1f26 !important;
+      color: var(--text) !important;
+    }
+    .track-row,
+    .track-lane {
+      background: #0d0d10 !important;
+      border-bottom-color: #1c1c23 !important;
+    }
+    .clip {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .clip-label {
+      background: rgba(11, 11, 13, 0.72) !important;
+      color: var(--text) !important;
+      border: 1px solid rgba(212, 180, 117, 0.22);
+    }
+    .playhead,
+    .playhead-line {
+      background: var(--accent-bright) !important;
+      box-shadow: 0 0 10px rgba(212, 180, 117, 0.65) !important;
+    }
+
+    /* Live Mixer */
+    .mixer-overlay {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(212, 180, 117, 0.10), rgba(11, 11, 13, 0.98) 64%),
+        #0b0b0d !important;
+    }
+    .mixer-topbar {
+      background: linear-gradient(180deg, #18181d, #111115) !important;
+      border-bottom: 1px solid rgba(212, 180, 117, 0.22) !important;
+    }
+    .mixer-strip {
+      background: linear-gradient(180deg, #19191f 0%, #111115 100%) !important;
+      border: 1px solid #272730 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 22px rgba(0, 0, 0, 0.5) !important;
+    }
+    .mixer-strip.is-solo {
+      border-color: rgba(212, 180, 117, 0.78) !important;
+      box-shadow: 0 0 16px rgba(212, 180, 117, 0.26), 0 6px 18px rgba(0, 0, 0, 0.55) !important;
+    }
+    .mixer-fader-rail {
+      background: #0a0a0d !important;
+      border: 1px solid #25252d !important;
+    }
+    .mixer-fader-knob {
+      background: linear-gradient(180deg, #f2efe8 0%, #cbc5b8 48%, #9b9589 100%) !important;
+      border: 1px solid rgba(212, 180, 117, 0.45) !important;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65) !important;
+    }
+    .mixer-hint {
+      color: var(--muted) !important;
+    }
+
+    /* Chord Viewer (Keep viewport neutral paper for crisp original PNG chords) */
+    .chord-overlay {
+      border-left: 1px solid rgba(212, 180, 117, 0.42) !important;
+      box-shadow: -8px 0 36px rgba(0, 0, 0, 0.72) !important;
+    }
+    @media (orientation: portrait) {
+      .chord-overlay.split-mode {
+        border-left: none !important;
+        border-top: 2px solid rgba(212, 180, 117, 0.55) !important;
+      }
+    }
+    .chord-topbar {
+      background: linear-gradient(180deg, #18181d, #111115) !important;
+      color: var(--text) !important;
+      border-bottom: 1px solid rgba(212, 180, 117, 0.24) !important;
+    }
+    .chord-title-badge {
+      color: var(--accent-bright) !important;
+    }
+    .chord-btn {
+      background: #1d1d24 !important;
+      border: 1px solid #30303b !important;
+      color: var(--text) !important;
+    }
+    .chord-btn:hover {
+      border-color: rgba(212, 180, 117, 0.45) !important;
+      background: #24211b !important;
+    }
+    .chord-btn.active {
+      background: rgba(212, 180, 117, 0.16) !important;
+      border-color: rgba(212, 180, 117, 0.72) !important;
+      color: var(--accent-bright) !important;
+    }
+    .chord-btn.primary {
+      background: linear-gradient(180deg, #e2c588 0%, #c6a15b 100%) !important;
+      border-color: #eed8a8 !important;
+      color: #0b0b0d !important;
+    }
+    .chord-zoom-readout {
+      color: var(--accent-bright) !important;
+    }
+    .btn-chords-active {
+      background: rgba(212, 180, 117, 0.16) !important;
+      border-color: rgba(212, 180, 117, 0.72) !important;
+      color: var(--accent-bright) !important;
+    }
+
+    /* Fullscreen Coach Tip */
+    #fsCoachTip {
+      background: linear-gradient(135deg, rgba(22, 20, 17, 0.96), rgba(14, 14, 18, 0.97)) !important;
+      border: 1px solid rgba(212, 180, 117, 0.65) !important;
+      color: var(--text) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7), 0 0 18px rgba(212, 180, 117, 0.18) !important;
+    }
+    #fsCoachTip .fs-tip-arrow {
+      background: rgba(20, 18, 16, 0.98) !important;
+      border-left: 1px solid rgba(212, 180, 117, 0.65) !important;
+      border-top: 1px solid rgba(212, 180, 117, 0.65) !important;
+    }
+    #fsCoachTip .fs-tip-close {
+      color: var(--muted) !important;
+    }
+    .fs-hint-pulse {
+      box-shadow: 0 0 0 2px rgba(212, 180, 117, 0.85), 0 0 18px rgba(212, 180, 117, 0.45) !important;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      background: rgba(6, 6, 8, 0.76) !important;
+    }
+    .modal,
+    .projects-modal-card {
+      background: linear-gradient(180deg, #17171c, #111115) !important;
+      border: 1px solid rgba(212, 180, 117, 0.28) !important;
+      color: var(--text) !important;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78) !important;
+    }
+    .modal-footer {
+      border-top-color: #26262f !important;
+    }
+    .projects-icon-badge {
+      background: rgba(212, 180, 117, 0.14) !important;
+      border: 1px solid rgba(212, 180, 117, 0.36) !important;
+      color: var(--accent-bright) !important;
+    }
+    .toast {
+      background: linear-gradient(180deg, rgba(24, 22, 18, 0.96), rgba(16, 16, 20, 0.97)) !important;
+      border: 1px solid rgba(212, 180, 117, 0.45) !important;
+      color: var(--text) !important;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65) !important;
+    }
+    
+    /* Exact Lobby Song-List Overrides (Obsidian & Champagne Gold) */
+    .gdrive-file-row {
+      background: linear-gradient(180deg, #17171c, #121216) !important;
+      border: 1px solid #26262f !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+    .gdrive-file-row:hover,
+    .gdrive-file-row:active {
+      background: linear-gradient(180deg, #1e1b15, #151412) !important;
+      border-color: rgba(212, 180, 117, 0.52) !important;
+    }
+    .gdrive-file-meta {
+      color: var(--muted) !important;
+    }
+    .gdrive-bpm-pill {
+      background: rgba(212, 180, 117, 0.12) !important;
+      border: 1px solid rgba(212, 180, 117, 0.36) !important;
+      color: var(--accent-bright) !important;
+    }
+    .gdrive-cached-pill {
+      background: rgba(95, 168, 134, 0.14) !important;
+      border: 1px solid rgba(95, 168, 134, 0.42) !important;
+      color: #a7d9be !important;
+    }
+    .gdrive-load-btn {
+      background: linear-gradient(180deg, #e2c588 0%, #c6a15b 100%) !important;
+      border: 1px solid #eed8a8 !important;
+      color: #0b0b0d !important;
+      font-weight: 800 !important;
+      box-shadow: 0 4px 14px rgba(212, 180, 117, 0.22), inset 0 1px 0 rgba(255, 252, 240, 0.55) !important;
+    }
+    .gdrive-load-btn:active {
+      filter: brightness(0.94);
+    }
+    .gdrive-game-card [style*="color: #ff"],
+    .gdrive-game-card [style*="color:#ff"] {
+      color: var(--accent) !important;
+    }
+
+    
+    /* Lobby Header Brand Accents */
+    .lobby-emblem {
+      background: linear-gradient(145deg, #211c14, #141418) !important;
+      border: 1px solid rgba(212, 180, 117, 0.45) !important;
+      color: var(--accent-bright) !important;
+      box-shadow: inset 0 1px 0 rgba(232, 207, 152, 0.25), 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+    }
+    .lobby-kicker {
+      color: var(--accent) !important;
+      letter-spacing: 0.14em !important;
+    }
+    .lobby-title {
+      color: var(--text) !important;
+    }
+    .lobby-sub {
+      color: var(--muted) !important;
+    }
+
+    /* === END THEME: OBSIDIAN & CHAMPAGNE GOLD === */
+
   </style>
 </head>
 <body>
@@ -1990,7 +2418,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 14</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 15</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2089,7 +2517,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 14</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 15</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -2213,7 +2641,7 @@
     const DEFAULT_PX_PER_SEC = 8.4;
     const MIN_PX_PER_SEC = 1;
     const MAX_PX_PER_SEC = 240;
-    const COLORS = ['#ff764d', '#3b9eff', '#2ec47b', '#f5b942', '#b37cff', '#ff5c8a', '#26c6da', '#9ccc65'];
+    const COLORS = ['#d4b475', '#6b9ec4', '#5fa886', '#c9935b', '#9d82c4', '#c96f7b', '#5ea6b0', '#96ad68'];
 
     const STORAGE_KEY_STATE = 'live_arrange_state_v2';
     const STORAGE_KEY_PROJECTS = 'live_arrange_projects_v2';
@@ -5653,7 +6081,7 @@
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
 
-    /* === Stage Chord Viewer (Beta 14 — Auto-Match + Original Image + Offline Cache) === */
+    /* === Stage Chord Viewer (Beta 15 — Auto-Match + Original Image + Offline Cache) === */
     const GDRIVE_CHORDS_FOLDER_ID = '1uhqJfNIHRfGNCjjf22cxveqJ_WFyjV42';
     const CHORD_INDEX_KEY = 'hc_live_chords_index_v1';
     const CHORD_PREFS_KEY = 'hc_live_chord_prefs_v2';
