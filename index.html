@@ -2617,7 +2617,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 30</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 32</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2732,7 +2732,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 30</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 32</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -2922,6 +2922,7 @@
           id: t.id,
           name: t.name,
           color: t.color,
+          customColor: !!t.customColor,
           startSec: t.startSec,
           durationSec: t.durationSec,
           volume: t.volume,
@@ -2999,6 +3000,7 @@
         return Object.assign(base, {
           name: meta.name,
           color: meta.color,
+          customColor: !!meta.customColor,
           startSec: meta.startSec,
           durationSec: meta.durationSec,
           volume: meta.volume,
@@ -3343,6 +3345,7 @@
           name: t.name,
           guideRole: t.guideRole ?? classifyGuideRole(t.name),
           color: t.color,
+          customColor: !!t.customColor,
           startSec: t.startSec,
           durationSec: t.durationSec,
           volume: t.volume,
@@ -3384,7 +3387,7 @@
       try { localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(list)); } catch { warnStorageIssue(); }
     }
 
-    /* === Fetch With Timeout (Beta 30) === */
+    /* === Fetch With Timeout (Beta 32) === */
     async function fetchWithTimeout(url, opts = {}, timeoutMs = 25000) {
       if (typeof AbortController === 'undefined') return fetch(url, opts);
       const ctrl = new AbortController();
@@ -3401,7 +3404,7 @@
       }
     }
 
-    /* === Per-Song Mix Memory (Beta 30) === */
+    /* === Per-Song Mix Memory (Beta 32) === */
     const MIX_MEMORY_KEY = 'hc_live_mix_memory_v1';
 
     function normalizeMixSongKey(name) {
@@ -3479,7 +3482,7 @@
       return audioCtx;
     }
 
-    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 30) === */
+    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 32) === */
     let bgAudioEl = null;
     let bgAudioBlobUrl = null;
     let bgArtworkDataUrl = null;
@@ -3865,7 +3868,8 @@
         bufferKey,
         name: fileName.replace(/\.[^/.]+$/, ''),
         guideRole,
-        color: isGuide ? GUIDE_GRAY_COLOR : COLORS[state.tracks.length % COLORS.length],
+        color: isGuide ? GUIDE_GRAY_COLOR : DEFAULT_TRACK_GOLD_COLOR,
+        customColor: false,
         startSec: 0,
         durationSec: audioBuffer.duration,
         volume: 1,
@@ -3885,6 +3889,7 @@
     }
 
     const GUIDE_GRAY_COLOR = '#7c8594';
+    const DEFAULT_TRACK_GOLD_COLOR = COLORS[0]; // '#d4b475' (ทองแชมเปญ)
 
     function isGrayGuideRole(role) {
       return role === 0 || role === 1 || role === 2;
@@ -4061,6 +4066,8 @@
         t.guideRole = classifyGuideRole(t.name);
         if (isGrayGuideRole(t.guideRole)) {
           t.color = GUIDE_GRAY_COLOR;
+        } else if (!t.customColor) {
+          t.color = DEFAULT_TRACK_GOLD_COLOR;
         }
       });
       state.tracks.sort((a, b) => {
@@ -4511,13 +4518,38 @@
     }
 
     let waveRafId = null;
+    /* === Shared Common-Prefix Track Name Stripper (Beta 32) === */
+    function getShortTrackDisplayNames(tracks) {
+      const raw = (tracks || []).map(tr => String(tr.name || '').trim());
+      if (raw.length < 2) return raw;
+      let prefix = raw[0];
+      for (let i = 1; i < raw.length; i++) {
+        const s = raw[i];
+        let j = 0;
+        const maxLen = Math.min(prefix.length, s.length);
+        while (j < maxLen && prefix[j].toLowerCase() === s[j].toLowerCase()) j++;
+        prefix = prefix.slice(0, j);
+        if (!prefix) break;
+      }
+      // Snap prefix back to a clean delimiter boundary (space, -, _, |, .)
+      const boundaryMatch = prefix.match(/^([\s\S]*[\s\-_|•.]+)/);
+      const cleanPrefix = boundaryMatch ? boundaryMatch[1] : '';
+      if (cleanPrefix.trim().length >= 3) {
+        const stripped = raw.map(n => n.slice(cleanPrefix.length).replace(/^[\s\-_|•.]+/, '').trim());
+        if (stripped.every(n => n.length >= 2)) return stripped;
+      }
+      return raw;
+    }
+
     function renderTracks(totalWidth) {
       if (waveRafId) { cancelAnimationFrame(waveRafId); waveRafId = null; }
       tracksBody.querySelectorAll('.track-row').forEach(el => el.remove());
       const frag = document.createDocumentFragment();
       const waveQueue = [];
+      const shortTrackNames = getShortTrackDisplayNames(state.tracks);
 
-      state.tracks.forEach((t) => {
+      state.tracks.forEach((t, idx) => {
+        const displayName = shortTrackNames[idx] || t.name;
         const row = document.createElement('div');
         row.className = 'track-row';
 
@@ -4530,7 +4562,7 @@
 
         const nameEl = document.createElement('div');
         nameEl.className = 'track-name';
-        nameEl.textContent = t.name;
+        nameEl.textContent = displayName;
         nameEl.title = t.name;
 
         const editBtn = document.createElement('button');
@@ -4603,7 +4635,8 @@
 
         const label = document.createElement('div');
         label.className = 'clip-label';
-        label.textContent = t.name;
+        label.textContent = displayName;
+        label.title = t.name;
 
         const wave = document.createElement('canvas');
         clip.append(wave, label);
@@ -5079,6 +5112,7 @@
         const nextColor = selectedTrackColor;
         if (nextName !== trk.name || nextColor !== trk.color) {
           pushUndo(`แก้ไขแทร็ก ${trk.name}`);
+          if (nextColor !== trk.color) trk.customColor = true;
           trk.name = nextName;
           trk.color = nextColor;
           persistSnapshot();
@@ -6229,7 +6263,7 @@
       return rawFiles;
     }
 
-    /* === Smart Auto-Update Cache Helpers (Beta 30) === */
+    /* === Smart Auto-Update Cache Helpers (Beta 32) === */
     function buildDriveAudioSignature(folderId, audioFiles) {
       const parts = (audioFiles || [])
         .map(f => `${f.id || ''}:${f.size || ''}:${f.modifiedTime || ''}`)
@@ -6307,7 +6341,7 @@
       try { ensureAudioContext(); } catch {}
       setGdriveButtonsDisabled(true, btnImport);
       try {
-        // Smart Auto-Update Cache (Beta 30): fast 3s freshness check when online; instant offline fallback
+        // Smart Auto-Update Cache (Beta 32): fast 3s freshness check when online; instant offline fallback
         let preResolved = null;
         if (!(opts && opts.forceRefresh)) {
           const cached = findCachedDragonProject(folder);
@@ -6671,33 +6705,12 @@
         mixerChannelsEl.innerHTML = '<div class="mixer-empty"><strong>ยังไม่มีแทร็กเสียงในโปรเจกต์</strong><span>เปิดเพลงจาก Projects หรือ Import ไฟล์เสียงก่อนใช้งาน Mixer</span></div>';
         return;
       }
-      const getMixerShortNames = (tracks) => {
-        const raw = tracks.map(tr => String(tr.name || '').trim());
-        if (raw.length < 2) return raw;
-        let prefix = raw[0];
-        for (let i = 1; i < raw.length; i++) {
-          const s = raw[i];
-          let j = 0;
-          const maxLen = Math.min(prefix.length, s.length);
-          while (j < maxLen && prefix[j].toLowerCase() === s[j].toLowerCase()) j++;
-          prefix = prefix.slice(0, j);
-          if (!prefix) break;
-        }
-        // Snap prefix back to a clean delimiter boundary (space, -, _, |, .)
-        const boundaryMatch = prefix.match(/^([\s\S]*[\s\-_|•.]+)/);
-        const cleanPrefix = boundaryMatch ? boundaryMatch[1] : '';
-        if (cleanPrefix.trim().length >= 3) {
-          const stripped = raw.map(n => n.slice(cleanPrefix.length).replace(/^[\s\-_|•.]+/, '').trim());
-          if (stripped.every(n => n.length >= 2)) return stripped;
-        }
-        return raw;
-      };
-      const shortMixerNames = getMixerShortNames(state.tracks);
+      const shortMixerNames = getShortTrackDisplayNames(state.tracks);
       const frag = document.createDocumentFragment();
       state.tracks.forEach((t, idx) => {
         const strip = document.createElement('div');
         strip.className = 'mixer-strip' + (t.muted ? ' is-muted' : '') + (t.solo ? ' is-solo' : '');
-        strip.style.setProperty('--strip-color', t.color || '#ff5e3a');
+        strip.style.setProperty('--strip-color', t.color || DEFAULT_TRACK_GOLD_COLOR);
 
         const nameEl = document.createElement('div');
         nameEl.className = 'mixer-name';
@@ -6776,7 +6789,7 @@
           syncLiveGains();
         };
 
-        // Knob-only drag (Beta 30): prevents accidental fader jumps when touching rail or scrolling strips
+        // Knob-only drag (Beta 32): prevents accidental fader jumps when touching rail or scrolling strips
         knob.addEventListener('pointerdown', (e) => {
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           e.preventDefault();
