@@ -2615,7 +2615,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 24</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 25</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2732,7 +2732,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 24</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 25</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -3401,52 +3401,90 @@
       return audioCtx;
     }
 
-    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 24) === */
+    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 25) === */
     let bgAudioEl = null;
     let bgAudioBlobUrl = null;
+    let bgArtworkDataUrl = null;
     let bgWatchdogTimer = null;
     let screenWakeLock = null;
     let mediaSessionBound = false;
     let lastMediaPosSyncMs = 0;
 
-    function createSilentWavBlobUrl() {
+    function createBgAnchorWavBlobUrl() {
       if (bgAudioBlobUrl) return bgAudioBlobUrl;
+      // 12-second 16-bit mono PCM WAV at 8000 Hz (> 5s Chrome Android AudioFocus threshold)
+      // Contains an inaudible -84 dBFS 18 Hz micro-signal so OS audio focus stays active
       const sampleRate = 8000;
-      const numSamples = sampleRate; // 1 second of 8-bit unsigned mono silence (0x80)
-      const buffer = new ArrayBuffer(44 + numSamples);
+      const durationSec = 12;
+      const numSamples = sampleRate * durationSec;
+      const dataBytes = numSamples * 2;
+      const buffer = new ArrayBuffer(44 + dataBytes);
       const view = new DataView(buffer);
       const writeStr = (offset, str) => {
         for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
       };
       writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + numSamples, true);
+      view.setUint32(4, 36 + dataBytes, true);
       writeStr(8, 'WAVE');
       writeStr(12, 'fmt ');
       view.setUint32(16, 16, true);
       view.setUint16(20, 1, true); // PCM
       view.setUint16(22, 1, true); // mono
       view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate, true);
-      view.setUint16(32, 1, true);
-      view.setUint16(34, 8, true);
+      view.setUint32(28, sampleRate * 2, true); // byteRate
+      view.setUint16(32, 2, true); // blockAlign
+      view.setUint16(34, 16, true); // 16-bit
       writeStr(36, 'data');
-      view.setUint32(40, numSamples, true);
-      new Uint8Array(buffer, 44).fill(0x80);
+      view.setUint32(40, dataBytes, true);
+      const omega = (2 * Math.PI * 18) / sampleRate;
+      for (let i = 0; i < numSamples; i++) {
+        const sample = Math.round(Math.sin(omega * i) * 2); // amplitude 2/32767 (~ -84 dBFS, inaudible)
+        view.setInt16(44 + i * 2, sample, true);
+      }
       const blob = new Blob([buffer], { type: 'audio/wav' });
       bgAudioBlobUrl = URL.createObjectURL(blob);
       return bgAudioBlobUrl;
     }
 
+    function getMediaSessionArtworkUrl() {
+      if (bgArtworkDataUrl) return bgArtworkDataUrl;
+      try {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const g = c.getContext('2d');
+        if (g) {
+          g.fillStyle = '#0e121a';
+          g.fillRect(0, 0, 512, 512);
+          g.strokeStyle = 'rgba(214, 179, 106, 0.45)';
+          g.lineWidth = 10;
+          g.strokeRect(24, 24, 464, 464);
+          g.fillStyle = '#e6c278';
+          g.fillRect(148, 220, 48, 152);
+          g.fillRect(232, 140, 48, 232);
+          g.fillRect(316, 184, 48, 188);
+          bgArtworkDataUrl = c.toDataURL('image/png');
+          return bgArtworkDataUrl;
+        }
+      } catch {}
+      return new URL('icon.svg', window.location.href).href;
+    }
+
     function ensureBgAudioEl() {
       if (bgAudioEl) return bgAudioEl;
       const el = document.createElement('audio');
+      el.id = 'hcBgAudioAnchor';
       el.loop = true;
       el.preload = 'auto';
       el.setAttribute('playsinline', '');
       el.setAttribute('webkit-playsinline', '');
       el.muted = false;
-      el.volume = 0.01;
-      el.src = createSilentWavBlobUrl();
+      el.volume = 1.0;
+      el.style.cssText = 'position:fixed;width:0;height:0;opacity:0;pointer-events:none;';
+      el.src = createBgAnchorWavBlobUrl();
+      if (document.body && !el.parentNode) {
+        document.body.appendChild(el);
+      }
       bgAudioEl = el;
       return bgAudioEl;
     }
@@ -3485,12 +3523,14 @@
       try {
         const title = (state.activeSongName && state.activeSongName.trim()) || 'HC Live Multitrack';
         const bpmLabel = state.bpm ? `${state.bpm} BPM` : 'Live Multitrack';
+        const artSrc = getMediaSessionArtworkUrl();
+        const artType = artSrc.startsWith('data:image/png') ? 'image/png' : 'image/svg+xml';
         navigator.mediaSession.metadata = new MediaMetadata({
           title,
           artist: 'HC Live • DRAGON & THE SUN',
           album: bpmLabel,
           artwork: [
-            { src: new URL('icon.svg', window.location.href).href, sizes: '512x512', type: 'image/svg+xml' }
+            { src: artSrc, sizes: '512x512', type: artType }
           ]
         });
       } catch {}
@@ -3552,6 +3592,9 @@
           if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
             audioCtx.resume().catch(() => {});
           }
+          if (bgAudioEl && bgAudioEl.paused) {
+            bgAudioEl.play().catch(() => {});
+          }
         }
         syncMediaSessionPosition(false);
       }, 1000);
@@ -3569,9 +3612,17 @@
       updateMediaSessionMetadata();
       try {
         const el = ensureBgAudioEl();
-        if (el.paused) {
-          const p = el.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
+        if (!el.src) el.src = createBgAnchorWavBlobUrl();
+        const p = el.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            bindMediaSessionHandlers();
+            updateMediaSessionMetadata();
+            if ('mediaSession' in navigator) {
+              try { navigator.mediaSession.playbackState = 'playing'; } catch {}
+            }
+            syncMediaSessionPosition(true);
+          }).catch(() => {});
         }
       } catch {}
       if ('mediaSession' in navigator) {
@@ -3585,12 +3636,18 @@
     function stopBgPlaybackAnchor(msState = 'paused') {
       stopBgWatchdog();
       if (bgAudioEl) {
-        try { bgAudioEl.pause(); } catch {}
+        try {
+          bgAudioEl.pause();
+          if (msState === 'none') {
+            bgAudioEl.removeAttribute('src');
+            bgAudioEl.load();
+          }
+        } catch {}
       }
       if ('mediaSession' in navigator) {
         try { navigator.mediaSession.playbackState = msState; } catch {}
       }
-      syncMediaSessionPosition(true);
+      if (msState !== 'none') syncMediaSessionPosition(true);
       releaseScreenWakeLock();
     }
 
