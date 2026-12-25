@@ -2563,6 +2563,51 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+    /* === A-B Loop Practice Controls & Timeline Highlight (Beta 27) === */
+    .ab-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .btn.ab-btn {
+      min-width: 26px;
+      padding: 0 7px;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+    }
+    .btn.ab-btn.is-set {
+      border-color: rgba(230, 194, 120, 0.72);
+      color: #f3d796;
+      background: rgba(230, 194, 120, 0.16);
+    }
+    .btn.ab-btn.is-loop-on {
+      border-color: #e6c278;
+      background: linear-gradient(180deg, #e6c278, #c89d4e);
+      color: #14110b;
+      box-shadow: 0 0 10px rgba(230, 194, 120, 0.35);
+    }
+    .ab-loop-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      pointer-events: none;
+      background: rgba(230, 194, 120, 0.11);
+      border-left: 2px solid rgba(230, 194, 120, 0.85);
+      border-right: 2px solid rgba(230, 194, 120, 0.85);
+      z-index: 6;
+      display: none;
+    }
+    .ab-loop-band.active {
+      display: block;
+    }
+    .ab-loop-band.is-paused {
+      background: rgba(230, 194, 120, 0.05);
+      border-left-style: dashed;
+      border-right-style: dashed;
+      opacity: 0.7;
+    }
 </style>
 </head>
 <body>
@@ -2603,7 +2648,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 26</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 27</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2614,6 +2659,11 @@
       <button class="btn primary" id="btnPlay" title="Play">▶</button>
       <button class="btn" id="btnStop" title="Stop">■</button>
       <button class="btn" id="btnUndo" title="ย้อนกลับการแก้ไขล่าสุด (Undo / Ctrl+Z)" disabled>Undo</button>
+      <div class="ab-group" title="A-B Loop สำหรับซ้อมวนท่อน (กด A ปักจุดเริ่ม, B ปักจุดจบ, Loop เปิด/ปิด, กดค้าง/คลิกขวา Loop เพื่อล้าง)">
+        <button class="btn ab-btn" id="btnLoopA" title="ปักจุดเริ่ม A (A-B Loop)">A</button>
+        <button class="btn ab-btn" id="btnLoopB" title="ปักจุดจบ B และเริ่มลูป">B</button>
+        <button class="btn ab-btn" id="btnLoopToggle" title="เปิด/ปิดลูป (กดค้างหรือคลิกขวาเพื่อล้าง A-B)">Loop</button>
+      </div>
 
       <div class="readout"><span id="timeReadout">00:00.00</span></div>
       <div class="readout">BAR <strong id="barReadout">1.1</strong></div>
@@ -2638,6 +2688,7 @@
         </div>
 
         <div class="tracks-body" id="tracksBody">
+          <div class="ab-loop-band" id="abLoopBand"></div>
           <div class="playhead" id="playhead"></div>
         </div>
       </div>
@@ -2720,7 +2771,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 26</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 27</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -2797,6 +2848,11 @@
         <button class="btn" id="btnMixerStop" title="Stop">■</button>
         <div class="readout"><span id="mixerTimeReadout">00:00.00</span></div>
         <div class="readout">BAR <strong id="mixerBarReadout">1.1</strong></div>
+        <div class="ab-group">
+          <button class="btn ab-btn" id="btnMixerLoopA" title="ปักจุดเริ่ม A">A</button>
+          <button class="btn ab-btn" id="btnMixerLoopB" title="ปักจุดจบ B และเริ่มลูป">B</button>
+          <button class="btn ab-btn" id="btnMixerLoopToggle" title="เปิด/ปิดลูป (กดค้างหรือคลิกขวาเพื่อล้าง)">Loop</button>
+        </div>
       </div>
       <div class="mixer-topbar-right">
         <span class="mixer-hint">แตะ 2 ครั้งที่เฟดเดอร์ = 100%</span>
@@ -3373,6 +3429,197 @@
       try { localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(list)); } catch { warnStorageIssue(); }
     }
 
+    /* === Fetch With Timeout (Beta 27) === */
+    async function fetchWithTimeout(url, opts = {}, timeoutMs = 25000) {
+      if (typeof AbortController === 'undefined') return fetch(url, opts);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...opts, signal: ctrl.signal });
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('หมดเวลาการเชื่อมต่อ (Timeout) กรุณาลองใหม่อีกครั้ง');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    /* === Per-Song Mix Memory (Beta 27) === */
+    const MIX_MEMORY_KEY = 'hc_live_mix_memory_v1';
+
+    function normalizeMixSongKey(name) {
+      return String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function normalizeTrackMixKey(name) {
+      return String(name || '').replace(/\.(wav|m4a|mp3|aif|aiff|flac|ogg|aac)$/i, '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function readMixMemoryStore() {
+      try {
+        const raw = localStorage.getItem(MIX_MEMORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSongMixMemory(songNameOverride) {
+      const songKey = normalizeMixSongKey(songNameOverride || state.activeSongName);
+      if (!songKey || !state.tracks.length) return;
+      try {
+        const store = readMixMemoryStore();
+        const entry = {};
+        for (const t of state.tracks) {
+          const tk = normalizeTrackMixKey(t.name);
+          if (!tk) continue;
+          entry[tk] = {
+            volume: Math.round((Number.isFinite(t.volume) ? t.volume : 1) * 1000) / 1000,
+            muted: !!t.muted,
+            solo: !!t.solo
+          };
+        }
+        store[songKey] = entry;
+        localStorage.setItem(MIX_MEMORY_KEY, JSON.stringify(store));
+      } catch {}
+    }
+
+    function applySongMixMemory(songNameOverride) {
+      const songKey = normalizeMixSongKey(songNameOverride || state.activeSongName);
+      if (!songKey || !state.tracks.length) return false;
+      const store = readMixMemoryStore();
+      const saved = store[songKey];
+      if (!saved || typeof saved !== 'object') return false;
+      let applied = false;
+      for (const t of state.tracks) {
+        const tk = normalizeTrackMixKey(t.name);
+        const rec = saved[tk];
+        if (!rec) continue;
+        if (typeof rec.volume === 'number' && Number.isFinite(rec.volume)) {
+          t.volume = Math.max(0, Math.min(1.2, rec.volume));
+        }
+        t.muted = !!rec.muted;
+        t.solo = !!rec.solo;
+        applied = true;
+      }
+      return applied;
+    }
+
+    /* === A-B Loop Practice Engine (Beta 27) === */
+    const abLoop = { a: null, b: null, enabled: false };
+
+    function fmtShortSec(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(Math.floor(s % 60)).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function updateAbLoopUI() {
+      const hasA = abLoop.a != null;
+      const hasB = abLoop.b != null;
+      const valid = hasA && hasB && abLoop.b > abLoop.a + 0.25;
+      const isOn = valid && abLoop.enabled;
+
+      ['btnLoopA', 'btnMixerLoopA'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('is-set', hasA);
+        el.textContent = hasA ? `A ${fmtShortSec(abLoop.a)}` : 'A';
+      });
+      ['btnLoopB', 'btnMixerLoopB'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('is-set', hasB);
+        el.textContent = hasB ? `B ${fmtShortSec(abLoop.b)}` : 'B';
+      });
+      ['btnLoopToggle', 'btnMixerLoopToggle'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('is-loop-on', isOn);
+        el.classList.toggle('is-set', !isOn && valid);
+        el.textContent = isOn ? 'Loop ON' : 'Loop';
+      });
+
+      const band = document.getElementById('abLoopBand');
+      if (band) {
+        if (valid) {
+          const headerOffset = state.headersHidden ? 0 : getEffectiveHeaderWidth();
+          const leftPx = headerOffset + abLoop.a * state.pxPerSec;
+          const widthPx = Math.max(4, (abLoop.b - abLoop.a) * state.pxPerSec);
+          band.style.left = `${leftPx}px`;
+          band.style.width = `${widthPx}px`;
+          band.classList.add('active');
+          band.classList.toggle('is-paused', !isOn);
+        } else {
+          band.classList.remove('active', 'is-paused');
+        }
+      }
+    }
+
+    function resetAbLoop(silent = true) {
+      abLoop.a = null;
+      abLoop.b = null;
+      abLoop.enabled = false;
+      updateAbLoopUI();
+      if (!silent) showToast('ล้างช่วง A-B Loop แล้ว');
+    }
+
+    function setAbLoopPointA() {
+      if (!state.tracks.length) return;
+      const pos = Math.max(0, state.playheadSec || 0);
+      abLoop.a = pos;
+      if (abLoop.b != null && abLoop.b <= abLoop.a + 0.25) {
+        abLoop.b = null;
+        abLoop.enabled = false;
+      }
+      updateAbLoopUI();
+      showToast(`ปักจุด A ที่ ${fmtShortSec(abLoop.a)}`);
+    }
+
+    function setAbLoopPointB() {
+      if (!state.tracks.length) return;
+      const pos = Math.max(0, state.playheadSec || 0);
+      if (abLoop.a == null) abLoop.a = 0;
+      if (pos < abLoop.a) {
+        const tmp = abLoop.a;
+        abLoop.a = pos;
+        abLoop.b = tmp;
+      } else {
+        abLoop.b = pos;
+      }
+      if (abLoop.b - abLoop.a < 0.25) {
+        showToast('ช่วง A–B สั้นเกินไป (ต้องห่างอย่างน้อย 0.3 วิ)');
+        abLoop.b = null;
+        abLoop.enabled = false;
+        updateAbLoopUI();
+        return;
+      }
+      abLoop.enabled = true;
+      updateAbLoopUI();
+      showToast(`เปิด A-B Loop (${fmtShortSec(abLoop.a)} – ${fmtShortSec(abLoop.b)})`);
+    }
+
+    function toggleAbLoop() {
+      if (abLoop.a == null || abLoop.b == null || abLoop.b <= abLoop.a + 0.25) {
+        showToast('แตะ A และ B เพื่อกำหนดช่วงวนซ้ำก่อนครับ');
+        return;
+      }
+      abLoop.enabled = !abLoop.enabled;
+      updateAbLoopUI();
+      if (abLoop.enabled) {
+        if (state.playheadSec < abLoop.a || state.playheadSec >= abLoop.b) {
+          seekTo(abLoop.a, { commitAudio: true, persist: false });
+        }
+        showToast(`เปิด A-B Loop (${fmtShortSec(abLoop.a)} – ${fmtShortSec(abLoop.b)})`);
+      } else {
+        showToast('ปิด A-B Loop ชั่วคราว (กดค้างหรือคลิกขวาเพื่อล้าง)');
+      }
+    }
+
     function ensureAudioContext() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -3389,7 +3636,7 @@
       return audioCtx;
     }
 
-    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 26) === */
+    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 27) === */
     let bgAudioEl = null;
     let bgAudioBlobUrl = null;
     let bgArtworkDataUrl = null;
@@ -3564,6 +3811,13 @@
           return;
         }
         const nextSec = playStartOffset + (audioCtx.currentTime - playStartCtxTime);
+        if (abLoop.enabled && abLoop.a != null && abLoop.b != null && abLoop.b > abLoop.a + 0.25 && nextSec >= abLoop.b) {
+          state.playheadSec = abLoop.a;
+          restartLiveAudioSeamless(abLoop.a);
+          updatePlayheadUI();
+          syncMediaSessionPosition(true);
+          return;
+        }
         const endSec = getAudioEndSec();
         if (endSec > 0 && nextSec >= endSec) {
           state.playheadSec = endSec;
@@ -4079,72 +4333,103 @@
       return maxEnd;
     }
 
+    let playRequestEpoch = 0;
+    let isStartingPlay = false;
+
     async function play() {
-      if (state.isPlaying) return;
+      if (state.isPlaying || isStartingPlay) return;
       if (!state.tracks.length) return;
-      const maxEndBeforeStart = getAudioEndSec();
-      if (maxEndBeforeStart > 0 && state.playheadSec >= maxEndBeforeStart - 0.02) {
-        state.playheadSec = 0;
-        updatePlayheadUI();
-      }
-      const ctx = ensureAudioContext();
-      startBgPlaybackAnchor();
-      stopAudioSources();
-
-      for (const t of state.tracks) {
-        if (!t.audioBuffer && t.bufferKey) {
-          const raw = await idbGetBuffer(t.bufferKey);
-          if (raw) {
-            try { t.audioBuffer = await ctx.decodeAudioData(raw.slice(0)); } catch {}
-          }
-        }
-        if (!t.audioBuffer) continue;
-
-        const clipEnd = t.startSec + t.durationSec;
-        if (state.playheadSec < clipEnd) {
-          const src = ctx.createBufferSource();
-          src.buffer = t.audioBuffer;
-          const gain = ctx.createGain();
-          gain.gain.value = getEffectiveGain(t);
-          src.connect(gain).connect(ctx.destination);
-
-          const when = ctx.currentTime + Math.max(0, t.startSec - state.playheadSec);
-          const offset = Math.max(0, state.playheadSec - t.startSec);
-          src.start(when, offset);
-          activeSources.push(src);
-          activeSourcesById.set(t.id, src);
-          activeGains.set(t.id, gain);
-        }
-      }
-
-      state.isPlaying = true;
-      playStartCtxTime = ctx.currentTime;
-      playStartOffset = state.playheadSec;
-      playheadEl.classList.add('playing');
-      const playBtnEl = document.getElementById('btnPlay');
-      if (playBtnEl) { playBtnEl.textContent = '❚❚'; playBtnEl.title = 'Pause'; playBtnEl.classList.add('is-playing'); }
-
-      const tick = () => {
-        if (!state.isPlaying) return;
-        if (!scrubbing) {
-          const nextSec = playStartOffset + (ctx.currentTime - playStartCtxTime);
-          const endSec = getAudioEndSec();
-          if (endSec > 0 && nextSec >= endSec) {
-            state.playheadSec = endSec;
-            state.isPlaying = false;
-            stopAudioSources();
-            stopBgPlaybackAnchor('paused');
-            syncPlayBtnUI();
-            persistSnapshot();
+      isStartingPlay = true;
+      const myPlayEpoch = ++playRequestEpoch;
+      try {
+        if (abLoop.enabled && abLoop.a != null && abLoop.b != null && abLoop.b > abLoop.a + 0.25) {
+          if (state.playheadSec < abLoop.a || state.playheadSec >= abLoop.b - 0.02) {
+            state.playheadSec = abLoop.a;
             updatePlayheadUI();
-            return;
           }
-          state.playheadSec = nextSec;
+        }
+        const maxEndBeforeStart = getAudioEndSec();
+        if (maxEndBeforeStart > 0 && state.playheadSec >= maxEndBeforeStart - 0.02) {
+          state.playheadSec = 0;
           updatePlayheadUI();
         }
+        const ctx = ensureAudioContext();
+        startBgPlaybackAnchor();
+        stopAudioSources();
+
+        const missing = state.tracks.filter(t => !t.audioBuffer && t.bufferKey);
+        if (missing.length) {
+          await Promise.all(missing.map(async (t) => {
+            const raw = await idbGetBuffer(t.bufferKey);
+            if (raw && myPlayEpoch === playRequestEpoch) {
+              try { t.audioBuffer = await ctx.decodeAudioData(raw.slice(0)); } catch {}
+            }
+          }));
+        }
+        if (myPlayEpoch !== playRequestEpoch) {
+          isStartingPlay = false;
+          return;
+        }
+
+        const startAt = ctx.currentTime + 0.03;
+        for (const t of state.tracks) {
+          if (!t.audioBuffer) continue;
+          const clipEnd = t.startSec + t.durationSec;
+          if (state.playheadSec < clipEnd) {
+            const src = ctx.createBufferSource();
+            src.buffer = t.audioBuffer;
+            const gain = ctx.createGain();
+            gain.gain.value = getEffectiveGain(t);
+            src.connect(gain).connect(ctx.destination);
+
+            const when = startAt + Math.max(0, t.startSec - state.playheadSec);
+            const offset = Math.max(0, state.playheadSec - t.startSec);
+            src.start(when, offset);
+            activeSources.push(src);
+            activeSourcesById.set(t.id, src);
+            activeGains.set(t.id, gain);
+          }
+        }
+
+        state.isPlaying = true;
+        isStartingPlay = false;
+        playStartCtxTime = startAt;
+        playStartOffset = state.playheadSec;
+        syncPlayBtnUI();
+
+        const tick = () => {
+          if (!state.isPlaying) return;
+          if (!scrubbing) {
+            const nextSec = Math.max(0, playStartOffset + (ctx.currentTime - playStartCtxTime));
+            if (abLoop.enabled && abLoop.a != null && abLoop.b != null && abLoop.b > abLoop.a + 0.25 && nextSec >= abLoop.b) {
+              state.playheadSec = abLoop.a;
+              restartLiveAudioSeamless(abLoop.a);
+              updatePlayheadUI();
+              syncMediaSessionPosition(true);
+              rafId = requestAnimationFrame(tick);
+              return;
+            }
+            const endSec = getAudioEndSec();
+            if (endSec > 0 && nextSec >= endSec) {
+              state.playheadSec = endSec;
+              state.isPlaying = false;
+              stopAudioSources();
+              stopBgPlaybackAnchor('paused');
+              syncPlayBtnUI();
+              persistSnapshot();
+              updatePlayheadUI();
+              return;
+            }
+            state.playheadSec = nextSec;
+            updatePlayheadUI();
+          }
+          rafId = requestAnimationFrame(tick);
+        };
         rafId = requestAnimationFrame(tick);
-      };
-      rafId = requestAnimationFrame(tick);
+      } catch (err) {
+        isStartingPlay = false;
+        throw err;
+      }
     }
 
     function restartLiveAudioSeamless(targetSec) {
@@ -4239,6 +4524,8 @@
     }
 
     function pause() {
+      playRequestEpoch++;
+      isStartingPlay = false;
       state.isPlaying = false;
       stopAudioSources();
       stopBgPlaybackAnchor('paused');
@@ -4248,7 +4535,7 @@
     }
 
     function stop() {
-      if (state.isPlaying) {
+      if (state.isPlaying || isStartingPlay) {
         // First press: stop in place
         pause();
       } else {
@@ -4448,7 +4735,7 @@
         btnM.dataset.trackId = t.id;
         btnM.type = 'button';
         btnM.textContent = 'M';
-        btnM.addEventListener('click', () => { pushUndo(`${t.muted ? 'Unmute' : 'Mute'} ${t.name}`); t.muted = !t.muted; btnM.classList.toggle('on-m', t.muted); syncLiveGains(); persistSnapshot(); });
+        btnM.addEventListener('click', () => { pushUndo(`${t.muted ? 'Unmute' : 'Mute'} ${t.name}`); t.muted = !t.muted; btnM.classList.toggle('on-m', t.muted); syncLiveGains(); persistSnapshot(); saveSongMixMemory(); });
 
         const btnS = document.createElement('button');
         btnS.className = 'mini-btn' + (t.solo ? ' on-s' : '');
@@ -4456,7 +4743,7 @@
         btnS.dataset.trackId = t.id;
         btnS.type = 'button';
         btnS.textContent = 'S';
-        btnS.addEventListener('click', () => { pushUndo(`${t.solo ? 'Unsolo' : 'Solo'} ${t.name}`); t.solo = !t.solo; btnS.classList.toggle('on-s', t.solo); syncLiveGains(); persistSnapshot(); });
+        btnS.addEventListener('click', () => { pushUndo(`${t.solo ? 'Unsolo' : 'Solo'} ${t.name}`); t.solo = !t.solo; btnS.classList.toggle('on-s', t.solo); syncLiveGains(); persistSnapshot(); saveSongMixMemory(); });
 
         const safeVol = Number.isFinite(t.volume) ? Math.max(0, Math.min(1.2, t.volume)) : 1;
         t.volume = safeVol;
@@ -4678,6 +4965,7 @@
         scrollRoot.scrollLeft = maxScrollLeft;
       }
       updatePlayheadUI();
+      updateAbLoopUI();
       syncSplitterPosition();
     }
 
@@ -5223,8 +5511,10 @@
       state.markers = Array.isArray(snap.markers) ? snap.markers : [];
       state.tracks = [];
 
+      resetAbLoop(true);
       const ctx = ensureAudioContext();
-      for (const t of (snap.tracks || [])) {
+      const snapTracks = Array.isArray(snap.tracks) ? snap.tracks : [];
+      const decodedList = await Promise.all(snapTracks.map(async (t) => {
         let audioBuffer = null;
         const key = t.projectBufferKey || t.bufferKey;
         if (key) {
@@ -5234,8 +5524,10 @@
           }
         }
         const upgradedPeaks = (audioBuffer && (!Array.isArray(t.peaks) || t.peaks.length < 400)) ? computePeaks(audioBuffer) : t.peaks;
-        state.tracks.push({ ...t, peaks: upgradedPeaks, audioBuffer });
-      }
+        return { ...t, peaks: upgradedPeaks, audioBuffer };
+      }));
+      state.tracks = decodedList;
+      applySongMixMemory(state.activeSongName);
       sortAndPinGuideTracks();
       persistSnapshot();
       renderAll();
@@ -5845,7 +6137,7 @@
         : fileObj.id;
       const abuseParam = opts && opts.acknowledgeAbuse ? '&acknowledgeAbuse=true' : '';
       const dlUrl = `${GDRIVE_PROXY_URL}/?id=${encodeURIComponent(targetId)}${abuseParam}`;
-      const dl = await fetch(dlUrl, { referrerPolicy: 'strict-origin-when-cross-origin' });
+      const dl = await fetchWithTimeout(dlUrl, { referrerPolicy: 'strict-origin-when-cross-origin' }, 30000);
       if (!dl.ok) {
         const errDetail = await extractDriveErrorDetail(dl);
         throw new Error(errDetail);
@@ -6080,7 +6372,7 @@
         let pageToken = '';
         do {
           const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
-          const res = await fetch(url);
+          const res = await fetchWithTimeout(url, {}, 20000);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           allFiles = allFiles.concat(data.files || []);
@@ -6112,7 +6404,7 @@
       let pageToken = '';
       do {
         const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,size,mimeType,shortcutDetails(targetId,targetMimeType))&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
-        const res = await fetch(url, { referrerPolicy: 'strict-origin-when-cross-origin' });
+        const res = await fetchWithTimeout(url, { referrerPolicy: 'strict-origin-when-cross-origin' }, 20000);
         if (!res.ok) throw new Error(await extractDriveErrorDetail(res));
         const data = await res.json();
         rawFiles = rawFiles.concat(data.files || []);
@@ -6317,6 +6609,8 @@
         }
 
         sortAndPinGuideTracks();
+        resetAbLoop(true);
+        applySongMixMemory(folder.cleanName);
         if (!folder.bpm) autoDetectAndApplyBpm();
         renderAll();
 
@@ -6528,6 +6822,7 @@
           strip.classList.toggle('is-muted', t.muted);
           syncLiveGains();
           persistSnapshot();
+          saveSongMixMemory();
         });
 
         const btnS = document.createElement('button');
@@ -6541,6 +6836,7 @@
           strip.classList.toggle('is-solo', t.solo);
           syncLiveGains();
           persistSnapshot();
+          saveSongMixMemory();
         });
         msRow.append(btnM, btnS);
 
@@ -6596,6 +6892,7 @@
               t.volume = 1;
               updateFaderVisual();
               syncLiveGains();
+              saveSongMixMemory();
               persistSnapshot();
             }
             return;
@@ -6621,6 +6918,7 @@
             commitUndoSnapshot(faderUndoSnap);
           }
           faderUndoSnap = null;
+          saveSongMixMemory();
           persistSnapshot();
         };
         faderWrap.addEventListener('pointerup', endFader);
@@ -6644,6 +6942,7 @@
       pushUndo('เคลียร์ Mute / Solo ทั้งหมด');
       state.tracks.forEach(t => { t.muted = false; t.solo = false; });
       syncLiveGains();
+      saveSongMixMemory();
       persistSnapshot();
       renderMixerChannels();
       showToast('ปลด Mute / Solo ทุกแทร็กแล้ว');
@@ -6653,9 +6952,36 @@
       pushUndo('รีเซ็ตระดับเสียงทุกแทร็ก 100%');
       state.tracks.forEach(t => { t.volume = 1; });
       syncLiveGains();
+      saveSongMixMemory();
       persistSnapshot();
       renderMixerChannels();
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
+    });
+
+    /* === A-B Loop Button Bindings (Beta 27) === */
+    ['btnLoopA', 'btnMixerLoopA'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', setAbLoopPointA);
+    });
+    ['btnLoopB', 'btnMixerLoopB'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', setAbLoopPointB);
+    });
+    ['btnLoopToggle', 'btnMixerLoopToggle'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let holdTimer = null;
+      let held = false;
+      el.addEventListener('pointerdown', () => {
+        held = false;
+        holdTimer = setTimeout(() => { held = true; resetAbLoop(false); }, 550);
+      });
+      const cancelHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+      el.addEventListener('pointerup', cancelHold);
+      el.addEventListener('pointerleave', cancelHold);
+      el.addEventListener('pointercancel', cancelHold);
+      el.addEventListener('click', () => { if (held) { held = false; return; } toggleAbLoop(); });
+      el.addEventListener('contextmenu', (e) => { e.preventDefault(); resetAbLoop(false); });
     });
 
     /* === Stage Chord Viewer (Beta 22 — Auto-Match + Original Image + Offline Cache) === */
@@ -6765,7 +7091,7 @@
         let pageToken = '';
         do {
           const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
-          const res = await fetch(url, { referrerPolicy: 'strict-origin-when-cross-origin' });
+          const res = await fetchWithTimeout(url, { referrerPolicy: 'strict-origin-when-cross-origin' }, 20000);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           raw = raw.concat(data.files || []);
@@ -6828,7 +7154,7 @@
         showChordEmpty(`กำลังโหลดคอร์ด "${fileObj.title}"...`, 'ระบบจะบันทึกลงเครื่องไว้ให้เปิดดูแบบออฟไลน์ครั้งถัดไป');
         try {
           const dlUrl = `${GDRIVE_PROXY_URL}/?id=${encodeURIComponent(fileObj.id)}`;
-          const res = await fetch(dlUrl, { referrerPolicy: 'strict-origin-when-cross-origin' });
+          const res = await fetchWithTimeout(dlUrl, { referrerPolicy: 'strict-origin-when-cross-origin' }, 25000);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           arrBuf = await res.arrayBuffer();
           await idbPutBuffer(cacheKey, arrBuf);
