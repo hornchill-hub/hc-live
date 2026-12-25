@@ -1588,8 +1588,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      touch-action: none;
-      cursor: ns-resize;
+      touch-action: pan-x;
+      cursor: default;
       padding: 6px 0;
     }
     .mixer-fader-rail {
@@ -1633,7 +1633,21 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      pointer-events: none;
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      z-index: 2;
+    }
+    .mixer-fader-knob::before {
+      content: "";
+      position: absolute;
+      inset: -6px -4px;
+    }
+    .mixer-fader-knob.is-dragging {
+      cursor: grabbing;
+      filter: brightness(1.12);
     }
     .mixer-fader-knob::after {
       content: "";
@@ -2603,7 +2617,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 29</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 30</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2718,7 +2732,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 29</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 30</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -3370,7 +3384,7 @@
       try { localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(list)); } catch { warnStorageIssue(); }
     }
 
-    /* === Fetch With Timeout (Beta 29) === */
+    /* === Fetch With Timeout (Beta 30) === */
     async function fetchWithTimeout(url, opts = {}, timeoutMs = 25000) {
       if (typeof AbortController === 'undefined') return fetch(url, opts);
       const ctrl = new AbortController();
@@ -3387,7 +3401,7 @@
       }
     }
 
-    /* === Per-Song Mix Memory (Beta 29) === */
+    /* === Per-Song Mix Memory (Beta 30) === */
     const MIX_MEMORY_KEY = 'hc_live_mix_memory_v1';
 
     function normalizeMixSongKey(name) {
@@ -3465,7 +3479,7 @@
       return audioCtx;
     }
 
-    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 29) === */
+    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 30) === */
     let bgAudioEl = null;
     let bgAudioBlobUrl = null;
     let bgArtworkDataUrl = null;
@@ -6215,7 +6229,7 @@
       return rawFiles;
     }
 
-    /* === Smart Auto-Update Cache Helpers (Beta 29) === */
+    /* === Smart Auto-Update Cache Helpers (Beta 30) === */
     function buildDriveAudioSignature(folderId, audioFiles) {
       const parts = (audioFiles || [])
         .map(f => `${f.id || ''}:${f.size || ''}:${f.modifiedTime || ''}`)
@@ -6293,7 +6307,7 @@
       try { ensureAudioContext(); } catch {}
       setGdriveButtonsDisabled(true, btnImport);
       try {
-        // Smart Auto-Update Cache (Beta 29): fast 3s freshness check when online; instant offline fallback
+        // Smart Auto-Update Cache (Beta 30): fast 3s freshness check when online; instant offline fallback
         let preResolved = null;
         if (!(opts && opts.forceRefresh)) {
           const cached = findCachedDragonProject(folder);
@@ -6749,6 +6763,7 @@
         let draggingFader = false;
         let faderUndoSnap = null;
         let faderStartVol = t.volume == null ? 1 : t.volume;
+        let grabOffsetY = 0;
         let lastTapAt = 0;
         let lastTapY = -999;
 
@@ -6761,11 +6776,13 @@
           syncLiveGains();
         };
 
-        faderWrap.addEventListener('pointerdown', (e) => {
+        // Knob-only drag (Beta 30): prevents accidental fader jumps when touching rail or scrolling strips
+        knob.addEventListener('pointerdown', (e) => {
           if (e.pointerType === 'mouse' && e.button !== 0) return;
           e.preventDefault();
+          e.stopPropagation();
           const now = Date.now();
-          if (now - lastTapAt < 300 && Math.abs(e.clientY - lastTapY) <= 16) {
+          if (now - lastTapAt < 300 && Math.abs(e.clientY - lastTapY) <= 18) {
             lastTapAt = 0;
             lastTapY = -999;
             if (Math.abs((t.volume ?? 1) - 1) >= 0.005) {
@@ -6780,30 +6797,34 @@
           }
           lastTapAt = now;
           lastTapY = e.clientY;
+          const knobRect = knob.getBoundingClientRect();
+          const knobCenterY = knobRect.top + knobRect.height / 2;
+          grabOffsetY = e.clientY - knobCenterY;
           draggingFader = true;
+          knob.classList.add('is-dragging');
           faderStartVol = t.volume == null ? 1 : t.volume;
           faderUndoSnap = captureUndoSnapshot(`ปรับเสียง ${t.name}`);
-          try { faderWrap.setPointerCapture(e.pointerId); } catch {}
-          setVolFromClientY(e.clientY);
+          try { knob.setPointerCapture(e.pointerId); } catch {}
         });
-        faderWrap.addEventListener('pointermove', (e) => {
+        knob.addEventListener('pointermove', (e) => {
           if (!draggingFader) return;
           e.preventDefault();
-          setVolFromClientY(e.clientY);
+          setVolFromClientY(e.clientY - grabOffsetY);
         });
         const endFader = (e) => {
           if (!draggingFader) return;
           draggingFader = false;
-          try { if (e && e.pointerId != null) faderWrap.releasePointerCapture(e.pointerId); } catch {}
-          if (faderUndoSnap && Math.abs((t.volume ?? 1) - faderStartVol) >= 0.005) {
-            commitUndoSnapshot(faderUndoSnap);
+          knob.classList.remove('is-dragging');
+          try { if (e && e.pointerId != null) knob.releasePointerCapture(e.pointerId); } catch {}
+          if (Math.abs((t.volume ?? 1) - faderStartVol) >= 0.005) {
+            if (faderUndoSnap) commitUndoSnapshot(faderUndoSnap);
+            saveSongMixMemory();
+            persistSnapshot();
           }
           faderUndoSnap = null;
-          saveSongMixMemory();
-          persistSnapshot();
         };
-        faderWrap.addEventListener('pointerup', endFader);
-        faderWrap.addEventListener('pointercancel', endFader);
+        knob.addEventListener('pointerup', endFader);
+        knob.addEventListener('pointercancel', endFader);
 
         strip.append(nameEl, msRow, faderWrap, volVal);
         frag.appendChild(strip);
