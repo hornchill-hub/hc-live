@@ -2615,7 +2615,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 23</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 24</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2732,7 +2732,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 23</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 24</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -3031,11 +3031,24 @@
       btnUndoEl.addEventListener('click', undoLastAction);
     }
     document.addEventListener('keydown', (e) => {
+      const target = e.target;
+      const tag = (target && target.tagName) ? target.tagName.toLowerCase() : '';
+      const isTyping = tag === 'input' || tag === 'textarea' || tag === 'select' || !!(target && target.isContentEditable);
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
-        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-        if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable) return;
+        if (isTyping) return;
         e.preventDefault();
         undoLastAction();
+        return;
+      }
+      if ((e.code === 'Space' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (isTyping || e.repeat) return;
+        const gateEl = document.getElementById('songSelectGate');
+        if (gateEl && !gateEl.classList.contains('hidden')) return;
+        if (document.querySelector('.modal.open')) return;
+        if (!state.tracks.length) return;
+        e.preventDefault();
+        if (state.isPlaying) pause();
+        else play();
       }
     });
 
@@ -3386,6 +3399,199 @@
         audioCtx.resume().catch(() => {});
       }
       return audioCtx;
+    }
+
+    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 24) === */
+    let bgAudioEl = null;
+    let bgAudioBlobUrl = null;
+    let bgWatchdogTimer = null;
+    let screenWakeLock = null;
+    let mediaSessionBound = false;
+    let lastMediaPosSyncMs = 0;
+
+    function createSilentWavBlobUrl() {
+      if (bgAudioBlobUrl) return bgAudioBlobUrl;
+      const sampleRate = 8000;
+      const numSamples = sampleRate; // 1 second of 8-bit unsigned mono silence (0x80)
+      const buffer = new ArrayBuffer(44 + numSamples);
+      const view = new DataView(buffer);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate, true);
+      view.setUint16(32, 1, true);
+      view.setUint16(34, 8, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples, true);
+      new Uint8Array(buffer, 44).fill(0x80);
+      const blob = new Blob([buffer], { type: 'audio/wav' });
+      bgAudioBlobUrl = URL.createObjectURL(blob);
+      return bgAudioBlobUrl;
+    }
+
+    function ensureBgAudioEl() {
+      if (bgAudioEl) return bgAudioEl;
+      const el = document.createElement('audio');
+      el.loop = true;
+      el.preload = 'auto';
+      el.setAttribute('playsinline', '');
+      el.setAttribute('webkit-playsinline', '');
+      el.muted = false;
+      el.volume = 0.01;
+      el.src = createSilentWavBlobUrl();
+      bgAudioEl = el;
+      return bgAudioEl;
+    }
+
+    function bindMediaSessionHandlers() {
+      if (mediaSessionBound || !('mediaSession' in navigator)) return;
+      mediaSessionBound = true;
+      const safeHandler = (action, fn) => {
+        try { navigator.mediaSession.setActionHandler(action, fn); } catch {}
+      };
+      safeHandler('play', () => { if (!state.isPlaying && state.tracks.length) play(); });
+      safeHandler('pause', () => { if (state.isPlaying) pause(); });
+      safeHandler('stop', () => { if (state.isPlaying) pause(); });
+      safeHandler('seekto', (details) => {
+        if (details && typeof details.seekTime === 'number' && Number.isFinite(details.seekTime)) {
+          seekTo(details.seekTime, { commitAudio: true, persist: false });
+          syncMediaSessionPosition(true);
+        }
+      });
+      safeHandler('seekbackward', (details) => {
+        const offset = (details && details.seekOffset) || 5;
+        seekTo(Math.max(0, state.playheadSec - offset), { commitAudio: true, persist: false });
+        syncMediaSessionPosition(true);
+      });
+      safeHandler('seekforward', (details) => {
+        const offset = (details && details.seekOffset) || 5;
+        const endSec = getAudioEndSec();
+        const next = endSec > 0 ? Math.min(endSec, state.playheadSec + offset) : state.playheadSec + offset;
+        seekTo(next, { commitAudio: true, persist: false });
+        syncMediaSessionPosition(true);
+      });
+    }
+
+    function updateMediaSessionMetadata() {
+      if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+      try {
+        const title = (state.activeSongName && state.activeSongName.trim()) || 'HC Live Multitrack';
+        const bpmLabel = state.bpm ? `${state.bpm} BPM` : 'Live Multitrack';
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title,
+          artist: 'HC Live • DRAGON & THE SUN',
+          album: bpmLabel,
+          artwork: [
+            { src: new URL('icon.svg', window.location.href).href, sizes: '512x512', type: 'image/svg+xml' }
+          ]
+        });
+      } catch {}
+    }
+
+    function syncMediaSessionPosition(force = false) {
+      if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
+      const now = Date.now();
+      if (!force && now - lastMediaPosSyncMs < 1000) return;
+      lastMediaPosSyncMs = now;
+      try {
+        const duration = getAudioEndSec();
+        if (!(duration > 0) || !Number.isFinite(duration)) return;
+        const position = Math.max(0, Math.min(duration, state.playheadSec || 0));
+        navigator.mediaSession.setPositionState({
+          duration,
+          playbackRate: 1,
+          position
+        });
+      } catch {}
+    }
+
+    async function requestScreenWakeLock() {
+      if (!('wakeLock' in navigator) || !navigator.wakeLock || document.hidden) return;
+      try {
+        if (screenWakeLock && !screenWakeLock.released) return;
+        screenWakeLock = await navigator.wakeLock.request('screen');
+        screenWakeLock.addEventListener('release', () => { screenWakeLock = null; });
+      } catch {}
+    }
+
+    function releaseScreenWakeLock() {
+      if (!screenWakeLock) return;
+      try { screenWakeLock.release().catch(() => {}); } catch {}
+      screenWakeLock = null;
+    }
+
+    function startBgWatchdog() {
+      if (bgWatchdogTimer) clearInterval(bgWatchdogTimer);
+      bgWatchdogTimer = setInterval(() => {
+        if (!state.isPlaying || !audioCtx) {
+          stopBgWatchdog();
+          return;
+        }
+        const nextSec = playStartOffset + (audioCtx.currentTime - playStartCtxTime);
+        const endSec = getAudioEndSec();
+        if (endSec > 0 && nextSec >= endSec) {
+          state.playheadSec = endSec;
+          state.isPlaying = false;
+          stopAudioSources();
+          stopBgPlaybackAnchor('paused');
+          syncPlayBtnUI();
+          persistSnapshot();
+          updatePlayheadUI();
+          return;
+        }
+        if (document.hidden) {
+          state.playheadSec = nextSec;
+          if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
+            audioCtx.resume().catch(() => {});
+          }
+        }
+        syncMediaSessionPosition(false);
+      }, 1000);
+    }
+
+    function stopBgWatchdog() {
+      if (bgWatchdogTimer) {
+        clearInterval(bgWatchdogTimer);
+        bgWatchdogTimer = null;
+      }
+    }
+
+    function startBgPlaybackAnchor() {
+      bindMediaSessionHandlers();
+      updateMediaSessionMetadata();
+      try {
+        const el = ensureBgAudioEl();
+        if (el.paused) {
+          const p = el.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+      } catch {}
+      if ('mediaSession' in navigator) {
+        try { navigator.mediaSession.playbackState = 'playing'; } catch {}
+      }
+      syncMediaSessionPosition(true);
+      requestScreenWakeLock();
+      startBgWatchdog();
+    }
+
+    function stopBgPlaybackAnchor(msState = 'paused') {
+      stopBgWatchdog();
+      if (bgAudioEl) {
+        try { bgAudioEl.pause(); } catch {}
+      }
+      if ('mediaSession' in navigator) {
+        try { navigator.mediaSession.playbackState = msState; } catch {}
+      }
+      syncMediaSessionPosition(true);
+      releaseScreenWakeLock();
     }
 
     function computePeaks(audioBuffer, count = 480) {
@@ -3837,6 +4043,7 @@
         updatePlayheadUI();
       }
       const ctx = ensureAudioContext();
+      startBgPlaybackAnchor();
       stopAudioSources();
 
       for (const t of state.tracks) {
@@ -3881,6 +4088,7 @@
             state.playheadSec = endSec;
             state.isPlaying = false;
             stopAudioSources();
+            stopBgPlaybackAnchor('paused');
             syncPlayBtnUI();
             persistSnapshot();
             updatePlayheadUI();
@@ -3963,6 +4171,7 @@
       updatePlayheadUI();
       if (commitAudio && state.isPlaying) {
         restartLiveAudioSeamless(clamped);
+        syncMediaSessionPosition(true);
       }
       if (persist) {
         persistSnapshot();
@@ -3987,6 +4196,7 @@
     function pause() {
       state.isPlaying = false;
       stopAudioSources();
+      stopBgPlaybackAnchor('paused');
       syncPlayBtnUI();
       persistSnapshot();
       updatePlayheadUI();
@@ -5304,12 +5514,26 @@
     window.addEventListener('pageshow', (e) => {
       if (e.persisted) renderAll();
     });
-    window.addEventListener('pagehide', persistSnapshot);
+    window.addEventListener('pagehide', () => {
+      persistSnapshot();
+      stopBgPlaybackAnchor('none');
+    });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         persistSnapshot();
-      } else if (state.isPlaying && audioCtx && audioCtx.state !== 'running') {
-        audioCtx.resume().catch(() => {});
+        if (state.isPlaying && audioCtx && audioCtx.state !== 'running') {
+          audioCtx.resume().catch(() => {});
+        }
+      } else if (state.isPlaying) {
+        if (audioCtx && audioCtx.state !== 'running') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (audioCtx) {
+          state.playheadSec = playStartOffset + (audioCtx.currentTime - playStartCtxTime);
+          updatePlayheadUI();
+        }
+        requestScreenWakeLock();
+        syncMediaSessionPosition(true);
       }
     });
 
