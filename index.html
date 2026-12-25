@@ -1063,19 +1063,7 @@
     }
     .modal-footer { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 
-    /* === NEON LIVE GLOW (CYBER GLOW / LIVE STAGE) THEME === */
-    :root {
-      --bg-app: #0c0e13;
-      --bg-panel: #12161f;
-      --bg-header: #161b26;
-      --bg-track: #0e1118;
-      --border: #283144;
-      --text: #f3f6fb;
-      --muted: #8b98b0;
-      --accent: #ff5e3a;
-      --accent-soft: rgba(255, 94, 58, 0.22);
-      --warn: #ffb02e;
-    }
+    /* === Stage Layout & Transport Geometry === */
 
     .transport-bar {
       background: linear-gradient(180deg, rgba(24, 30, 44, 0.96), rgba(14, 18, 26, 0.98));
@@ -2615,7 +2603,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 25</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 26</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2732,7 +2720,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 25</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 26</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -3040,7 +3028,7 @@
         undoLastAction();
         return;
       }
-      if ((e.code === 'Space' || e.key === ' ') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      if ((e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar') && !e.ctrlKey && !e.metaKey && !e.altKey) {
         if (isTyping || e.repeat) return;
         const gateEl = document.getElementById('songSelectGate');
         if (gateEl && !gateEl.classList.contains('hidden')) return;
@@ -3401,7 +3389,7 @@
       return audioCtx;
     }
 
-    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 25) === */
+    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 26) === */
     let bgAudioEl = null;
     let bgAudioBlobUrl = null;
     let bgArtworkDataUrl = null;
@@ -4293,6 +4281,8 @@
     let lastTimeStr = '';
     let lastBarStr = '';
 
+    let cachedMixerTimeEl = null;
+    let cachedMixerBarEl = null;
     function updatePlayheadUI() {
       const headerOffset = state.headersHidden ? 0 : getEffectiveHeaderWidth();
       const x = headerOffset + state.playheadSec * state.pxPerSec;
@@ -4305,8 +4295,8 @@
       if (tStr !== lastTimeStr) {
         lastTimeStr = tStr;
         timeReadoutEl.textContent = tStr;
-        const mTime = document.getElementById('mixerTimeReadout');
-        if (mTime) mTime.textContent = tStr;
+        if (!cachedMixerTimeEl) cachedMixerTimeEl = document.getElementById('mixerTimeReadout');
+        if (cachedMixerTimeEl) cachedMixerTimeEl.textContent = tStr;
       }
 
       const secPerBeat = 60 / state.bpm;
@@ -4317,8 +4307,8 @@
       if (bStr !== lastBarStr) {
         lastBarStr = bStr;
         barReadoutEl.textContent = bStr;
-        const mBar = document.getElementById('mixerBarReadout');
-        if (mBar) mBar.textContent = bStr;
+        if (!cachedMixerBarEl) cachedMixerBarEl = document.getElementById('mixerBarReadout');
+        if (cachedMixerBarEl) cachedMixerBarEl.textContent = bStr;
       }
     }
 
@@ -6154,6 +6144,7 @@
               if (myEpoch !== activeLoadEpoch) return;
               setGdriveProgress(1, 1);
               state.activeSongName = String(folder.cleanName || cached.name || '').trim();
+              updateMediaSessionMetadata();
               setGdriveStatus(`⚡ เปิด "${folder.cleanName}" จากแคชในเครื่องเรียบร้อย`);
               if (typeof chordOpen !== 'undefined' && chordOpen) syncActiveSongChord(false, state.activeSongName);
               showToast(`⚡ เปิด "${folder.cleanName}" ทันทีจากเครื่อง!`);
