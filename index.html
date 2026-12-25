@@ -2564,7 +2564,7 @@
       cursor: pointer;
     }
 
-    /* === A-B Loop Practice Controls & Timeline Highlight (Beta 27) === */
+    /* === A-B Loop Practice Controls & Timeline Highlight (Beta 28) === */
     .ab-group {
       display: inline-flex;
       align-items: center;
@@ -2648,7 +2648,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 27</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 28</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2771,7 +2771,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 27</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 28</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -3429,7 +3429,7 @@
       try { localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(list)); } catch { warnStorageIssue(); }
     }
 
-    /* === Fetch With Timeout (Beta 27) === */
+    /* === Fetch With Timeout (Beta 28) === */
     async function fetchWithTimeout(url, opts = {}, timeoutMs = 25000) {
       if (typeof AbortController === 'undefined') return fetch(url, opts);
       const ctrl = new AbortController();
@@ -3446,7 +3446,7 @@
       }
     }
 
-    /* === Per-Song Mix Memory (Beta 27) === */
+    /* === Per-Song Mix Memory (Beta 28) === */
     const MIX_MEMORY_KEY = 'hc_live_mix_memory_v1';
 
     function normalizeMixSongKey(name) {
@@ -3508,7 +3508,7 @@
       return applied;
     }
 
-    /* === A-B Loop Practice Engine (Beta 27) === */
+    /* === A-B Loop Practice Engine (Beta 28) === */
     const abLoop = { a: null, b: null, enabled: false };
 
     function fmtShortSec(sec) {
@@ -3636,7 +3636,7 @@
       return audioCtx;
     }
 
-    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 27) === */
+    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 28) === */
     let bgAudioEl = null;
     let bgAudioBlobUrl = null;
     let bgArtworkDataUrl = null;
@@ -5434,7 +5434,8 @@
         name,
         savedAt: new Date().toISOString(),
         snapshot: snap,
-        ...(extraMeta && extraMeta.driveFolderId ? { driveFolderId: extraMeta.driveFolderId } : {})
+        ...(extraMeta && extraMeta.driveFolderId ? { driveFolderId: extraMeta.driveFolderId } : {}),
+        ...(extraMeta && extraMeta.driveSignature ? { driveSignature: extraMeta.driveSignature } : {})
       };
       await idbPutProject(entry);
       const index = readProjectsIndex();
@@ -6398,19 +6399,89 @@
       }
     }
 
-    async function listFolderChildrenFromDrive(folderId) {
+    async function listFolderChildrenFromDrive(folderId, timeoutMs = 20000) {
       const q = `'${folderId}' in parents and trashed = false`;
       let rawFiles = [];
       let pageToken = '';
       do {
-        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,size,mimeType,shortcutDetails(targetId,targetMimeType))&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
-        const res = await fetchWithTimeout(url, { referrerPolicy: 'strict-origin-when-cross-origin' }, 20000);
+        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=nextPageToken,files(id,name,size,mimeType,modifiedTime,shortcutDetails(targetId,targetMimeType))&pageSize=100&supportsAllDrives=true&includeItemsFromAllDrives=true&key=${encodeURIComponent(GDRIVE_API_KEY)}${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ''}`;
+        const res = await fetchWithTimeout(url, { referrerPolicy: 'strict-origin-when-cross-origin' }, timeoutMs);
         if (!res.ok) throw new Error(await extractDriveErrorDetail(res));
         const data = await res.json();
         rawFiles = rawFiles.concat(data.files || []);
         pageToken = data.nextPageToken || '';
       } while (pageToken);
       return rawFiles;
+    }
+
+    /* === Smart Auto-Update Cache Helpers (Beta 28) === */
+    function buildDriveAudioSignature(folderId, audioFiles) {
+      const parts = (audioFiles || [])
+        .map(f => `${f.id || ''}:${f.size || ''}:${f.modifiedTime || ''}`)
+        .sort();
+      return `${folderId || ''}|${parts.join(',')}`;
+    }
+
+    function normalizeTrackCompareName(name) {
+      return String(name || '')
+        .replace(/\.[^/.]+$/, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function isLegacyCacheMatchingRemote(cached, folder, remoteAudioFiles) {
+      if (!cached || !folder || !Array.isArray(remoteAudioFiles) || !remoteAudioFiles.length) return false;
+      if (cached.driveFolderId && cached.driveFolderId !== folder.id) return false;
+      const cachedTracks = (cached.snapshot && Array.isArray(cached.snapshot.tracks)) ? cached.snapshot.tracks : [];
+      if (cachedTracks.length !== remoteAudioFiles.length) return false;
+      const cachedNames = cachedTracks.map(t => normalizeTrackCompareName(t.name)).sort();
+      const remoteNames = remoteAudioFiles.map(f => normalizeTrackCompareName(f.name)).sort();
+      for (let i = 0; i < cachedNames.length; i++) {
+        if (cachedNames[i] !== remoteNames[i]) return false;
+      }
+      return true;
+    }
+
+    async function resolveDragonSongAudioFiles(folder, expectedEpoch, timeoutMs = 20000) {
+      const rawFiles = await listFolderChildrenFromDrive(folder.id, timeoutMs);
+      if (expectedEpoch != null && expectedEpoch !== activeLoadEpoch) return null;
+      const audioFiles = [];
+      let loadedFromHcLiveSubfolder = false;
+      const seenIds = new Set();
+      const collectAudio = (list) => {
+        list.forEach((f) => {
+          if (!f || !f.id || seenIds.has(f.id)) return;
+          if (isSupportedAudioFile(f)) {
+            seenIds.add(f.id);
+            audioFiles.push(f);
+          }
+        });
+      };
+      // Priority 1: Prefer "For HC Live" subfolder inside the song folder (lighter converted stems)
+      const subFolders = rawFiles.filter(f => f && f.mimeType === 'application/vnd.google-apps.folder');
+      const hcLiveFolder = subFolders.find(sf => /for\s*hc\s*live/i.test(String(sf.name || '')));
+      if (hcLiveFolder) {
+        const hcFiles = await listFolderChildrenFromDrive(hcLiveFolder.id, timeoutMs);
+        if (expectedEpoch != null && expectedEpoch !== activeLoadEpoch) return null;
+        collectAudio(hcFiles);
+        if (audioFiles.length) loadedFromHcLiveSubfolder = true;
+      }
+      // Priority 2: Fallback to root song folder (original .wav stems)
+      if (!audioFiles.length) {
+        collectAudio(rawFiles);
+      }
+      // Priority 3: Fallback to any other 1-level subfolder
+      if (!audioFiles.length) {
+        for (const sf of subFolders) {
+          if (hcLiveFolder && sf.id === hcLiveFolder.id) continue;
+          if (expectedEpoch != null && expectedEpoch !== activeLoadEpoch) return null;
+          const subFiles = await listFolderChildrenFromDrive(sf.id, timeoutMs);
+          collectAudio(subFiles);
+        }
+      }
+      audioFiles.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }));
+      return { audioFiles, loadedFromHcLiveSubfolder, signature: buildDriveAudioSignature(folder.id, audioFiles) };
     }
 
     async function importSongFolderFromDragon(folder, btnImport, opts = {}) {
@@ -6421,74 +6492,85 @@
       try { ensureAudioContext(); } catch {}
       setGdriveButtonsDisabled(true, btnImport);
       try {
-        // Smart Instant Cache: open immediately from IndexedDB if already downloaded
+        // Smart Auto-Update Cache (Beta 28): fast 3s freshness check when online; instant offline fallback
+        let preResolved = null;
         if (!(opts && opts.forceRefresh)) {
           const cached = findCachedDragonProject(folder);
           if (cached) {
-            setGdriveProgress(35, 100);
-            setGdriveStatus(`⚡ กำลังเปิด "${folder.cleanName}" จากแคชในเครื่อง...`);
+            setGdriveProgress(25, 100);
+            setGdriveStatus(`⚡ กำลังตรวจเช็คเวอร์ชัน "${folder.cleanName}"...`);
             if (btnImport) btnImport.textContent = '⚡';
             const okBuffers = await hasValidCachedBuffers(cached);
             if (myEpoch !== activeLoadEpoch) return;
             if (okBuffers) {
-              setGdriveProgress(85, 100);
-              await loadSavedProject(cached);
-              if (myEpoch !== activeLoadEpoch) return;
-              setGdriveProgress(1, 1);
-              state.activeSongName = String(folder.cleanName || cached.name || '').trim();
-              updateMediaSessionMetadata();
-              setGdriveStatus(`⚡ เปิด "${folder.cleanName}" จากแคชในเครื่องเรียบร้อย`);
-              if (typeof chordOpen !== 'undefined' && chordOpen) syncActiveSongChord(false, state.activeSongName);
-              showToast(`⚡ เปิด "${folder.cleanName}" ทันทีจากเครื่อง!`);
-              gdriveBusy = false;
-              setGdriveButtonsDisabled(false);
-              closeSongSelectGate();
-              scheduleAutoFitToFullSong();
-              setTimeout(() => { if (!gdriveBusy) { setGdriveProgress(null, 0); setGdriveStatus(""); } }, 450);
-              return;
+              let needsAutoUpdate = false;
+              if (navigator.onLine !== false) {
+                try {
+                  const check = await resolveDragonSongAudioFiles(folder, myEpoch, 3000);
+                  if (myEpoch !== activeLoadEpoch) return;
+                  if (check && check.audioFiles.length) {
+                    if (cached.driveSignature) {
+                      if (cached.driveSignature !== check.signature) {
+                        needsAutoUpdate = true;
+                        preResolved = check;
+                      }
+                    } else if (isLegacyCacheMatchingRemote(cached, folder, check.audioFiles)) {
+                      // Legacy Beta <=27 cache matches current Drive files: stamp signature silently
+                      cached.driveFolderId = folder.id;
+                      cached.driveSignature = check.signature;
+                      try {
+                        await idbPutProject(cached);
+                        const idx = readProjectsIndex();
+                        const hit = idx.find(p => p && p.id === cached.id);
+                        if (hit) {
+                          hit.driveFolderId = folder.id;
+                          hit.driveSignature = check.signature;
+                          writeProjectsIndex(idx);
+                        }
+                      } catch {}
+                    } else {
+                      needsAutoUpdate = true;
+                      preResolved = check;
+                    }
+                  }
+                } catch (freshErr) {
+                  // Offline or slow venue Wi-Fi (>3s): fail open and play local cache immediately
+                  console.warn('Cache freshness check skipped (using local cache):', freshErr);
+                }
+              }
+
+              if (!needsAutoUpdate) {
+                setGdriveProgress(85, 100);
+                await loadSavedProject(cached);
+                if (myEpoch !== activeLoadEpoch) return;
+                setGdriveProgress(1, 1);
+                state.activeSongName = String(folder.cleanName || cached.name || '').trim();
+                updateMediaSessionMetadata();
+                setGdriveStatus(`⚡ เปิด "${folder.cleanName}" จากแคชในเครื่องเรียบร้อย`);
+                if (typeof chordOpen !== 'undefined' && chordOpen) syncActiveSongChord(false, state.activeSongName);
+                showToast(`⚡ เปิด "${folder.cleanName}" ทันทีจากเครื่อง!`);
+                gdriveBusy = false;
+                setGdriveButtonsDisabled(false);
+                closeSongSelectGate();
+                scheduleAutoFitToFullSong();
+                setTimeout(() => { if (!gdriveBusy) { setGdriveProgress(null, 0); setGdriveStatus(""); } }, 450);
+                return;
+              } else {
+                setGdriveStatus(`🔄 พบไฟล์เวอร์ชันใหม่ของ "${folder.cleanName}" กำลังอัปเดตอัตโนมัติ...`);
+                showToast(`🔄 พบไฟล์ใหม่ "${folder.cleanName}" กำลังอัปเดตอัตโนมัติ...`);
+              }
             }
           }
         }
         setGdriveProgress(5, 100);
-        setGdriveStatus(`กำลังค้นหาไฟล์เสียงใน "${folder.rawTitle}"...`);
-        let rawFiles = await listFolderChildrenFromDrive(folder.id);
-        let audioFiles = [];
-        let loadedFromHcLiveSubfolder = false;
-        const seenIds = new Set();
-        const collectAudio = (list) => {
-          list.forEach((f) => {
-            if (!f || !f.id || seenIds.has(f.id)) return;
-            if (isSupportedAudioFile(f)) {
-              seenIds.add(f.id);
-              audioFiles.push(f);
-            }
-          });
-        };
-        // Priority 1: Prefer "For HC Live" subfolder inside the song folder (lighter converted stems)
-        const subFolders = rawFiles.filter(f => f && f.mimeType === 'application/vnd.google-apps.folder');
-        const hcLiveFolder = subFolders.find(sf => /for\s*hc\s*live/i.test(String(sf.name || '')));
-        if (hcLiveFolder) {
-          const hcFiles = await listFolderChildrenFromDrive(hcLiveFolder.id);
-          if (myEpoch !== activeLoadEpoch) return;
-          collectAudio(hcFiles);
-          if (audioFiles.length) {
-            loadedFromHcLiveSubfolder = true;
-          }
+        if (!preResolved) {
+          setGdriveStatus(`กำลังค้นหาไฟล์เสียงใน "${folder.rawTitle}"...`);
+          preResolved = await resolveDragonSongAudioFiles(folder, myEpoch, 20000);
+          if (myEpoch !== activeLoadEpoch || !preResolved) return;
         }
-        // Priority 2: Fallback to root song folder (original .wav stems) if "For HC Live" is missing/empty
-        if (!audioFiles.length) {
-          collectAudio(rawFiles);
-        }
-        // Priority 3: Fallback to any other 1-level subfolder if root has no audio
-        if (!audioFiles.length) {
-          for (const sf of subFolders) {
-            if (hcLiveFolder && sf.id === hcLiveFolder.id) continue;
-            if (myEpoch !== activeLoadEpoch) return;
-            const subFiles = await listFolderChildrenFromDrive(sf.id);
-            collectAudio(subFiles);
-          }
-        }
-        audioFiles.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }));
+        const audioFiles = preResolved.audioFiles;
+        const loadedFromHcLiveSubfolder = preResolved.loadedFromHcLiveSubfolder;
+        const currentDriveSignature = preResolved.signature;
 
         if (!audioFiles.length) {
           setGdriveProgress(null, 0);
@@ -6617,7 +6699,7 @@
         const prevCached = findCachedDragonProject(folder);
         const saveProjId = prevCached ? prevCached.id : ('proj_' + Date.now());
         try {
-          await writeProjectEntry(saveProjId, folder.cleanName, !!prevCached, { driveFolderId: folder.id, silentToast: true });
+          await writeProjectEntry(saveProjId, folder.cleanName, !!prevCached, { driveFolderId: folder.id, driveSignature: currentDriveSignature, silentToast: true });
           state.lastSavedProjectId = saveProjId;
         } catch (saveErr) {
           console.warn('Auto-save project skipped (storage quota):', saveErr);
@@ -6958,7 +7040,7 @@
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
     });
 
-    /* === A-B Loop Button Bindings (Beta 27) === */
+    /* === A-B Loop Button Bindings (Beta 28) === */
     ['btnLoopA', 'btnMixerLoopA'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('click', setAbLoopPointA);
