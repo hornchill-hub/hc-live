@@ -1567,11 +1567,13 @@
     .mixer-name {
       width: 100%;
       text-align: center;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #f1f5f9;
-      line-height: 1.2;
-      height: 26px;
+      line-height: 1.38;
+      min-height: 34px;
+      max-height: 38px;
+      padding: 1px 0;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -2613,7 +2615,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 22</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 23</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2730,7 +2732,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 22</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 23</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -5527,7 +5529,7 @@
       const bpmMatch = title.match(/\(\s*(\d+(?:\.\d+)?)\s*bpm\s*\)/i);
       const bpm = bpmMatch ? Math.round(Number(bpmMatch[1])) : null;
       const cleanName = title
-        .replace(/^\d+(?:\.\d+)?\.?\s+/, '')
+        .replace(/^\d+(?:\.\d+)?\.?\s*/, '')
         .replace(/\s*\(\s*\d+(?:\.\d+)?\s*bpm\s*\)\s*/gi, '')
         .trim() || title;
       return { rawTitle: title, cleanName, bpm, major, minor };
@@ -6208,15 +6210,38 @@
         mixerChannelsEl.innerHTML = '<div class="mixer-empty"><strong>ยังไม่มีแทร็กเสียงในโปรเจกต์</strong><span>เปิดเพลงจาก Projects หรือ Import ไฟล์เสียงก่อนใช้งาน Mixer</span></div>';
         return;
       }
+      const getMixerShortNames = (tracks) => {
+        const raw = tracks.map(tr => String(tr.name || '').trim());
+        if (raw.length < 2) return raw;
+        let prefix = raw[0];
+        for (let i = 1; i < raw.length; i++) {
+          const s = raw[i];
+          let j = 0;
+          const maxLen = Math.min(prefix.length, s.length);
+          while (j < maxLen && prefix[j].toLowerCase() === s[j].toLowerCase()) j++;
+          prefix = prefix.slice(0, j);
+          if (!prefix) break;
+        }
+        // Snap prefix back to a clean delimiter boundary (space, -, _, |, .)
+        const boundaryMatch = prefix.match(/^([\s\S]*[\s\-_|•.]+)/);
+        const cleanPrefix = boundaryMatch ? boundaryMatch[1] : '';
+        if (cleanPrefix.trim().length >= 3) {
+          const stripped = raw.map(n => n.slice(cleanPrefix.length).replace(/^[\s\-_|•.]+/, '').trim());
+          if (stripped.every(n => n.length >= 2)) return stripped;
+        }
+        return raw;
+      };
+      const shortMixerNames = getMixerShortNames(state.tracks);
       const frag = document.createDocumentFragment();
-      state.tracks.forEach((t) => {
+      state.tracks.forEach((t, idx) => {
         const strip = document.createElement('div');
         strip.className = 'mixer-strip' + (t.muted ? ' is-muted' : '') + (t.solo ? ' is-solo' : '');
         strip.style.setProperty('--strip-color', t.color || '#ff5e3a');
 
         const nameEl = document.createElement('div');
         nameEl.className = 'mixer-name';
-        nameEl.textContent = t.name;
+        nameEl.textContent = shortMixerNames[idx] || t.name;
+        nameEl.title = t.name;
 
         const msRow = document.createElement('div');
         msRow.className = 'mixer-ms-row';
