@@ -2563,51 +2563,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-
-    /* === A-B Loop Practice Controls & Timeline Highlight (Beta 28) === */
-    .ab-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-    .btn.ab-btn {
-      min-width: 26px;
-      padding: 0 7px;
-      font-weight: 700;
-      font-size: 11px;
-      letter-spacing: 0.02em;
-    }
-    .btn.ab-btn.is-set {
-      border-color: rgba(230, 194, 120, 0.72);
-      color: #f3d796;
-      background: rgba(230, 194, 120, 0.16);
-    }
-    .btn.ab-btn.is-loop-on {
-      border-color: #e6c278;
-      background: linear-gradient(180deg, #e6c278, #c89d4e);
-      color: #14110b;
-      box-shadow: 0 0 10px rgba(230, 194, 120, 0.35);
-    }
-    .ab-loop-band {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      pointer-events: none;
-      background: rgba(230, 194, 120, 0.11);
-      border-left: 2px solid rgba(230, 194, 120, 0.85);
-      border-right: 2px solid rgba(230, 194, 120, 0.85);
-      z-index: 6;
-      display: none;
-    }
-    .ab-loop-band.active {
-      display: block;
-    }
-    .ab-loop-band.is-paused {
-      background: rgba(230, 194, 120, 0.05);
-      border-left-style: dashed;
-      border-right-style: dashed;
-      opacity: 0.7;
-    }
 </style>
 </head>
 <body>
@@ -2648,7 +2603,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 28</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 29</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2659,12 +2614,6 @@
       <button class="btn primary" id="btnPlay" title="Play">▶</button>
       <button class="btn" id="btnStop" title="Stop">■</button>
       <button class="btn" id="btnUndo" title="ย้อนกลับการแก้ไขล่าสุด (Undo / Ctrl+Z)" disabled>Undo</button>
-      <div class="ab-group" title="A-B Loop สำหรับซ้อมวนท่อน (กด A ปักจุดเริ่ม, B ปักจุดจบ, Loop เปิด/ปิด, กดค้าง/คลิกขวา Loop เพื่อล้าง)">
-        <button class="btn ab-btn" id="btnLoopA" title="ปักจุดเริ่ม A (A-B Loop)">A</button>
-        <button class="btn ab-btn" id="btnLoopB" title="ปักจุดจบ B และเริ่มลูป">B</button>
-        <button class="btn ab-btn" id="btnLoopToggle" title="เปิด/ปิดลูป (กดค้างหรือคลิกขวาเพื่อล้าง A-B)">Loop</button>
-      </div>
-
       <div class="readout"><span id="timeReadout">00:00.00</span></div>
       <div class="readout">BAR <strong id="barReadout">1.1</strong></div>
       <div class="readout">BPM <input id="bpmInput" type="number" min="40" max="300" value="120" /><button id="btnAutoBpm" title="Auto Detect BPM จาก Click / Q / Cue" style="margin-left:3px;height:20px;padding:0 5px;border:1px solid var(--border);border-radius:4px;background:#2b303a;color:var(--accent);font-size:10px;font-weight:700;cursor:pointer;">Auto</button></div>
@@ -2687,9 +2636,7 @@
           </div>
         </div>
 
-        <div class="tracks-body" id="tracksBody">
-          <div class="ab-loop-band" id="abLoopBand"></div>
-          <div class="playhead" id="playhead"></div>
+        <div class="tracks-body" id="tracksBody">          <div class="playhead" id="playhead"></div>
         </div>
       </div>
     </div>
@@ -2771,7 +2718,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 28</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 29</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -2847,13 +2794,7 @@
         <button class="btn primary" id="btnMixerPlay" title="Play / Pause">▶</button>
         <button class="btn" id="btnMixerStop" title="Stop">■</button>
         <div class="readout"><span id="mixerTimeReadout">00:00.00</span></div>
-        <div class="readout">BAR <strong id="mixerBarReadout">1.1</strong></div>
-        <div class="ab-group">
-          <button class="btn ab-btn" id="btnMixerLoopA" title="ปักจุดเริ่ม A">A</button>
-          <button class="btn ab-btn" id="btnMixerLoopB" title="ปักจุดจบ B และเริ่มลูป">B</button>
-          <button class="btn ab-btn" id="btnMixerLoopToggle" title="เปิด/ปิดลูป (กดค้างหรือคลิกขวาเพื่อล้าง)">Loop</button>
-        </div>
-      </div>
+        <div class="readout">BAR <strong id="mixerBarReadout">1.1</strong></div>      </div>
       <div class="mixer-topbar-right">
         <span class="mixer-hint">แตะ 2 ครั้งที่เฟดเดอร์ = 100%</span>
         <button class="btn" id="btnMixerUnmuteAll" title="ปลด Mute / Solo ทุกแทร็ก">เคลียร์ M/S</button>
@@ -3429,7 +3370,7 @@
       try { localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(list)); } catch { warnStorageIssue(); }
     }
 
-    /* === Fetch With Timeout (Beta 28) === */
+    /* === Fetch With Timeout (Beta 29) === */
     async function fetchWithTimeout(url, opts = {}, timeoutMs = 25000) {
       if (typeof AbortController === 'undefined') return fetch(url, opts);
       const ctrl = new AbortController();
@@ -3446,7 +3387,7 @@
       }
     }
 
-    /* === Per-Song Mix Memory (Beta 28) === */
+    /* === Per-Song Mix Memory (Beta 29) === */
     const MIX_MEMORY_KEY = 'hc_live_mix_memory_v1';
 
     function normalizeMixSongKey(name) {
@@ -3508,118 +3449,6 @@
       return applied;
     }
 
-    /* === A-B Loop Practice Engine (Beta 28) === */
-    const abLoop = { a: null, b: null, enabled: false };
-
-    function fmtShortSec(sec) {
-      const s = Math.max(0, Number(sec) || 0);
-      const mm = String(Math.floor(s / 60)).padStart(2, '0');
-      const ss = String(Math.floor(s % 60)).padStart(2, '0');
-      return `${mm}:${ss}`;
-    }
-
-    function updateAbLoopUI() {
-      const hasA = abLoop.a != null;
-      const hasB = abLoop.b != null;
-      const valid = hasA && hasB && abLoop.b > abLoop.a + 0.25;
-      const isOn = valid && abLoop.enabled;
-
-      ['btnLoopA', 'btnMixerLoopA'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.classList.toggle('is-set', hasA);
-        el.textContent = hasA ? `A ${fmtShortSec(abLoop.a)}` : 'A';
-      });
-      ['btnLoopB', 'btnMixerLoopB'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.classList.toggle('is-set', hasB);
-        el.textContent = hasB ? `B ${fmtShortSec(abLoop.b)}` : 'B';
-      });
-      ['btnLoopToggle', 'btnMixerLoopToggle'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.classList.toggle('is-loop-on', isOn);
-        el.classList.toggle('is-set', !isOn && valid);
-        el.textContent = isOn ? 'Loop ON' : 'Loop';
-      });
-
-      const band = document.getElementById('abLoopBand');
-      if (band) {
-        if (valid) {
-          const headerOffset = state.headersHidden ? 0 : getEffectiveHeaderWidth();
-          const leftPx = headerOffset + abLoop.a * state.pxPerSec;
-          const widthPx = Math.max(4, (abLoop.b - abLoop.a) * state.pxPerSec);
-          band.style.left = `${leftPx}px`;
-          band.style.width = `${widthPx}px`;
-          band.classList.add('active');
-          band.classList.toggle('is-paused', !isOn);
-        } else {
-          band.classList.remove('active', 'is-paused');
-        }
-      }
-    }
-
-    function resetAbLoop(silent = true) {
-      abLoop.a = null;
-      abLoop.b = null;
-      abLoop.enabled = false;
-      updateAbLoopUI();
-      if (!silent) showToast('ล้างช่วง A-B Loop แล้ว');
-    }
-
-    function setAbLoopPointA() {
-      if (!state.tracks.length) return;
-      const pos = Math.max(0, state.playheadSec || 0);
-      abLoop.a = pos;
-      if (abLoop.b != null && abLoop.b <= abLoop.a + 0.25) {
-        abLoop.b = null;
-        abLoop.enabled = false;
-      }
-      updateAbLoopUI();
-      showToast(`ปักจุด A ที่ ${fmtShortSec(abLoop.a)}`);
-    }
-
-    function setAbLoopPointB() {
-      if (!state.tracks.length) return;
-      const pos = Math.max(0, state.playheadSec || 0);
-      if (abLoop.a == null) abLoop.a = 0;
-      if (pos < abLoop.a) {
-        const tmp = abLoop.a;
-        abLoop.a = pos;
-        abLoop.b = tmp;
-      } else {
-        abLoop.b = pos;
-      }
-      if (abLoop.b - abLoop.a < 0.25) {
-        showToast('ช่วง A–B สั้นเกินไป (ต้องห่างอย่างน้อย 0.3 วิ)');
-        abLoop.b = null;
-        abLoop.enabled = false;
-        updateAbLoopUI();
-        return;
-      }
-      abLoop.enabled = true;
-      updateAbLoopUI();
-      showToast(`เปิด A-B Loop (${fmtShortSec(abLoop.a)} – ${fmtShortSec(abLoop.b)})`);
-    }
-
-    function toggleAbLoop() {
-      if (abLoop.a == null || abLoop.b == null || abLoop.b <= abLoop.a + 0.25) {
-        showToast('แตะ A และ B เพื่อกำหนดช่วงวนซ้ำก่อนครับ');
-        return;
-      }
-      abLoop.enabled = !abLoop.enabled;
-      updateAbLoopUI();
-      if (abLoop.enabled) {
-        if (state.playheadSec < abLoop.a || state.playheadSec >= abLoop.b) {
-          seekTo(abLoop.a, { commitAudio: true, persist: false });
-        }
-        showToast(`เปิด A-B Loop (${fmtShortSec(abLoop.a)} – ${fmtShortSec(abLoop.b)})`);
-      } else {
-        showToast('ปิด A-B Loop ชั่วคราว (กดค้างหรือคลิกขวาเพื่อล้าง)');
-      }
-    }
-
     function ensureAudioContext() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -3636,7 +3465,7 @@
       return audioCtx;
     }
 
-    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 28) === */
+    /* === Background Playback Anchor, Media Session & Wake Lock (Beta 29) === */
     let bgAudioEl = null;
     let bgAudioBlobUrl = null;
     let bgArtworkDataUrl = null;
@@ -3810,15 +3639,7 @@
           stopBgWatchdog();
           return;
         }
-        const nextSec = playStartOffset + (audioCtx.currentTime - playStartCtxTime);
-        if (abLoop.enabled && abLoop.a != null && abLoop.b != null && abLoop.b > abLoop.a + 0.25 && nextSec >= abLoop.b) {
-          state.playheadSec = abLoop.a;
-          restartLiveAudioSeamless(abLoop.a);
-          updatePlayheadUI();
-          syncMediaSessionPosition(true);
-          return;
-        }
-        const endSec = getAudioEndSec();
+        const nextSec = playStartOffset + (audioCtx.currentTime - playStartCtxTime);        const endSec = getAudioEndSec();
         if (endSec > 0 && nextSec >= endSec) {
           state.playheadSec = endSec;
           state.isPlaying = false;
@@ -4341,14 +4162,7 @@
       if (!state.tracks.length) return;
       isStartingPlay = true;
       const myPlayEpoch = ++playRequestEpoch;
-      try {
-        if (abLoop.enabled && abLoop.a != null && abLoop.b != null && abLoop.b > abLoop.a + 0.25) {
-          if (state.playheadSec < abLoop.a || state.playheadSec >= abLoop.b - 0.02) {
-            state.playheadSec = abLoop.a;
-            updatePlayheadUI();
-          }
-        }
-        const maxEndBeforeStart = getAudioEndSec();
+      try {        const maxEndBeforeStart = getAudioEndSec();
         if (maxEndBeforeStart > 0 && state.playheadSec >= maxEndBeforeStart - 0.02) {
           state.playheadSec = 0;
           updatePlayheadUI();
@@ -4400,16 +4214,7 @@
         const tick = () => {
           if (!state.isPlaying) return;
           if (!scrubbing) {
-            const nextSec = Math.max(0, playStartOffset + (ctx.currentTime - playStartCtxTime));
-            if (abLoop.enabled && abLoop.a != null && abLoop.b != null && abLoop.b > abLoop.a + 0.25 && nextSec >= abLoop.b) {
-              state.playheadSec = abLoop.a;
-              restartLiveAudioSeamless(abLoop.a);
-              updatePlayheadUI();
-              syncMediaSessionPosition(true);
-              rafId = requestAnimationFrame(tick);
-              return;
-            }
-            const endSec = getAudioEndSec();
+            const nextSec = Math.max(0, playStartOffset + (ctx.currentTime - playStartCtxTime));            const endSec = getAudioEndSec();
             if (endSec > 0 && nextSec >= endSec) {
               state.playheadSec = endSec;
               state.isPlaying = false;
@@ -4964,9 +4769,7 @@
       if (scrollRoot.scrollLeft > maxScrollLeft) {
         scrollRoot.scrollLeft = maxScrollLeft;
       }
-      updatePlayheadUI();
-      updateAbLoopUI();
-      syncSplitterPosition();
+      updatePlayheadUI();      syncSplitterPosition();
     }
 
     let zoomPersistTimer = null;
@@ -5511,8 +5314,6 @@
       state.activeSongName = String(entry.name || snap.activeSongName || '').trim();
       state.markers = Array.isArray(snap.markers) ? snap.markers : [];
       state.tracks = [];
-
-      resetAbLoop(true);
       const ctx = ensureAudioContext();
       const snapTracks = Array.isArray(snap.tracks) ? snap.tracks : [];
       const decodedList = await Promise.all(snapTracks.map(async (t) => {
@@ -6414,7 +6215,7 @@
       return rawFiles;
     }
 
-    /* === Smart Auto-Update Cache Helpers (Beta 28) === */
+    /* === Smart Auto-Update Cache Helpers (Beta 29) === */
     function buildDriveAudioSignature(folderId, audioFiles) {
       const parts = (audioFiles || [])
         .map(f => `${f.id || ''}:${f.size || ''}:${f.modifiedTime || ''}`)
@@ -6492,7 +6293,7 @@
       try { ensureAudioContext(); } catch {}
       setGdriveButtonsDisabled(true, btnImport);
       try {
-        // Smart Auto-Update Cache (Beta 28): fast 3s freshness check when online; instant offline fallback
+        // Smart Auto-Update Cache (Beta 29): fast 3s freshness check when online; instant offline fallback
         let preResolved = null;
         if (!(opts && opts.forceRefresh)) {
           const cached = findCachedDragonProject(folder);
@@ -6690,9 +6491,7 @@
           throw new Error(lastStemError || 'ไม่สามารถโหลดหรือถอดรหัสไฟล์เสียงได้');
         }
 
-        sortAndPinGuideTracks();
-        resetAbLoop(true);
-        applySongMixMemory(folder.cleanName);
+        sortAndPinGuideTracks();        applySongMixMemory(folder.cleanName);
         if (!folder.bpm) autoDetectAndApplyBpm();
         renderAll();
 
@@ -7038,32 +6837,6 @@
       persistSnapshot();
       renderMixerChannels();
       showToast('รีเซ็ตเสียงทุกแทร็กเป็น 100% แล้ว');
-    });
-
-    /* === A-B Loop Button Bindings (Beta 28) === */
-    ['btnLoopA', 'btnMixerLoopA'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener('click', setAbLoopPointA);
-    });
-    ['btnLoopB', 'btnMixerLoopB'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener('click', setAbLoopPointB);
-    });
-    ['btnLoopToggle', 'btnMixerLoopToggle'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      let holdTimer = null;
-      let held = false;
-      el.addEventListener('pointerdown', () => {
-        held = false;
-        holdTimer = setTimeout(() => { held = true; resetAbLoop(false); }, 550);
-      });
-      const cancelHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
-      el.addEventListener('pointerup', cancelHold);
-      el.addEventListener('pointerleave', cancelHold);
-      el.addEventListener('pointercancel', cancelHold);
-      el.addEventListener('click', () => { if (held) { held = false; return; } toggleAbLoop(); });
-      el.addEventListener('contextmenu', (e) => { e.preventDefault(); resetAbLoop(false); });
     });
 
     /* === Stage Chord Viewer (Beta 22 — Auto-Match + Original Image + Offline Cache) === */
