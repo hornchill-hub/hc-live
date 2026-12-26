@@ -2561,6 +2561,7 @@
           <div class="lobby-title">HC Live</div>
           <div class="lobby-sub">แตะเลือกเพลงจากคลังเพื่อโหลดทุกแทร็กและเริ่มเล่นได้ทันที</div>
         </div>
+        <button class="btn" id="btnLobbyBackToDragon" type="button" style="display:none;height:32px;padding:0 10px;border-radius:8px;font-size:12px;flex-shrink:0;" title="กลับไปแอป dragon">← dragon</button>
       </div>
       <div class="lobby-search-row">
         <input type="text" id="lobbySongSearch" class="lobby-search-input" placeholder="ค้นหาชื่อเพลง, ลำดับ หรือ BPM..." autocomplete="off" />
@@ -2583,7 +2584,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 33</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 35</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2599,9 +2600,8 @@
       <div class="readout">BPM <input id="bpmInput" type="number" min="40" max="300" value="120" /><button id="btnAutoBpm" title="Auto Detect BPM จาก Click / Q / Cue" style="margin-left:3px;height:20px;padding:0 5px;border:1px solid var(--border);border-radius:4px;background:#2b303a;color:var(--accent);font-size:10px;font-weight:700;cursor:pointer;">Auto</button></div>
       <button class="btn" id="btnFit">Fit</button>
       <button class="btn" id="btnFullscreen" title="เต็มจอ">⛶</button>
-      <button class="btn" id="btnSaveProject">Save</button>
-      <button class="btn" id="btnProjects">Projects</button>
-      <button class="btn primary" id="btnImport">↑ Import</button>
+      <button class="btn" id="btnBackToDragon" style="display:none;" title="กลับไปแอป dragon">← dragon</button>
+      <button class="btn" id="btnProjects" title="กลับไปหน้าแรกเพื่อเลือกเพลง">กลับไปเลือกเพลง</button>
     </div>
 
     <div class="workspace">
@@ -2698,7 +2698,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 33</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 35</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
@@ -5042,7 +5042,7 @@
           } else if (appEl.requestFullscreen || appEl.webkitRequestFullscreen) {
             await (appEl.requestFullscreen || appEl.webkitRequestFullscreen).call(appEl);
           } else {
-            showToast('เบราว์เซอร์นี้ไม่รองรับโหมดเต็มจอ');
+            showToast('กดแชร์ → เพิ่มไปยังหน้าจอโฮม เพื่อเปิดเต็มจอ');
             return;
           }
           if (screen.orientation && screen.orientation.lock) {
@@ -5067,7 +5067,8 @@
     });
 
     const openFilePicker = () => { fileInput.value = ''; fileInput.click(); };
-    document.getElementById('btnImport').addEventListener('click', openFilePicker);
+    const btnImportEl = document.getElementById('btnImport');
+    if (btnImportEl) btnImportEl.addEventListener('click', openFilePicker);
     fileInput.addEventListener('change', () => handleBatchFiles(fileInput.files));
 
     document.getElementById('btnCancelTrack').addEventListener('click', () => document.getElementById('trackModal').classList.remove('open'));
@@ -5272,7 +5273,8 @@
       }
     }
 
-    document.getElementById('btnSaveProject').addEventListener('click', () => {
+    const btnSaveProjectEl = document.getElementById('btnSaveProject');
+    if (btnSaveProjectEl) btnSaveProjectEl.addEventListener('click', () => {
       const index = readProjectsIndex();
       const current = state.lastSavedProjectId ? index.find(p => p.id === state.lastSavedProjectId) : null;
       const hintEl = document.getElementById('currentProjectHint');
@@ -5479,7 +5481,7 @@
       });
     }
 
-    document.getElementById('btnProjects').addEventListener('click', async () => {
+    async function openProjectsModal() {
       const confirmBox = document.getElementById('newProjectConfirm');
       if (confirmBox) confirmBox.style.display = 'none';
       const wipeBox = document.getElementById('wipeAllConfirm');
@@ -5495,7 +5497,41 @@
       if (!gdriveDragonLoaded && !gdriveBusy) {
         listGdriveDragonFolders();
       }
-    });
+    }
+
+    const btnProjectsEl = document.getElementById('btnProjects');
+    if (btnProjectsEl) {
+      btnProjectsEl.addEventListener('click', () => {
+        openSongSelectGate();
+      });
+    }
+
+    // Same-Origin Unified PWA (/live/) back-to-dragon buttons & iOS standalone fullscreen polish
+    (() => {
+      const isUnderDragonLive = location.pathname === '/live' || location.pathname.startsWith('/live/');
+      const goBackToDragon = () => {
+        if (typeof stopPlayback === 'function') { try { stopPlayback(); } catch {} }
+        location.href = '/';
+      };
+      const btnTopDragon = document.getElementById('btnBackToDragon');
+      const btnLobbyDragon = document.getElementById('btnLobbyBackToDragon');
+      if (isUnderDragonLive) {
+        if (btnTopDragon) {
+          btnTopDragon.style.display = 'inline-flex';
+          btnTopDragon.addEventListener('click', goBackToDragon);
+        }
+        if (btnLobbyDragon) {
+          btnLobbyDragon.style.display = 'inline-flex';
+          btnLobbyDragon.addEventListener('click', goBackToDragon);
+        }
+      }
+      const isStandalone = window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      const btnFsEl = document.getElementById('btnFullscreen');
+      if (isStandalone && btnFsEl) {
+        btnFsEl.style.display = 'none';
+      }
+    })();
 
     /* === Single-File .hclive Bundle (Settings + Real Audio Stems) === */
     const BUNDLE_MAGIC = 'HCLIVE01';
@@ -6578,8 +6614,7 @@
     if (btnLobbySavedProjects) {
       btnLobbySavedProjects.addEventListener('click', () => {
         closeSongSelectGate();
-        const pmBtn = document.getElementById('btnProjects');
-        if (pmBtn) pmBtn.click();
+        openProjectsModal();
       });
     }
     const btnLobbyImportLocal = document.getElementById('btnLobbyImportLocal');
