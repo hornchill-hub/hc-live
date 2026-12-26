@@ -1314,27 +1314,7 @@
       padding: 5px 9px;
       font-variant-numeric: tabular-nums;
     }
-  
     /* === Google Drive Sync v7 Polish === */
-    #gdriveFilesList {
-      padding-right: 4px;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(120, 155, 220, 0.45) rgba(10, 14, 22, 0.55);
-    }
-    #gdriveFilesList::-webkit-scrollbar {
-      width: 6px;
-    }
-    #gdriveFilesList::-webkit-scrollbar-track {
-      background: rgba(10, 14, 22, 0.55);
-      border-radius: 999px;
-    }
-    #gdriveFilesList::-webkit-scrollbar-thumb {
-      background: rgba(120, 155, 220, 0.42);
-      border-radius: 999px;
-    }
-    #gdriveFilesList::-webkit-scrollbar-thumb:hover {
-      background: rgba(138, 180, 248, 0.65);
-    }
     .gdrive-file-row {
       display: flex;
       align-items: center;
@@ -2013,16 +1993,12 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
-    .gdrive-search-input,
-    .gdrive-search input,
     .song-select-gate input[type="search"],
     .song-select-gate input[type="text"] {
       background: #0e0e12 !important;
       border: 1px solid #2b2b34 !important;
       color: var(--text) !important;
     }
-    .gdrive-search-input:focus,
-    .gdrive-search input:focus,
     .song-select-gate input:focus {
       border-color: var(--border-gold-strong) !important;
       box-shadow: 0 0 0 2px rgba(212, 180, 117, 0.14) !important;
@@ -2058,8 +2034,7 @@
       color: #f5f2eb !important;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
     }
-    #btnImport,
-    .btn-primary {
+    #btnImport {
       background: linear-gradient(180deg, #d8b97a 0%, #b8944f 100%) !important;
       border-color: #e8cf98 !important;
       color: #0b0b0d !important;
@@ -2091,9 +2066,7 @@
       border-right: 1px solid rgba(212, 180, 117, 0.18) !important;
       border-bottom: 1px solid var(--border) !important;
     }
-    .ruler-wrap,
-    .ruler,
-    .marker-lane {
+    .ruler {
       background: #101014 !important;
       border-bottom-color: var(--border) !important;
     }
@@ -2116,8 +2089,7 @@
       color: var(--text) !important;
       border: 1px solid rgba(212, 180, 117, 0.22);
     }
-    .playhead,
-    .playhead-line {
+    .playhead {
       background: var(--accent-bright) !important;
       box-shadow: 0 0 10px rgba(212, 180, 117, 0.65) !important;
     }
@@ -2345,12 +2317,10 @@
     .lobby-progress-bar::after {
       background: radial-gradient(circle, #ffffff 18%, #eed8a8 65%, transparent 100%) !important;
     }
-    .gdrive-file-list::-webkit-scrollbar-thumb,
     .song-select-gate *::-webkit-scrollbar-thumb {
       background: rgba(212, 180, 117, 0.28) !important;
       border-radius: 999px;
     }
-    .gdrive-file-list::-webkit-scrollbar-track,
     .song-select-gate *::-webkit-scrollbar-track {
       background: rgba(255, 255, 255, 0.03) !important;
     }
@@ -2378,7 +2348,7 @@
       background: #0a0a0d !important;
       border: 1px solid rgba(212, 180, 117, 0.28) !important;
     }
-    .mixer-ms-row .mini-btn:not(.active):not(.is-on) {
+    .mixer-ms-row .mini-btn:not(.active) {
       background: #1c1c23 !important;
       border-color: #30303a !important;
       color: #d6d2c8 !important;
@@ -2427,23 +2397,19 @@
 
     /* Lobby & File List Scrollbars */
     .lobby-song-list,
-    #gdriveFilesList,
     #gdriveDragonList {
       scrollbar-color: rgba(212, 180, 117, 0.36) rgba(255, 255, 255, 0.03) !important;
     }
     .lobby-song-list::-webkit-scrollbar-thumb,
-    #gdriveFilesList::-webkit-scrollbar-thumb,
     #gdriveDragonList::-webkit-scrollbar-thumb {
       background: rgba(212, 180, 117, 0.34) !important;
       border-radius: 999px !important;
     }
     .lobby-song-list::-webkit-scrollbar-thumb:hover,
-    #gdriveFilesList::-webkit-scrollbar-thumb:hover,
     #gdriveDragonList::-webkit-scrollbar-thumb:hover {
       background: rgba(232, 207, 152, 0.58) !important;
     }
     .lobby-song-list::-webkit-scrollbar-track,
-    #gdriveFilesList::-webkit-scrollbar-track,
     #gdriveDragonList::-webkit-scrollbar-track {
       background: rgba(255, 255, 255, 0.03) !important;
     }
@@ -2617,7 +2583,7 @@
         <button class="btn primary lobby-footer-btn" id="btnLobbyBackToStage" type="button" style="display:none;">กลับไปหน้ามิกซ์</button>
       </div>
     </div>
-    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 32</div>
+    <div class="cloud-login-version" id="lobbyVersionBadge">Beta 33</div>
   </div>
 
   <div id="app" class="headers-hidden">
@@ -2732,7 +2698,7 @@
           <div class="projects-icon-badge" aria-hidden="true">ıll</div>
           <div>
             <h3>Saved Projects</h3>
-            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 32</span></div>
+            <div class="projects-subtitle">HC Live • <span id="appVersionBadge">Beta 33</span></div>
           </div>
         </div>
         <div class="projects-header-actions">
